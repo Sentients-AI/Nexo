@@ -2,6 +2,8 @@
 
 Practical guidance for developing Nexo locally.
 
+See the [execution roadmap](execution-roadmap.md) for delivery sequencing and evidence.
+
 ## Getting started
 
 New-contributor setup — prerequisites, install, database, running the checks —
