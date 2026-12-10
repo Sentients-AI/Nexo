@@ -329,7 +329,7 @@ To reproduce CI's MySQL 8.4 and test user locally with Docker:
 
 ```sh
 docker run -d --name nexo-mysql84 -e MYSQL_ROOT_PASSWORD=local-root-only \
-  -e MYSQL_DATABASE=nexo_testing -p 127.0.0.1:33306:3306 mysql:8.4
+  -e MYSQL_DATABASE=nexo_testing -p 127.0.0.1:33306:3306 mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
 mysql --protocol=TCP -h127.0.0.1 -P33306 -uroot -plocal-root-only < .github/mysql/create-test-user.sql
 DB_PORT=33306 DB_USERNAME=nexo_test DB_PASSWORD=nexo_test NEXO_TEST_PRIVILEGES=1 php artisan test
 docker rm -f nexo-mysql84
