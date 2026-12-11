@@ -181,6 +181,11 @@ it('rolls back and re-runs cleanly', function (): void {
     $migration = require database_path('migrations/2026_11_22_000000_create_vendors_table.php');
 
     $members = require database_path('migrations/2026_11_26_000000_create_vendor_members_table.php');
+    $products = require database_path('migrations/2026_12_12_000001_create_products_table.php');
+    $variants = require database_path('migrations/2026_12_12_000002_create_variants_table.php');
+
+    $variants->down();
+    $products->down();
     $members->down();
     $migration->down();
     expect(Schema::hasTable('vendors'))->toBeFalse()
@@ -191,7 +196,11 @@ it('rolls back and re-runs cleanly', function (): void {
 
     $migration->up();
     $members->up();
-    expect(Schema::hasTable('vendors'))->toBeTrue();
+    $products->up();
+    $variants->up();
+    expect(Schema::hasTable('vendors'))->toBeTrue()
+        ->and(Schema::hasTable('products'))->toBeTrue()
+        ->and(Schema::hasTable('variants'))->toBeTrue();
 
     [$code] = mysqlErrorOf(fn () => insertVendor(['status' => 'active']));
     expect($code)->toBe(3819);
