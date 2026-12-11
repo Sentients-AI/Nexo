@@ -7,6 +7,8 @@ import type { Direction, Locale } from '@/i18n/locales';
 export type { Alternates, Direction, Locale };
 
 export interface SharedProps {
+    signedIn: boolean;
+    needsVerification: boolean;
     locale: Locale;
     direction: Direction;
     /** hreflang alternates of the current page; empty when it is not localised. */

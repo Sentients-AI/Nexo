@@ -17,7 +17,7 @@ Requirement documents cite these as **[INV-n]**.
 - **Enforcement:** the `vendor.context` middleware fails closed; there is no global scope; route bindings are scoped; vendor queries require an explicit `vendorId`.
 - **Proof:** the isolation suite (merge gate), plus an arch test that every vendor controller is covered (ADR-0011).
 - **Ratified:** owner, 2026-11-24 (OD-3).
-- **Implementation status (#36):** partial. The membership table has explicit ownership and the application refuses cross-vendor membership writes. Vendor context, context-scoped reads and HTTP isolation are pending. Gate #30 remains open.
+- **Implementation status (#36, #37):** Application level only; not verified over HTTP. Membership writes take an explicit vendor id. The internal roster read requires and re-validates a vendor context in its transaction and returns only rows owned by that vendor. Gate #30 remains open for the first vendor HTTP surface.
 
 **INV-2 · Identity.**
 

@@ -35,7 +35,7 @@ The table records which criterion separates each module. Capabilities that share
 
 | Module | Responsibilities | Owns (tables) |
 |---|---|---|
-| Identity | Registration, login, verification, 2FA (staff), profile, addresses, locale preference, platform staff roles | `users`, `addresses`, `password_reset_tokens`, `sessions`, `staff_invitations` |
+| Identity | Registration, login, verification, 2FA (staff), profile, addresses, locale preference, platform staff roles | `users`, `addresses`, `password_reset_tokens`, `sessions`, `staff_invitations`, `staff_authenticators` |
 | Vendors | Applications, vendor lifecycle, memberships and invitations, store profile, operating eligibility | `vendor_applications`, `vendors`, `vendor_members`, `vendor_invitations`, `vendor_profiles` |
 | Catalogue | Category tree, attributes, products, variants, media, sellability, moderation | `categories`, `attributes`, `attribute_values`, `products`, `product_images`, `variants`, `variant_attribute_values`, `product_moderation_events` |
 | Inventory | Stock levels, reservations, movements, adjustments, sweeper | `stock_levels`, `stock_reservations`, `stock_movements` |

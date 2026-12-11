@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Domain\User;
+use App\Modules\Identity\Filament\StaffUser;
 
 return [
 
@@ -38,6 +39,7 @@ return [
     */
 
     'guards' => [
+        'staff' => ['driver' => 'session', 'provider' => 'staff'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -62,6 +64,7 @@ return [
     */
 
     'providers' => [
+        'staff' => ['driver' => 'eloquent', 'model' => StaffUser::class],
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),

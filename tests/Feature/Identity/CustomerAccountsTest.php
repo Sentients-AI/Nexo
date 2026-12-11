@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Identity\Domain\User;
+use App\Modules\Identity\Infrastructure\AccountLink;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    Notification::fake();
+    $this->mock(UncompromisedVerifier::class)->shouldReceive('verify')->andReturn(true);
+});
+
+function accountPassword(string $value = 'test-account-password'): array
+{
+    return ['password' => $value, 'password_confirmation' => $value];
+}
+
+it('registers a non-staff customer and verifies from another browser without signing it in', function (string $prefix) {
+    $this->post($prefix.'/register', [
+        'name' => 'Aisha',
+        'email' => 'aisha@example.test',
+        'platform_role' => 'admin',
+        'email_verified_at' => now(),
+        ...accountPassword(),
+    ])->assertRedirect($prefix.'/verify-email');
+
+    $user = User::query()->sole();
+    $this->assertAuthenticatedAs($user);
+    expect($user->platform_role)->toBeNull()
+        ->and($user->hasVerifiedEmail())->toBeFalse()
+        ->and(Hash::check('test-account-password', $user->password))->toBeTrue();
+    Notification::assertSentToTimes($user, AccountLink::class, 1);
+    $link = Notification::sent($user, AccountLink::class)->first()->url;
+    expect($link)->toStartWith(rtrim(config('app.url'), '/').$prefix.'/verify-email/link?');
+
+    $this->post($prefix.'/logout');
+    $this->get($link)->assertInertia(fn (Assert $page) => $page->where('state', 'verified'));
+    $this->assertGuest();
+    expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
+})->with(['', '/ar', '/ms']);
+
+it('rejects short, unconfirmed and compromised passwords', function () {
+    $data = ['name' => 'Test', 'email' => 'test@example.test'];
+    $this->post('/register', $data + accountPassword('short'))->assertSessionHasErrors('password');
+    $this->post('/register', $data + ['password' => 'long-test-password'])->assertSessionHasErrors('password');
+    $this->instance(UncompromisedVerifier::class, Mockery::mock(UncompromisedVerifier::class)
+        ->shouldReceive('verify')->once()->andReturn(false)->getMock());
+    $this->post('/register', $data + accountPassword())->assertSessionHasErrors('password');
+    $this->assertDatabaseCount('users', 0);
+    Notification::assertNothingSent();
+});
+
+it('rejects tampering, expiry and verification after an address change', function () {
+    $user = User::factory()->unverified()->create();
+    $url = AccountLink::verification($user)->url;
+    $this->get($url.'&extra=1')->assertInertia(fn (Assert $page) => $page->where('state', 'invalid'));
+    $user->update(['email' => 'new@example.test']);
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where('state', 'invalid'));
+    $url = AccountLink::verification($user)->url;
+    $this->travel(61)->minutes();
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where('state', 'invalid'));
+    expect($user->refresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+it('limits resends and sends none after verification', function () {
+    $this->post('/verify-email')->assertRedirect('/login');
+    $user = User::factory()->unverified()->create();
+    $this->actingAs($user);
+    for ($i = 0; $i < 5; $i++) {
+        $this->post('/verify-email')->assertSessionHas('sent', true);
+    }
+    $this->post('/ar/verify-email')->assertSessionHasErrors('email');
+    Notification::assertSentToTimes($user, AccountLink::class, 5);
+    $this->travel(61)->seconds();
+    $user->markEmailAsVerified();
+    $this->post('/verify-email')->assertRedirect('/verify-email');
+    Notification::assertSentToTimes($user, AccountLink::class, 5);
+});
+
+it('returns the same recovery response for unknown and staff addresses', function () {
+    $staff = User::factory()->create(['platform_role' => 'admin']);
+    foreach ([$staff->email, 'missing@example.test'] as $email) {
+        $this->post('/forgot-password', compact('email'))->assertRedirect('/forgot-password')->assertSessionHas('sent', true);
+    }
+    Notification::assertNothingSent();
+});
+
+it('accepts a reset once and rejects a replay', function () {
+    $user = User::factory()->create();
+    $this->post('/ms/forgot-password', ['email' => $user->email])->assertSessionHas('sent', true);
+    $link = Notification::sent($user, AccountLink::class)->first()->url;
+    $this->get($link)->assertRedirect('/ms/reset-password');
+    $this->post('/ms/reset-password', accountPassword())->assertRedirect('/ms/login');
+    $this->assertGuest();
+    $this->get($link);
+    $this->post('/ms/reset-password', accountPassword('second-test-password'))->assertRedirect('/ms/reset-password');
+    expect(Hash::check('test-account-password', $user->refresh()->password))->toBeTrue();
+    $this->assertDatabaseCount('password_reset_tokens', 0);
+});
+
+it('rejects expired tokens and tokens issued before promotion to staff', function (string $change) {
+    $user = User::factory()->create();
+    $this->post('/forgot-password', ['email' => $user->email]);
+    $this->get(Notification::sent($user, AccountLink::class)->first()->url);
+    if ($change === 'expiry') {
+        $this->travel(61)->minutes();
+    } else {
+        $user->forceFill(['platform_role' => 'support'])->save();
+    }
+    $this->post('/reset-password', accountPassword())->assertRedirect('/reset-password');
+    expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
+})->with(['expiry', 'staff']);
+
+it('clears the verification prompt immediately for the same signed-in account', function () {
+    $user = User::factory()->unverified()->create();
+    $this->actingAs($user)->get(AccountLink::verification($user)->url)
+        ->assertInertia(fn (Assert $page) => $page->where('state', 'verified')->where('needsVerification', false));
+});
