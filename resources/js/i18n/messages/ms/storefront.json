@@ -1,4 +1,14 @@
 {
+    "session": {
+        "signIn": "Log masuk",
+        "signOut": "Log keluar",
+        "email": "Alamat e-mel",
+        "password": "Kata laluan",
+        "emailError": "Masukkan alamat e-mel yang sah.",
+        "passwordError": "Masukkan kata laluan anda.",
+        "invalid": "Semak alamat e-mel dan kata laluan anda dan cuba lagi.",
+        "throttled": "Terlalu banyak percubaan. Cuba lagi dalam seminit."
+    },
     "home": {
         "title": "Laman Utama",
         "eyebrow": "Pasaran · Malaysia",

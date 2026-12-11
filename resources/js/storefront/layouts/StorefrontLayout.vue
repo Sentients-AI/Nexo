@@ -3,14 +3,15 @@
 // cart count) and the toast region. Pages opt in with
 // `defineOptions({ layout: StorefrontLayout })`; Inertia keeps the layout
 // mounted across visits, so the header and pending toasts survive.
-import { Link } from '@inertiajs/vue3';
-import { homePath, useI18n } from '@/i18n';
+import { Link, usePage } from '@inertiajs/vue3';
+import { homePath, sessionPath, useI18n } from '@/i18n';
 import LocaleSwitcher from '@/shared/layout/LocaleSwitcher.vue';
 import SkipLink from '@/shared/layout/SkipLink.vue';
 import ToastRegion from '@/shared/ui/ToastRegion.vue';
 import CartIndicator from '../components/CartIndicator.vue';
 
-const { locale } = useI18n();
+const { locale, t } = useI18n();
+const page = usePage();
 </script>
 
 <template>
@@ -22,6 +23,18 @@ const { locale } = useI18n();
                 <Link :href="homePath(locale)" class="text-lg font-semibold tracking-tight text-fg">Nexo</Link>
 
                 <div class="ms-auto flex flex-wrap items-center gap-2">
+                    <Link
+                        v-if="page.props.signedIn"
+                        :href="sessionPath(locale, 'logout')"
+                        method="post"
+                        as="button"
+                        class="min-h-11 px-2 text-sm font-medium"
+                    >{{ t('storefront.session.signOut') }}</Link>
+                    <Link
+                        v-else-if="page.component !== 'Storefront/SignIn'"
+                        :href="sessionPath(locale, 'login')"
+                        class="inline-flex min-h-11 items-center px-2 text-sm font-medium"
+                    >{{ t('storefront.session.signIn') }}</Link>
                     <LocaleSwitcher />
                     <CartIndicator />
                 </div>

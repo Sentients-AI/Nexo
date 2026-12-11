@@ -37,6 +37,10 @@ export function homePath(locale: Locale): string {
     return locale === FALLBACK_LOCALE ? '/' : `/${locale}`;
 }
 
+export function sessionPath(locale: Locale, action: 'login' | 'logout'): string {
+    return locale === FALLBACK_LOCALE ? '/' + action : '/' + locale + '/' + action;
+}
+
 export function intlTag(locale: Locale): string {
     return INTL_TAGS[locale];
 }
