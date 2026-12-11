@@ -276,3 +276,9 @@ Sections 1–10 are the approved design and are not changed here. This section r
 - AssignFirstOwner creates the owner for the explicit vendor argument. TransferOwnership and ReassignOwner require an expected owner and an existing active replacement in that vendor. DeactivateMember first resolves the target within the explicit vendor and rechecks it under lock. The Identity-owned membership port checks exclusivity by user under the caller's lock.
 - The operator entries are vendors:assign-first-owner and vendors:reassign-owner. Each records its command as console provenance. Production confirmation guards against accidental execution.
 - The #36 criteria of gate #30 cover the schema, explicit vendor scoping, creation ownership and cross-vendor write refusals (VendorMemberTableTest, VendorMembershipTest and the no-global-scopes architecture test). The fail-closed context and context-scoped reads belong to #37. HTTP denial, scoped route bindings and controller coverage apply with the first vendor-facing HTTP surface. INV-1 remains unverified in full.
+
+#### Internal vendor context (#37)
+
+The resolver returns a context for an active membership of a non-staff user. Vendor status does not affect resolution. The context carries membership data and conveys no authentication or authority on its own. The internal roster operation re-validates current membership and vendor eligibility within its transaction before returning the vendor's roster, including historical memberships. The roster is available for approved vendors only. Pending and suspended vendors have no roster exception in the operating eligibility rules.
+
+INV-1 is implemented at the Application level for this operation. HTTP isolation remains unverified. No delivery surface exposes the roster, and #30 stays open for the first vendor HTTP surface.

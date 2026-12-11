@@ -1,4 +1,14 @@
 {
+    "session": {
+        "signIn": "Sign in",
+        "signOut": "Sign out",
+        "email": "Email address",
+        "password": "Password",
+        "emailError": "Enter a valid email address.",
+        "passwordError": "Enter your password.",
+        "invalid": "Check your email address and password and try again.",
+        "throttled": "Too many attempts. Try again in a minute."
+    },
     "home": {
         "title": "Home",
         "eyebrow": "Marketplace · Malaysia",

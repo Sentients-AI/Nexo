@@ -13,7 +13,8 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 | Product | CJ-1, CJ-5 | Storefront | Not started | Catalogue, ADR-0013 (money) |
 | Store page (vendor storefront, follow) | CJ-1, CJ-6 | Storefront | Not started | Catalogue, ADR-0011 for follow |
 | Cart (grouped by vendor) | CJ-1 | Storefront | Not started (header shows a placeholder count) | ADR-0013, ADR-0014 |
-| Sign in, register, verify email (inline in checkout too) | CJ-1 4a–4d | Storefront, Checkout | Not started | ADR-0011 (M6) |
+| Sign in and sign out | CJ-1 4a–4d | Storefront | Built for existing non-staff accounts | Staff use a separate 2FA flow (pending) |
+| Register, verify email and inline checkout entry | CJ-1 4a–4d | Storefront, Checkout | Not started | Checkout and account flows |
 | Checkout: address, shipping, coupon, points, summary | CJ-1 5 | Checkout | Frame only (`/dev/layouts/checkout`, local) | ADR-0011, ADR-0015 |
 | Payment (reservation timer, 3-D Secure) | CJ-1 6 | Checkout | Not started | ADR-0014, ADR-0015 |
 | Confirming payment, then order confirmation | CJ-1 7 | Checkout | Not started | ADR-0012, ADR-0015 |
