@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity\Http;
+
+use App\Modules\Identity\Application\CustomerAccounts;
+use App\Modules\Identity\Domain\User;
+use App\Modules\Identity\Infrastructure\AccountLink;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class AccountController
+{
+    public function __construct(private readonly CustomerAccounts $accounts) {}
+
+    public function register(Request $request): RedirectResponse
+    {
+        if (Auth::check()) {
+            return $this->go('storefront.home');
+        }
+
+        $this->limit('register', $request);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => $this->passwordRules(),
+        ]);
+
+        try {
+            $user = $this->accounts->register($data['name'], $data['email'], $data['password']);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => 'duplicate']);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        $user->notify(AccountLink::verification($user));
+
+        return $this->go('verify');
+    }
+
+    public function notice(Request $request): Response|RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            return $this->go('login');
+        }
+
+        return Inertia::render('Storefront/Verification', [
+            'state' => $user->hasVerifiedEmail() ? 'verified' : 'pending',
+            'sent' => $request->session()->get('sent', false),
+        ]);
+    }
+
+    public function resend(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            return $this->go('login');
+        }
+
+        if ($user->hasVerifiedEmail() || $user->getAttribute('platform_role') !== null) {
+            return $this->go('verify');
+        }
+
+        $this->limit('verify:'.$user->getKey(), $request);
+        $user->notify(AccountLink::verification($user));
+
+        return $this->go('verify')->with('sent', true);
+    }
+
+    public function verify(Request $request): Response
+    {
+        $valid = false;
+        $account = $request->query('account');
+        if ($request->hasValidRelativeSignature() && is_string($account)) {
+            try {
+                [$id, $email] = explode('|', Crypt::decryptString($account), 2);
+                $valid = $this->accounts->verify((int) $id, $email);
+                $viewer = $request->user();
+                if ($valid && $viewer instanceof User && $viewer->getKey() === (int) $id) {
+                    // The shared Inertia props use the guard's cached instance.
+                    $viewer->refresh();
+                }
+            } catch (DecryptException) {
+                // A retired key makes an old link unusable.
+            }
+        }
+
+        return Inertia::render('Storefront/Verification', ['state' => $valid ? 'verified' : 'invalid']);
+    }
+
+    public function forgot(Request $request): Response
+    {
+        return Inertia::render('Storefront/AccountForm', [
+            'mode' => 'forgot',
+            'sent' => $request->session()->get('sent', false),
+        ]);
+    }
+
+    public function sendReset(Request $request): RedirectResponse
+    {
+        $this->limit('forgot', $request);
+        $data = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+        Password::sendResetLink(['email' => $data['email'], 'platform_role' => null],
+            function (User $user, string $token): void {
+                $user->notify(AccountLink::recovery($user, $token));
+            });
+
+        return $this->go('forgot')->with('sent', true);
+    }
+
+    public function recovery(Request $request): Response|RedirectResponse
+    {
+        if ($request->has('recovery')) {
+            $request->session()->forget('recovery');
+            try {
+                $link = $request->query('recovery');
+                if (is_string($link)) {
+                    $payload = Crypt::decryptString($link);
+                    if (preg_match('/^[a-f0-9]{64}\|.+$/D', $payload)) {
+                        $request->session()->put('recovery', $link);
+                    }
+                }
+            } catch (DecryptException) {
+                // The clean URL below offers a new link.
+            }
+
+            return $this->go('reset');
+        }
+
+        return Inertia::render('Storefront/AccountForm', [
+            'mode' => $request->session()->has('recovery') ? 'reset' : 'expired',
+        ]);
+    }
+
+    public function reset(Request $request): RedirectResponse
+    {
+        $this->limit('reset', $request);
+        $payload = $request->session()->get('recovery');
+        if (! is_string($payload)) {
+            return $this->go('reset');
+        }
+
+        $data = $request->validate(['password' => $this->passwordRules()]);
+        [$token, $email] = explode('|', Crypt::decryptString($payload), 2);
+        $changed = $this->accounts->reset($email, $token, $data['password']);
+        $request->session()->forget('recovery');
+
+        return $this->go($changed ? 'login' : 'reset');
+    }
+
+    /** @return list<string|PasswordRule> */
+    private function passwordRules(): array
+    {
+        return ['bail', 'required', 'string', 'confirmed', 'regex:/^.{1,72}$/sD', PasswordRule::min(12)->uncompromised()];
+    }
+
+    private function limit(string $action, Request $request): void
+    {
+        if (RateLimiter::hit('accounts:'.$action.':'.($request->user()?->getAuthIdentifier() ?? $request->ip()), 60) > 5) {
+            throw ValidationException::withMessages(['email' => 'throttled']);
+        }
+    }
+
+    private function go(string $route): RedirectResponse
+    {
+        return redirect()->route(app()->getLocale().'.'.$route);
+    }
+}

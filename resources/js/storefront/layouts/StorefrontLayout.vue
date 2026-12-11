@@ -35,6 +35,9 @@ const page = usePage();
                         :href="sessionPath(locale, 'login')"
                         class="inline-flex min-h-11 items-center px-2 text-sm font-medium"
                     >{{ t('storefront.session.signIn') }}</Link>
+                    <Link v-if="page.props.needsVerification" class="px-2 text-sm font-medium underline" :href="sessionPath(locale, 'verify-email')">
+                        {{ t('account.verify') }}
+                    </Link>
                     <LocaleSwitcher />
                     <CartIndicator />
                 </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
 import FormField from '@/shared/ui/FormField.vue';
@@ -39,5 +39,9 @@ function submit() {
             </div>
             <AppButton type="submit" :loading="form.processing" block>{{ t('storefront.session.signIn') }}</AppButton>
         </form>
+        <div class="mt-6 flex flex-wrap justify-between gap-4 text-sm">
+            <Link class="underline" :href="sessionPath(locale, 'register')">{{ t('account.register') }}</Link>
+            <Link class="underline" :href="sessionPath(locale, 'forgot-password')">{{ t('account.forgot') }}</Link>
+        </div>
     </section>
 </template>

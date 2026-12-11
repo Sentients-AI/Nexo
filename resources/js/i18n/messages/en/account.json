@@ -1,0 +1,19 @@
+{
+    "register": "Create account",
+    "forgot": "Send a password reset link",
+    "reset": "Set a new password",
+    "expired": "This reset link is invalid or has expired.",
+    "name": "Full name",
+    "nameError": "Enter your name (up to 255 characters).",
+    "duplicate": "Unable to create this account. Try signing in or resetting your password.",
+    "confirm": "Confirm password",
+    "hint": "Use at least 12 characters and avoid compromised passwords.",
+    "passwordError": "Check that your passwords match and choose a stronger password (12 characters minimum, 72 bytes maximum).",
+    "sent": "If this address belongs to an eligible account, a reset link will arrive by email.",
+    "verify": "Verify email",
+    "pending": "Check your inbox. Your verification link expires in one hour.",
+    "invalid": "This link is invalid or has expired. Sign in to request another link.",
+    "verified": "Email verified.",
+    "resend": "Resend verification email",
+    "resent": "A new verification link has been sent."
+}

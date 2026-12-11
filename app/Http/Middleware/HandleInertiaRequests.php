@@ -30,6 +30,7 @@ class HandleInertiaRequests extends Middleware
         // middleware, so the locale is read when the response is built.
         return [
             ...parent::share($request),
+            'needsVerification' => fn (): bool => $request->user()?->hasVerifiedEmail() === false,
             'signedIn' => fn (): bool => $request->user() !== null,
             'locale' => fn (): string => Locale::current()->value,
             'direction' => fn (): string => Locale::current()->direction(),

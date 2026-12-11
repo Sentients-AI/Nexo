@@ -1,0 +1,19 @@
+{
+    "register": "Cipta akaun",
+    "forgot": "Hantar pautan tetapan semula kata laluan",
+    "reset": "Tetapkan kata laluan baharu",
+    "expired": "Pautan ini tidak sah atau telah tamat tempoh.",
+    "name": "Nama penuh",
+    "nameError": "Masukkan nama anda (maksimum 255 aksara).",
+    "duplicate": "Akaun tidak dapat dicipta. Cuba log masuk atau tetapkan semula kata laluan anda.",
+    "confirm": "Sahkan kata laluan",
+    "hint": "Gunakan sekurang-kurangnya 12 aksara dan elakkan kata laluan yang telah bocor.",
+    "passwordError": "Pastikan kata laluan sepadan dan lebih selamat (minimum 12 aksara, maksimum 72 bait).",
+    "sent": "Jika alamat ini milik akaun yang layak, pautan akan dihantar melalui e-mel.",
+    "verify": "Sahkan e-mel",
+    "pending": "Semak peti masuk anda. Pautan pengesahan sah selama satu jam.",
+    "invalid": "Pautan tidak sah atau telah tamat tempoh. Log masuk untuk meminta pautan baharu.",
+    "verified": "E-mel disahkan.",
+    "resend": "Hantar semula e-mel pengesahan",
+    "resent": "Pautan pengesahan baharu telah dihantar."
+}
