@@ -14,6 +14,12 @@
 | System | Scheduler, queue jobs, webhook processor; recorded as `actor_type = system` | — |
 | Console | An Artisan command run on a server; recorded as `actor_type = console` with the command name. This is provenance, not an authenticated identity (ADR-0023) | Operator commands |
 
+### Staff sign-in (NFR-SEC-03)
+
+The English Filament panel at `/admin` uses a separate session guard over the same Identity users. The password step starts a five-minute challenge. On first use, staff enter the displayed private key into a time-based authenticator and confirm a code. This bootstrap trusts possession of the staff password. Complete it promptly on a trusted device. There is no public staff registration, recovery shortcut or second-factor reset endpoint.
+
+Identity encrypts the confirmed secret in `staff_authenticators`. A user-row lock serializes enrollment and code consumption. Only a newer 30-second step within one step of server time is accepted. Keep server clocks synchronized and protect the application encryption key. The panel checks the role and session proof on each protected request, including Livewire updates. A password or role change invalidates the proof. Two idle hours require a fresh sign-in. Role-specific business actions still need their own policies.
+
 ## 2. Permission matrix: vendor roles
 
 ✓ means allowed. Ownership (`resource.vendor_id = context.vendor_id`) is always required in addition to the permission.
