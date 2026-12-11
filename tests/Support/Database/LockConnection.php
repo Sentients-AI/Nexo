@@ -32,8 +32,17 @@ final class LockConnection
         $app->make('config')->set('database.connections.'.self::NAME.'.database', $database);
 
         $app->make('db')->purge(self::NAME);
-        // The store holds the old Connection object; resolve a new store.
-        $app->make('cache')->forgetDriver('database');
+        // Filament registers a named limiter during boot. Its singleton retains
+        // this store across Laravel's worker switch. Reconnecting a purged
+        // connection would replace the worker's PDO mid-transaction. Refresh
+        // the existing store in place, preserving the configured lock driver.
+        $store = $app->make('cache')->store('database')->getStore();
+        if (! $store instanceof DatabaseStore) {
+            throw new RuntimeException('Expected the database cache store.');
+        }
+
+        $store->setConnection($app->make('db')->connection($app->make('config')->get('cache.stores.database.connection')));
+        $store->setLockConnection($app->make('db')->connection($app->make('config')->get('cache.stores.database.lock_connection')));
 
         $actual = self::serverDatabase(self::storeConnection($app));
 

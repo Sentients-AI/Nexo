@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\ParallelTesting;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\Support\Database\LockConnection;
 
 /*
@@ -43,6 +44,19 @@ it('runs on this process\'s own database, on the server and in the lock store', 
     expect(LockConnection::serverDatabase(DB::connection()))->toBe($expected)
         ->and(LockConnection::serverDatabase(LockConnection::storeConnection(app())))->toBe($expected)
         ->and(config('database.connections.mysql_locks.database'))->toBe($expected);
+});
+
+it('keeps the rate limiter on the worker transaction without losing uncommitted writes', function (): void {
+    $pdo = DB::connection()->getPdo();
+    Cache::put('worker-transaction', 'visible', 60);
+
+    RateLimiter::hit('worker-limiter', 60);
+
+    expect(DB::connection()->getPdo())->toBe($pdo)
+        ->and($pdo->inTransaction())->toBeTrue()
+        ->and(Cache::get('worker-transaction'))->toBe('visible')
+        ->and(RateLimiter::attempts('worker-limiter'))->toBe(1)
+        ->and(RateLimiter::limiter('filament:auth'))->toBeCallable();
 });
 
 it('takes locks on mysql_locks, outside the test transaction', function (): void {
