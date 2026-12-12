@@ -5,6 +5,17 @@
         "store": "Your store",
         "soon": "coming soon"
     },
+    "products": {
+        "empty": "No products yet.",
+        "pagination": "Product pages",
+        "previous": "Previous page",
+        "next": "Next page",
+        "status": {
+            "draft": "Draft",
+            "active": "Active",
+            "inactive": "Inactive"
+        }
+    },
     "nav": {
         "dashboard": "Dashboard",
         "orders": "Orders",

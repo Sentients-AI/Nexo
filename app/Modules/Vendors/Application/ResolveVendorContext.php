@@ -11,8 +11,7 @@ use App\Modules\Vendors\Domain\VendorMember;
 
 /**
  * Resolves the VendorContext of a user from their active membership
- * (ADR-0011 Decision 5). An internal Application operation: no route,
- * middleware or other delivery surface calls it yet.
+ * (ADR-0011 Decision 5). Delivery passes the authenticated user's id.
  *
  * Returns null, never a partial or fallback context, when the user does not
  * exist, is platform staff, or has no active membership. A deactivated

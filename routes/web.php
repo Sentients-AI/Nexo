@@ -4,6 +4,7 @@ use App\Http\Localization\LocalizedRoutes;
 use App\Modules\Catalogue\Http\Controllers\StorefrontCategoryController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
+use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -30,5 +31,12 @@ LocalizedRoutes::group(function () {
     Route::get('/products/{publicId}', StorefrontProductController::class)
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
         ->name('storefront.product');
+    Route::middleware('vendor.context')->prefix('vendor')->name('vendor.')->group(function (): void {
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::get('/products/{vendorProduct}', [ProductController::class, 'show'])
+            ->where('vendorProduct', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
+            ->name('products.show');
+    });
+
     Route::get('/', fn () => Inertia::render('Storefront/Home'))->name('storefront.home');
 });
