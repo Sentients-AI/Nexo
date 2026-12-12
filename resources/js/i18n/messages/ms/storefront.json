@@ -15,6 +15,7 @@
         "tagline": "Terokai pasaran mengikut kategori."
     },
     "categories": {
+        "breadcrumbs": "Jejak navigasi",
         "title": "Kategori",
         "emptyCategories": "Tiada kategori tersedia.",
         "emptyProducts": "Tiada produk dalam kategori ini.",

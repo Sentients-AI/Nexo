@@ -48,10 +48,11 @@ function categoryPageListing(int $categoryId, int $vendorId, string $slug, bool 
 it('links localized root categories to sellable product pages for guests', function (string $prefix, string $name): void {
     $root = categoryPageNode('books');
     $child = categoryPageNode('fiction', $root);
+    $leaf = categoryPageNode('mysteries', $child);
     categoryPageNode('hidden', active: false);
     $vendor = DB::table('vendors')->insertGetId(['slug' => 'books', 'name' => 'Books', 'status' => 'approved']);
-    $id = categoryPageListing($child->id, $vendor, 'notebook');
-    categoryPageListing($child->id, $vendor, 'draft', active: false);
+    $id = categoryPageListing($leaf->id, $vendor, 'notebook');
+    categoryPageListing($leaf->id, $vendor, 'draft', active: false);
 
     $this->get($prefix.'/categories')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Storefront/Categories')
@@ -68,8 +69,16 @@ it('links localized root categories to sellable product pages for guests', funct
             ]])
             ->where('nextHref', null));
 
+    $this->get($prefix.'/categories/fiction')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('categoryTrail', 1)->where('categoryTrail.0.slug', 'books'));
+
     $this->get($prefix.'/products/'.$id)->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Storefront/Product'));
+        ->assertInertia(fn (Assert $page) => $page->component('Storefront/Product')
+            ->has('categoryTrail', 3)->where('categoryTrail.0.slug', 'books')->where('categoryTrail.1.slug', 'fiction')->where('categoryTrail.2.slug', 'mysteries'));
+
+    DB::table('categories')->where('id', $root->id)->update(['is_active' => false]);
+    $this->get($prefix.'/products/'.$id)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('categoryTrail', []));
 })->with([['', 'Books'], ['/ms', 'Buku'], ['/ar', 'كتب']]);
 
 it('offers the next and first page links with no duplicate listing', function (): void {
