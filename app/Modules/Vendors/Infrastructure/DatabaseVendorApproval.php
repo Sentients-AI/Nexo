@@ -7,6 +7,7 @@ namespace App\Modules\Vendors\Infrastructure;
 use App\Modules\Vendors\Contracts\VendorApproval;
 use App\Modules\Vendors\Domain\Vendor;
 use App\Modules\Vendors\Domain\VendorStatus;
+use Illuminate\Database\Eloquent\Builder;
 
 final class DatabaseVendorApproval implements VendorApproval
 {
@@ -21,9 +22,35 @@ final class DatabaseVendorApproval implements VendorApproval
             return [];
         }
 
-        return Vendor::query()
+        return $this->approved()
             ->whereIntegerInRaw('id', $vendorIds)
-            ->where('status', VendorStatus::Approved->value)
             ->pluck('id')->values()->all();
+    }
+
+    public function approvedStoreBySlug(string $slug): ?array
+    {
+        return $this->store($this->approved()->where('slug', $slug));
+    }
+
+    public function approvedStoreById(int $vendorId): ?array
+    {
+        return $this->store($this->approved()->whereKey($vendorId));
+    }
+
+    /** @return Builder<Vendor> */
+    private function approved(): Builder
+    {
+        return Vendor::query()->where('status', VendorStatus::Approved->value);
+    }
+
+    /**
+     * @param  Builder<Vendor>  $query
+     * @return array{id: int, slug: string, name: string}|null
+     */
+    private function store(Builder $query): ?array
+    {
+        $vendor = $query->first(['id', 'slug', 'name']);
+
+        return $vendor === null ? null : ['id' => $vendor->id, 'slug' => $vendor->slug, 'name' => $vendor->name];
     }
 }

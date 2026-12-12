@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3';
+import { homePath, useI18n } from '@/i18n';
+import StorefrontProductGrid from '@/storefront/components/StorefrontProductGrid.vue';
+import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
+import type { Money } from '@/types/money';
+
+defineOptions({ layout: StorefrontLayout });
+
+defineProps<{
+    name: string;
+    products: { title: string; price: Money; href: string }[];
+    firstHref: string | null;
+    nextHref: string | null;
+}>();
+
+const { locale, t } = useI18n();
+</script>
+
+<template>
+    <Head :title="name" />
+    <section class="mx-auto w-full max-w-content px-gutter py-section">
+        <Link :href="homePath(locale)" class="text-sm font-medium text-fg-muted underline hover:text-fg">
+            {{ t('storefront.home.title') }}
+        </Link>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" dir="auto">{{ name }}</h1>
+        <StorefrontProductGrid :products="products" :first-href="firstHref" :next-href="nextHref" :empty-message="t('storefront.store.empty')" />
+    </section>
+</template>

@@ -23,6 +23,9 @@
         "first": "Halaman pertama",
         "next": "Halaman seterusnya"
     },
+    "store": {
+        "empty": "Tiada produk tersedia daripada kedai ini."
+    },
     "product": {
         "from": "Dari"
     },
