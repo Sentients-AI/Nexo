@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { useI18n, type Locale } from '@/i18n';
 import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
 import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
@@ -10,6 +10,7 @@ defineOptions({ layout: StorefrontLayout });
 
 defineProps<{
     categoryTrail?: { slug: string; name: Record<Locale, string> }[];
+    store?: { name: string; href: string };
     product: {
         title: string;
         description: string;

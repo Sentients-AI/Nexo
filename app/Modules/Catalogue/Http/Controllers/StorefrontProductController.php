@@ -23,6 +23,10 @@ final readonly class StorefrontProductController
 
         return Inertia::render('Storefront/Product', [
             'categoryTrail' => $product['categoryTrail'],
+            'store' => [
+                'name' => $product['store']['name'],
+                'href' => route(app()->getLocale().'.storefront.store', ['slug' => $product['store']['slug']]),
+            ],
             'product' => [
                 'title' => $product['title'],
                 'description' => $product['description'],

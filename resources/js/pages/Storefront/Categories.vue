@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { useI18n, type Locale } from '@/i18n';
-import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
 import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
+import StorefrontProductGrid from '@/storefront/components/StorefrontProductGrid.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import type { Money } from '@/types/money';
 

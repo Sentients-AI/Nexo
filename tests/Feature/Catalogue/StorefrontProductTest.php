@@ -55,6 +55,7 @@ it('returns public product fields and only its active variants in price order', 
         'description' => 'Lined notebook',
         'brand' => 'Example Stationery',
         'categoryTrail' => [['slug' => 'books', 'name' => ['en' => 'Books', 'ar' => 'كتب', 'ms' => 'Buku']]],
+        'store' => ['name' => 'Books', 'slug' => 'books'],
         'variants' => [
             ['public_id' => $lower, 'price_minor' => 1200, 'compare_at_minor' => null, 'currency' => 'MYR'],
             ['public_id' => $higher, 'price_minor' => 1500, 'compare_at_minor' => 2000, 'currency' => 'MYR'],
