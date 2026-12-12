@@ -22,10 +22,7 @@ final readonly class StorefrontProductController
         $compareAt = count($variants) === 1 ? $first['compare_at_minor'] : null;
 
         return Inertia::render('Storefront/Product', [
-            'store' => [
-                'name' => $product['store']['name'],
-                'href' => route(app()->getLocale().'.storefront.store', ['slug' => $product['store']['slug']]),
-            ],
+            'categoryTrail' => $product['categoryTrail'],
             'product' => [
                 'title' => $product['title'],
                 'description' => $product['description'],

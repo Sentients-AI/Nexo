@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { useI18n } from '@/i18n';
-import StorefrontProductGrid from '@/storefront/components/StorefrontProductGrid.vue';
+import { useI18n, type Locale } from '@/i18n';
+import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
+import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import type { Money } from '@/types/money';
 
@@ -11,7 +12,7 @@ defineProps<{
     title?: string;
     categories: { name: string; href: string }[];
     products?: { title: string; price: Money; href: string }[];
-    indexHref?: string;
+    categoryTrail?: { slug: string; name: Record<Locale, string> }[];
     firstHref?: string | null;
     nextHref?: string | null;
 }>();
@@ -22,9 +23,7 @@ const { t } = useI18n();
 <template>
     <Head :title="title ?? t('storefront.categories.title')" />
     <section class="mx-auto w-full max-w-content px-gutter py-section">
-        <Link v-if="indexHref" :href="indexHref" class="text-sm font-medium text-fg-muted underline hover:text-fg">
-            {{ t('storefront.categories.title') }}
-        </Link>
+        <StorefrontBreadcrumbs v-if="title" :current="title" :trail="categoryTrail ?? []" />
         <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{{ title ?? t('storefront.categories.title') }}</h1>
         <nav v-if="categories.length" :aria-label="t('storefront.categories.title')" class="mt-6">
             <ul class="flex flex-wrap gap-3">

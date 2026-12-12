@@ -32,5 +32,16 @@ describe('Storefront/Product', () => {
         expect(page.text()).toContain('RM 15.00');
         expect(page.get('a').attributes('href')).toBe(home);
         expect(page.get('bdi').attributes('dir')).toBe('ltr');
+        expect(page.get('[aria-current="page"]').text()).toBe('Notebook');
+    });
+
+    it('links visible categories using the active locale', async () => {
+        await activateLocale('ar');
+        const page = mount(Product, {
+            props: { product, categoryTrail: [{ slug: 'books', name: { en: 'Books', ar: 'كتب', ms: 'Buku' } }] },
+        });
+
+        expect(page.get('a[href="/ar/categories/books"]').text()).toBe('كتب');
+        expect(page.get('nav').attributes('aria-label')).toBe('مسار التنقل');
     });
 });
