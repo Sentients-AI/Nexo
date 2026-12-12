@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { homePath, useI18n } from '@/i18n';
+import { Head } from '@inertiajs/vue3';
+import { useI18n, type Locale } from '@/i18n';
 import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
+import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import type { Money } from '@/types/money';
 
 defineOptions({ layout: StorefrontLayout });
 
 defineProps<{
+    categoryTrail?: { slug: string; name: Record<Locale, string> }[];
     product: {
         title: string;
         description: string;
@@ -18,15 +20,13 @@ defineProps<{
     };
 }>();
 
-const { locale, t } = useI18n();
+const { t } = useI18n();
 </script>
 
 <template>
     <Head :title="product.title" />
     <article class="mx-auto w-full max-w-content px-gutter py-section">
-        <Link :href="homePath(locale)" class="text-sm font-medium text-fg-muted underline hover:text-fg">
-            {{ t('storefront.home.title') }}
-        </Link>
+        <StorefrontBreadcrumbs :current="product.title" :trail="categoryTrail ?? []" />
         <div class="mt-6 max-w-3xl rounded-lg border border-border-subtle bg-surface p-6 sm:p-8">
             <p v-if="product.brand" class="text-sm text-fg-muted" dir="auto">{{ product.brand }}</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" dir="auto">{{ product.title }}</h1>

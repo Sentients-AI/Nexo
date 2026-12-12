@@ -15,6 +15,7 @@
         "tagline": "استكشف السوق حسب الفئة."
     },
     "categories": {
+        "breadcrumbs": "مسار التنقل",
         "title": "الفئات",
         "emptyCategories": "لا توجد فئات متاحة.",
         "emptyProducts": "لا توجد منتجات متاحة في هذه الفئة.",

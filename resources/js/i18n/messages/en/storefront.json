@@ -15,6 +15,7 @@
         "tagline": "Explore the marketplace by category."
     },
     "categories": {
+        "breadcrumbs": "Breadcrumb",
         "title": "Categories",
         "emptyCategories": "No categories are available.",
         "emptyProducts": "No products are available in this category.",

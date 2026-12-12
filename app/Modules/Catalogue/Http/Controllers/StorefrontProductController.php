@@ -22,6 +22,7 @@ final readonly class StorefrontProductController
         $compareAt = count($variants) === 1 ? $first['compare_at_minor'] : null;
 
         return Inertia::render('Storefront/Product', [
+            'categoryTrail' => $product['categoryTrail'],
             'product' => [
                 'title' => $product['title'],
                 'description' => $product['description'],
