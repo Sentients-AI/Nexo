@@ -5,6 +5,17 @@
         "store": "Kedai anda",
         "soon": "akan datang"
     },
+    "products": {
+        "empty": "Belum ada produk.",
+        "pagination": "Halaman produk",
+        "previous": "Halaman sebelumnya",
+        "next": "Halaman seterusnya",
+        "status": {
+            "draft": "Draf",
+            "active": "Aktif",
+            "inactive": "Tidak aktif"
+        }
+    },
     "nav": {
         "dashboard": "Papan pemuka",
         "orders": "Pesanan",

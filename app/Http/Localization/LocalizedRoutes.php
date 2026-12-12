@@ -62,7 +62,7 @@ final class LocalizedRoutes
 
         foreach (Locale::cases() as $locale) {
             if (Route::has($locale->value.'.'.$matches[2])) {
-                $alternates[$locale->value] = route($locale->value.'.'.$matches[2], $route->parameters());
+                $alternates[$locale->value] = route($locale->value.'.'.$matches[2], $route->originalParameters());
             }
         }
 

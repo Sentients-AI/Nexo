@@ -25,7 +25,7 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 | Sell on Nexo application | VJ-1 | Storefront | Not started | ADR-0011 |
 | Vendor dashboard and readiness checklist | VJ-1 | Vendor | Frame only (`/dev/layouts/vendor`, local) | ADR-0011 (vendor context) |
 | Store profile and shipping rates | VJ-1 | Vendor | Not started | ADR-0011 |
-| Products, product editor with variant matrix, CSV import | VJ-2 | Vendor | Not started | ADR-0011, catalogue |
+| Products, product editor with variant matrix, CSV import | VJ-2 | Vendor | Localized read-only product list and detail for owners and managers | Editor, variant controls and import |
 | Orders and VendorOrder detail | VJ-3 | Vendor | Not started | ADR-0011, ADR-0012 |
 | Stock | VJ-4 | Vendor | Not started | ADR-0011, ADR-0014 |
 | Returns | VJ-5 | Vendor | Not started | ADR-0011, ADR-0012 |

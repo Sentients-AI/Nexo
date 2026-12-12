@@ -17,7 +17,11 @@ Requirement documents cite these as **[INV-n]**.
 - **Enforcement:** the `vendor.context` middleware fails closed; there is no global scope; route bindings are scoped; vendor queries require an explicit `vendorId`.
 - **Proof:** the isolation suite (merge gate), plus an arch test that every vendor controller is covered (ADR-0011).
 - **Ratified:** owner, 2026-11-24 (OD-3).
-- **Implementation status (#36, #37):** Application level only; not verified over HTTP. Membership writes take an explicit vendor id. The internal roster read requires and re-validates a vendor context in its transaction and returns only rows owned by that vendor. Gate #30 remains open for the first vendor HTTP surface.
+- **Implementation status (#36, #37):** Application level only; not verified over HTTP. Membership writes take an explicit vendor id. The internal roster read requires and re-validates a vendor context in its transaction and returns only rows owned by that vendor.
+- **Vendor product HTTP coverage:** the read-only product index and detail resolve a verified user's active membership,
+  revalidate owner or manager access in the query transaction, and bind product identifiers within that vendor.
+  MySQL HTTP tests cover 403/404 and Architecture tests require the context middleware before route binding.
+  Gate #30 remains open until the first vendor HTTP surface is accepted and integrated.
 
 **INV-2 · Identity.**
 

@@ -28,6 +28,7 @@ Identity encrypts the confirmed secret in `staff_authenticators`. A user-row loc
 |---|---|---|---|---|---|
 | `vendor.dashboard.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `vendor.products.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `vendor.products.read` (list and view products) | ✓ | ✓ | | | |
 | `vendor.products.manage` (create, edit, activate, import) | ✓ | ✓ | | | |
 | `vendor.inventory.adjust` | ✓ | ✓ | ✓ | | |
 | `vendor.orders.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
