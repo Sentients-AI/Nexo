@@ -1,0 +1,40 @@
+<script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3';
+import { homePath, useI18n } from '@/i18n';
+import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
+import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
+import type { Money } from '@/types/money';
+
+defineOptions({ layout: StorefrontLayout });
+
+defineProps<{
+    product: {
+        title: string;
+        description: string;
+        brand: string | null;
+        price: Money;
+        compareAt: Money | null;
+        hasPriceRange: boolean;
+    };
+}>();
+
+const { locale, t } = useI18n();
+</script>
+
+<template>
+    <Head :title="product.title" />
+    <article class="mx-auto w-full max-w-content px-gutter py-section">
+        <Link :href="homePath(locale)" class="text-sm font-medium text-fg-muted underline hover:text-fg">
+            {{ t('storefront.home.title') }}
+        </Link>
+        <div class="mt-6 max-w-3xl rounded-lg border border-border-subtle bg-surface p-6 sm:p-8">
+            <p v-if="product.brand" class="text-sm text-fg-muted" dir="auto">{{ product.brand }}</p>
+            <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" dir="auto">{{ product.title }}</h1>
+            <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
+                <span v-if="product.hasPriceRange" class="text-sm text-fg-muted">{{ t('storefront.product.from') }}</span>
+                <MoneyPrice :amount="product.price" :compare-at="product.compareAt" size="lg" />
+            </p>
+            <p v-if="product.description" class="mt-6 max-w-prose whitespace-pre-wrap text-fg" dir="auto">{{ product.description }}</p>
+        </div>
+    </article>
+</template>

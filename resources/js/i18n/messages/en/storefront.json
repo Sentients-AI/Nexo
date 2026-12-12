@@ -14,6 +14,9 @@
         "eyebrow": "Marketplace · Malaysia",
         "tagline": "The storefront is on its way."
     },
+    "product": {
+        "from": "From"
+    },
     "header": {
         "cart": {
             "one": "Cart, {count} item",

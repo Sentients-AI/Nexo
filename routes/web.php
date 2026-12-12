@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Localization\LocalizedRoutes;
+use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -21,5 +22,8 @@ LocalizedRoutes::group(function () {
     Route::get('/login', [SessionController::class, 'create'])->name('login');
     Route::post('/login', [SessionController::class, 'store'])->name('login.store');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+    Route::get('/products/{publicId}', StorefrontProductController::class)
+        ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
+        ->name('storefront.product');
     Route::get('/', fn () => Inertia::render('Storefront/Home'))->name('storefront.home');
 });
