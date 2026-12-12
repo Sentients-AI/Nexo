@@ -11,4 +11,12 @@ interface VendorApproval
      * transaction. Missing vendors are treated as unapproved.
      */
     public function isApproved(int $vendorId): bool;
+
+    /**
+     * Same approval rules and connection as isApproved().
+     *
+     * @param  list<int>  $vendorIds
+     * @return list<int>
+     */
+    public function approvedIds(array $vendorIds): array;
 }

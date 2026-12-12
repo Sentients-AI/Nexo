@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Catalogue\Application\Queries;
 
 use App\Modules\Vendors\Contracts\VendorApproval;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final readonly class CheckProductSellability
@@ -20,16 +19,7 @@ final readonly class CheckProductSellability
     public function byPublicId(string $publicId): bool
     {
         return DB::transaction(function () use ($publicId): bool {
-            $vendorId = DB::table('products')
-                ->where('public_id', $publicId)
-                ->where('status', 'active')
-                ->whereNull('blocked_at')
-                ->whereExists(fn (Builder $variants): Builder => $variants
-                    ->selectRaw('1')
-                    ->from('variants')
-                    ->whereColumn('variants.product_id', 'products.id')
-                    ->where('variants.is_active', true))
-                ->value('vendor_id');
+            $vendorId = SellableProductRows::query()->where('public_id', $publicId)->value('vendor_id');
 
             return is_int($vendorId) && $this->vendors->isApproved($vendorId);
         });
