@@ -12,9 +12,18 @@ final class DatabaseVendorApproval implements VendorApproval
 {
     public function isApproved(int $vendorId): bool
     {
+        return $this->approvedIds([$vendorId]) !== [];
+    }
+
+    public function approvedIds(array $vendorIds): array
+    {
+        if ($vendorIds === []) {
+            return [];
+        }
+
         return Vendor::query()
-            ->whereKey($vendorId)
+            ->whereIntegerInRaw('id', $vendorIds)
             ->where('status', VendorStatus::Approved->value)
-            ->exists();
+            ->pluck('id')->values()->all();
     }
 }
