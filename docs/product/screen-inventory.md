@@ -7,10 +7,10 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 
 | Screen | Journeys | Layout | Status | Waits for |
 |---|---|---|---|---|
-| Home | CJ-1 | Storefront | Built (placeholder content) | Catalogue for featured content |
-| Category listing with facets | CJ-1 | Storefront | Not started | Catalogue, ADR-0019 (search) |
+| Home | CJ-1 | Storefront | Links to localized category index | Featured content |
+| Category listing with facets | CJ-1 | Storefront | Localized category browsing and paged sellable products | Facets and search await ADR-0019 |
 | Search results | CJ-1 | Storefront | Not started | ADR-0019 |
-| Product | CJ-1, CJ-5 | Storefront | Localized read-only detail with MYR pricing | Category links, variant options, media and cart |
+| Product | CJ-1, CJ-5 | Storefront | Localized read-only detail linked from category results | Variant options, media and cart |
 | Store page (vendor storefront, follow) | CJ-1, CJ-6 | Storefront | Not started | Catalogue, ADR-0011 for follow |
 | Cart (grouped by vendor) | CJ-1 | Storefront | Not started (header shows a placeholder count) | ADR-0013, ADR-0014 |
 | Sign in and sign out | CJ-1 4a–4d | Storefront | Built for existing non-staff accounts | Staff sign in separately at `/admin/login` with a password and an authenticator code |

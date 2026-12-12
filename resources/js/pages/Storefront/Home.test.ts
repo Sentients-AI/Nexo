@@ -18,13 +18,15 @@ describe('Storefront/Home', () => {
     });
 
     it.each([
-        ['en', 'The storefront is on its way.'],
-        ['ms', 'Kedai dalam talian sedang disiapkan.'],
-        ['ar', 'المتجر قيد الإعداد.'],
-    ] as const)('renders its copy in %s', async (locale, tagline) => {
+        ['en', 'Explore the marketplace by category.', '/categories'],
+        ['ms', 'Terokai pasaran mengikut kategori.', '/ms/categories'],
+        ['ar', 'استكشف السوق حسب الفئة.', '/ar/categories'],
+    ] as const)('renders its copy in %s', async (locale, tagline, href) => {
         await activateLocale(locale);
 
-        expect(mount(Home).text()).toContain(tagline);
+        const page = mount(Home);
+        expect(page.text()).toContain(tagline);
+        expect(page.get('a').attributes('href')).toBe(href);
         expect(document.documentElement.dir).toBe(locale === 'ar' ? 'rtl' : 'ltr');
     });
 });

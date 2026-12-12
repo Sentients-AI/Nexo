@@ -12,7 +12,15 @@
     "home": {
         "title": "Laman Utama",
         "eyebrow": "Pasaran · Malaysia",
-        "tagline": "Kedai dalam talian sedang disiapkan."
+        "tagline": "Terokai pasaran mengikut kategori."
+    },
+    "categories": {
+        "title": "Kategori",
+        "emptyCategories": "Tiada kategori tersedia.",
+        "emptyProducts": "Tiada produk dalam kategori ini.",
+        "pagination": "Halaman produk",
+        "first": "Halaman pertama",
+        "next": "Halaman seterusnya"
     },
     "product": {
         "from": "Dari"
