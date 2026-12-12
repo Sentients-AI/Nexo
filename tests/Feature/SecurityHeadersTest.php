@@ -92,12 +92,18 @@ it('never sends HSTS over plain HTTP or in local development', function (string 
 ]);
 
 it('allows the Vite dev server only while it is running', function () {
-    $hot = public_path('hot');
-    file_put_contents($hot, 'http://[::1]:5173');
+    $originalHotFile = Vite::hotFile();
+    $hot = tempnam(sys_get_temp_dir(), 'nexo-vite-');
+    if ($hot === false) {
+        throw new RuntimeException('Could not create a private Vite hot file.');
+    }
 
     try {
+        file_put_contents($hot, 'http://[::1]:5173');
+        Vite::useHotFile($hot);
         $csp = cspDirectives($this->get('/')->headers->get('Content-Security-Policy'));
     } finally {
+        Vite::useHotFile($originalHotFile);
         unlink($hot);
     }
 
