@@ -19,4 +19,10 @@ interface VendorApproval
      * @return list<int>
      */
     public function approvedIds(array $vendorIds): array;
+
+    /** @return array{id: int, slug: string, name: string}|null */
+    public function approvedStoreBySlug(string $slug): ?array;
+
+    /** @return array{id: int, slug: string, name: string}|null */
+    public function approvedStoreById(int $vendorId): ?array;
 }

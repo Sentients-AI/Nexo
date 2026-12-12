@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalogue\Application\Queries;
 
+use App\Modules\Vendors\Contracts\VendorApproval;
 use Illuminate\Support\Facades\DB;
 
 final readonly class FindStorefrontProduct
 {
-    public function __construct(private CheckProductSellability $sellability) {}
+    public function __construct(private CheckProductSellability $sellability, private VendorApproval $vendors) {}
 
     /**
      * @return array{
@@ -16,6 +17,7 @@ final readonly class FindStorefrontProduct
      *     title: string,
      *     description: string,
      *     brand: string|null,
+     *     store: array{name: string, slug: string},
      *     variants: list<array{public_id: string, price_minor: int, compare_at_minor: int|null, currency: string}>
      * }|null
      */
@@ -29,7 +31,12 @@ final readonly class FindStorefrontProduct
             }
 
             $product = DB::table('products')->where('public_id', $publicId)
-                ->sole(['id', 'public_id', 'title', 'description', 'brand']);
+                ->sole(['id', 'public_id', 'title', 'description', 'brand', 'vendor_id']);
+            $store = $this->vendors->approvedStoreById($product->vendor_id);
+            if ($store === null) {
+                return null;
+            }
+
             $variants = DB::table('variants')->where('product_id', $product->id)
                 ->where('is_active', true)
                 ->orderBy('price_minor')->orderBy('public_id')
@@ -40,6 +47,7 @@ final readonly class FindStorefrontProduct
                 'title' => $product->title,
                 'description' => $product->description,
                 'brand' => $product->brand,
+                'store' => ['name' => $store['name'], 'slug' => $store['slug']],
                 'variants' => $variants->map(static fn (object $variant): array => [
                     'public_id' => $variant->public_id,
                     'price_minor' => $variant->price_minor,

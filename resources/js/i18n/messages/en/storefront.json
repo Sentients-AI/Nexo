@@ -22,6 +22,9 @@
         "first": "First page",
         "next": "Next page"
     },
+    "store": {
+        "empty": "No products are available from this store."
+    },
     "product": {
         "from": "From"
     },

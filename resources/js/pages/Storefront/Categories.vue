@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { useI18n } from '@/i18n';
-import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
+import StorefrontProductGrid from '@/storefront/components/StorefrontProductGrid.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import type { Money } from '@/types/money';
 
@@ -36,20 +36,12 @@ const { t } = useI18n();
             </ul>
         </nav>
         <p v-else-if="products === undefined" class="mt-6 text-fg-muted">{{ t('storefront.categories.emptyCategories') }}</p>
-        <template v-if="products !== undefined">
-            <ul v-if="products.length" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <li v-for="product in products" :key="product.href">
-                    <Link :href="product.href" class="flex h-full flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 hover:bg-subtle">
-                        <span class="text-lg font-semibold" dir="auto">{{ product.title }}</span>
-                        <MoneyPrice :amount="product.price" />
-                    </Link>
-                </li>
-            </ul>
-            <p v-else class="mt-8 text-fg-muted">{{ t('storefront.categories.emptyProducts') }}</p>
-            <nav v-if="firstHref || nextHref" :aria-label="t('storefront.categories.pagination')" class="mt-8 flex flex-wrap gap-4">
-                <Link v-if="firstHref" class="underline" :href="firstHref">{{ t('storefront.categories.first') }}</Link>
-                <Link v-if="nextHref" class="underline" :href="nextHref">{{ t('storefront.categories.next') }}</Link>
-            </nav>
-        </template>
+        <StorefrontProductGrid
+            v-if="products !== undefined"
+            :products="products"
+            :first-href="firstHref ?? null"
+            :next-href="nextHref ?? null"
+            :empty-message="t('storefront.categories.emptyProducts')"
+        />
     </section>
 </template>

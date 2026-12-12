@@ -45,24 +45,7 @@ final readonly class ListStorefrontCategoryProducts
                 return ['items' => [], 'next_cursor' => null];
             }
 
-            $rows = $products->whereIntegerInRaw('products.vendor_id', $approvedIds)
-                ->select('products.public_id', 'products.title')
-                ->selectSub(SellableProductRows::activeVariants()->selectRaw('MIN(variants.price_minor)'), 'price_minor')
-                ->orderBy('products.public_id')
-                ->limit($limit + 1)
-                ->get();
-
-            $items = $rows->take($limit)->map(static fn (object $row): array => [
-                'public_id' => $row->public_id,
-                'title' => $row->title,
-                'price_minor' => (int) $row->price_minor,
-                'currency' => 'MYR',
-            ])->values()->all();
-
-            return [
-                'items' => $items,
-                'next_cursor' => $rows->count() > $limit ? $items[$limit - 1]['public_id'] : null,
-            ];
+            return StorefrontProductCards::page($products->whereIntegerInRaw('products.vendor_id', $approvedIds), $limit);
         });
     }
 }

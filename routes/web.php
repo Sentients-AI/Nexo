@@ -3,6 +3,7 @@
 use App\Http\Localization\LocalizedRoutes;
 use App\Modules\Catalogue\Http\Controllers\StorefrontCategoryController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
+use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,7 @@ LocalizedRoutes::group(function () {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/categories', [StorefrontCategoryController::class, 'index'])->name('storefront.categories');
     Route::get('/categories/{slug}', [StorefrontCategoryController::class, 'show'])->name('storefront.category');
+    Route::get('/stores/{slug}', StorefrontVendorController::class)->name('storefront.store');
     Route::get('/products/{publicId}', StorefrontProductController::class)
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
         ->name('storefront.product');
