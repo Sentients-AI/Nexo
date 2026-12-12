@@ -12,7 +12,15 @@
     "home": {
         "title": "Home",
         "eyebrow": "Marketplace · Malaysia",
-        "tagline": "The storefront is on its way."
+        "tagline": "Explore the marketplace by category."
+    },
+    "categories": {
+        "title": "Categories",
+        "emptyCategories": "No categories are available.",
+        "emptyProducts": "No products are available in this category.",
+        "pagination": "Product pages",
+        "first": "First page",
+        "next": "Next page"
     },
     "product": {
         "from": "From"

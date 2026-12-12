@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { useI18n } from '@/i18n';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
 </script>
 
 <template>
@@ -15,5 +15,8 @@ const { t } = useI18n();
         <p class="text-xs font-medium tracking-wide text-fg-muted uppercase">{{ t('storefront.home.eyebrow') }}</p>
         <h1 class="mt-4 text-5xl font-semibold tracking-tight">Nexo</h1>
         <p class="mt-4 max-w-xl text-lg text-fg-muted">{{ t('storefront.home.tagline') }}</p>
+        <Link :href="locale === 'en' ? '/categories' : `/${locale}/categories`" class="mt-6 w-fit font-semibold underline">
+            {{ t('storefront.categories.title') }}
+        </Link>
     </section>
 </template>
