@@ -19,6 +19,7 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 | Payment (reservation timer, 3-D Secure) | CJ-1 6 | Checkout | Not started | ADR-0014, ADR-0015 |
 | Confirming payment, then order confirmation | CJ-1 7 | Checkout | Not started | ADR-0012, ADR-0015 |
 | Account: profile | FR-ID-03, FR-ID-07 | Storefront | Customers can edit their name and save a language preference that is used at sign-in | ADR-0011 |
+| Account: address book | FR-ID-03 | Storefront | Customers can add, edit, delete and set a default Malaysian address in English, Malay and Arabic | ADR-0007, ADR-0011 |
 | Account: orders and shipment timelines | CJ-2, CJ-3 | Storefront | Not started | ADR-0011, ADR-0012 |
 | Return request | CJ-4 | Storefront | Not started | ADR-0012, uploads (NFR-SEC-05) |
 | Review form | CJ-5 | Storefront | Not started | ADR-0011 |

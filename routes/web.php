@@ -6,6 +6,7 @@ use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
 use App\Modules\Identity\Http\AccountController;
+use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,10 @@ LocalizedRoutes::group(function () {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/addresses', [AddressBookController::class, 'index'])->name('addresses.index');
+    Route::post('/addresses', [AddressBookController::class, 'store'])->name('addresses.store');
+    Route::patch('/addresses/{address}', [AddressBookController::class, 'update'])->whereNumber('address')->name('addresses.update');
+    Route::delete('/addresses/{address}', [AddressBookController::class, 'destroy'])->whereNumber('address')->name('addresses.destroy');
     Route::get('/categories', [StorefrontCategoryController::class, 'index'])->name('storefront.categories');
     Route::get('/categories/{slug}', [StorefrontCategoryController::class, 'show'])->name('storefront.category');
     Route::get('/stores/{slug}', StorefrontVendorController::class)->name('storefront.store');

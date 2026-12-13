@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LOCALES, LOCALE_NAMES, sessionPath, useI18n, type Locale } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
 import FormField from '@/shared/ui/FormField.vue';
@@ -19,6 +19,9 @@ const form = useForm<{ name: string; preferred_locale: string }>({ name: props.p
     <Head :title="t('account.profile')" />
     <section class="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-gutter py-section">
         <h1 class="text-3xl font-semibold tracking-tight">{{ t('account.profile') }}</h1>
+        <Link :href="sessionPath(locale, 'addresses')" class="self-start text-sm font-medium underline">
+            {{ t('addresses.title') }}
+        </Link>
         <p v-if="saved" role="status">{{ t('account.profileSaved') }}</p>
         <form class="flex flex-col gap-5" @submit.prevent="form.patch(sessionPath(locale, 'profile'))">
             <FormField :label="t('account.name')" :error="form.errors.name ? t('account.nameError') : ''" required>
