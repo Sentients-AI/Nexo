@@ -157,7 +157,7 @@ Identity derives `east_malaysia` from Sabah, Sarawak and Labuan, and `peninsular
 | `reviews` | id, public_id, product_id, vendor_id, vendor_order_line_id, customer_id, rating, body, status (`published/hidden`), hidden_reason | **UNIQUE vendor_order_line_id**; CHECK rating BETWEEN 1 AND 5; INDEX (product_id, status) |
 | `review_images` | id, review_id, path, position | — |
 | `review_replies` | id, review_id, vendor_member_id, body | UNIQUE review_id |
-| `wishlist_items` | customer_id, product_id | PK pair |
+| `wishlist_items` | customer_id, product_id | PK pair; FK customer CASCADE; FK product RESTRICT |
 | `store_follows` | customer_id, vendor_id | PK pair |
 
 ### Search, Notifications, Shared
