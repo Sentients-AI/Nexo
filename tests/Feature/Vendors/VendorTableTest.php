@@ -184,7 +184,9 @@ it('rolls back and re-runs cleanly', function (): void {
     $products = require database_path('migrations/2026_12_12_000001_create_products_table.php');
     $variants = require database_path('migrations/2026_12_12_000002_create_variants_table.php');
     $wishlist = require database_path('migrations/2026_12_13_000002_create_wishlist_items_table.php');
+    $follows = require database_path('migrations/2026_12_14_000000_create_store_follows_table.php');
 
+    $follows->down();
     $wishlist->down();
     $variants->down();
     $products->down();
@@ -201,10 +203,12 @@ it('rolls back and re-runs cleanly', function (): void {
     $products->up();
     $variants->up();
     $wishlist->up();
+    $follows->up();
     expect(Schema::hasTable('vendors'))->toBeTrue()
         ->and(Schema::hasTable('products'))->toBeTrue()
         ->and(Schema::hasTable('variants'))->toBeTrue()
-        ->and(Schema::hasTable('wishlist_items'))->toBeTrue();
+        ->and(Schema::hasTable('wishlist_items'))->toBeTrue()
+        ->and(Schema::hasTable('store_follows'))->toBeTrue();
 
     [$code] = mysqlErrorOf(fn () => insertVendor(['status' => 'active']));
     expect($code)->toBe(3819);
