@@ -19,9 +19,14 @@ const form = useForm<{ name: string; preferred_locale: string }>({ name: props.p
     <Head :title="t('account.profile')" />
     <section class="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-gutter py-section">
         <h1 class="text-3xl font-semibold tracking-tight">{{ t('account.profile') }}</h1>
-        <Link :href="sessionPath(locale, 'addresses')" class="self-start text-sm font-medium underline">
-            {{ t('addresses.title') }}
-        </Link>
+        <nav class="flex flex-wrap gap-4">
+            <Link :href="sessionPath(locale, 'addresses')" class="text-sm font-medium underline">
+                {{ t('addresses.title') }}
+            </Link>
+            <Link :href="sessionPath(locale, 'wishlist')" class="text-sm font-medium underline">
+                {{ t('wishlist.title') }}
+            </Link>
+        </nav>
         <p v-if="saved" role="status">{{ t('account.profileSaved') }}</p>
         <form class="flex flex-col gap-5" @submit.prevent="form.patch(sessionPath(locale, 'profile'))">
             <FormField :label="t('account.name')" :error="form.errors.name ? t('account.nameError') : ''" required>

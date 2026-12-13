@@ -4,9 +4,13 @@ import { defineComponent } from 'vue';
 import { activateLocale } from '@/i18n';
 import Product from './Product.vue';
 
+const { viewer, save } = vi.hoisted(() => ({ viewer: { signedIn: false }, save: vi.fn() }));
+
 vi.mock('@inertiajs/vue3', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/vue3')>()),
     Head: defineComponent({ name: 'Head', render: () => null }),
+    usePage: () => ({ props: viewer }),
+    useForm: () => ({ post: save, processing: false }),
 }));
 
 const product = {
@@ -33,6 +37,19 @@ describe('Storefront/Product', () => {
         expect(page.get('a').attributes('href')).toBe(home);
         expect(page.get('bdi').attributes('dir')).toBe('ltr');
         expect(page.get('[aria-current="page"]').text()).toBe('Notebook');
+    });
+
+    it('links guests to sign-in and posts saves for customers in the product locale', async () => {
+        await activateLocale('ms');
+        const props = { product, publicId: '01J00000000000000000000000' };
+        expect(mount(Product, { props }).find('a[href="/ms/login"]').exists()).toBe(true);
+        viewer.signedIn = true;
+        try {
+            await mount(Product, { props }).get('form').trigger('submit');
+            expect(save).toHaveBeenCalledWith('/ms/wishlist/' + props.publicId);
+        } finally {
+            viewer.signedIn = false;
+        }
     });
 
     it('links visible categories using the active locale', async () => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { useI18n, type Locale } from '@/i18n';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { sessionPath, useI18n, type Locale } from '@/i18n';
+import AppButton from '@/shared/ui/AppButton.vue';
 import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
 import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
@@ -9,6 +10,7 @@ import type { Money } from '@/types/money';
 defineOptions({ layout: StorefrontLayout });
 
 defineProps<{
+    publicId?: string;
     categoryTrail?: { slug: string; name: Record<Locale, string> }[];
     store?: { name: string; href: string };
     product: {
@@ -21,7 +23,9 @@ defineProps<{
     };
 }>();
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
+const page = usePage();
+const wishlist = useForm({});
 </script>
 
 <template>
@@ -39,6 +43,14 @@ const { t } = useI18n();
                 <MoneyPrice :amount="product.price" :compare-at="product.compareAt" size="lg" />
             </p>
             <p v-if="product.description" class="mt-6 max-w-prose whitespace-pre-wrap text-fg" dir="auto">{{ product.description }}</p>
+            <div v-if="publicId" class="mt-6">
+                <form v-if="page.props.signedIn" @submit.prevent="wishlist.post(sessionPath(locale, 'wishlist') + '/' + publicId)">
+                    <AppButton type="submit" variant="secondary" :loading="wishlist.processing">{{ t('wishlist.add') }}</AppButton>
+                </form>
+                <Link v-else :href="sessionPath(locale, 'login')" class="inline-flex min-h-11 items-center font-medium underline">
+                    {{ t('wishlist.signIn') }}
+                </Link>
+            </div>
         </div>
     </article>
 </template>

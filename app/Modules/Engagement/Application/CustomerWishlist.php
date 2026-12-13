@@ -7,7 +7,6 @@ namespace App\Modules\Engagement\Application;
 use App\Modules\Catalogue\Contracts\WishlistProducts;
 use App\Modules\Identity\Contracts\PlatformRole;
 use App\Modules\Identity\Contracts\Users;
-use DomainException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -86,7 +85,7 @@ final readonly class CustomerWishlist
     private function requireCustomer(?PlatformRole $role): void
     {
         if ($role !== null) {
-            throw new DomainException('The wishlist requires a customer account.');
+            throw new WishlistAccessDenied('The wishlist requires a customer account.');
         }
     }
 }

@@ -55,6 +55,7 @@ it('renders a public product in the selected storefront locale', function (strin
             ->component('Storefront/Product')
             ->where('locale', $locale)
             ->where('direction', $direction)
+            ->where('publicId', $id)
             ->where('product', [
                 'title' => 'Notebook',
                 'description' => 'Lined pages',

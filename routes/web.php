@@ -6,6 +6,7 @@ use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
 use App\Modules\Engagement\Http\Controllers\FollowedStoreController;
+use App\Modules\Engagement\Http\Controllers\WishlistController;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
@@ -34,6 +35,13 @@ LocalizedRoutes::group(function () {
     Route::post('/addresses', [AddressBookController::class, 'store'])->name('addresses.store');
     Route::patch('/addresses/{address}', [AddressBookController::class, 'update'])->whereNumber('address')->name('addresses.update');
     Route::delete('/addresses/{address}', [AddressBookController::class, 'destroy'])->whereNumber('address')->name('addresses.destroy');
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('storefront.wishlist.index');
+    Route::post('/wishlist/{publicId}', [WishlistController::class, 'store'])
+        ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
+        ->name('storefront.wishlist.store');
+    Route::delete('/wishlist/{publicId}', [WishlistController::class, 'destroy'])
+        ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
+        ->name('storefront.wishlist.destroy');
     Route::get('/categories', [StorefrontCategoryController::class, 'index'])->name('storefront.categories');
     Route::get('/categories/{slug}', [StorefrontCategoryController::class, 'show'])->name('storefront.category');
     Route::get('/following', [FollowedStoreController::class, 'index'])->name('storefront.following.index');
