@@ -35,6 +35,8 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // Keep Vite's asset and HMR origins valid in CSP when localhost resolves to [::1].
+        host: '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },
