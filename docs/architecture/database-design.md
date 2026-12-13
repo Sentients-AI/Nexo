@@ -51,6 +51,10 @@ Only key columns are listed. Every table also has `created_at`/`updated_at` unle
 | `sessions`, `password_reset_tokens` | Laravel defaults | — |
 | `staff_invitations` | id, email, platform_role, token_hash, expires_at, accepted_at | UNIQUE token_hash |
 
+The address book is owned by Identity (FR-ID-03). Reads and mutations are scoped to the customer ID. Address changes lock the non-staff customer row before modifying addresses, so concurrent default selections for the same customer are serialized. The generated marker independently enforces at most one default per customer. Deleting or unsetting the default may leave zero defaults.
+
+Identity derives `east_malaysia` from Sabah, Sarawak and Labuan, and `peninsular` from the other supported Malaysian states and federal territories (ADR-0007). A postcode is stored as five characters so leading zeroes survive.
+
 ### Vendors
 
 | Table | Key columns | Constraints and indexes |
