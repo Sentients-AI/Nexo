@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Localization;
+namespace App\Shared\Localization;
 
 /**
  * Supported locales (ADR-0007). English is primary and the fallback, and is
@@ -19,9 +19,9 @@ enum Locale: string
         return self::English;
     }
 
-    public static function current(): self
+    public static function fromCode(string $code): self
     {
-        return self::tryFrom(app()->getLocale()) ?? self::fallback();
+        return self::tryFrom($code) ?? self::fallback();
     }
 
     /** The locale whose prefix starts `$path` (e.g. "ar/products"), else the fallback. */

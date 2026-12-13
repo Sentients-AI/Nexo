@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http;
 
+use App\Modules\Identity\Domain\User;
+use App\Shared\Localization\Locale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,7 +50,11 @@ final class SessionController
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return $this->home();
+        $customer = $request->user();
+        $preferred = $customer instanceof User ? $customer->preferred_locale : null;
+        $locale = Locale::tryFrom($preferred ?? '') ?? Locale::fromCode(app()->getLocale());
+
+        return redirect()->route($locale->value.'.storefront.home');
     }
 
     public function destroy(Request $request): RedirectResponse

@@ -2,8 +2,8 @@
 
 namespace App\Http\Errors;
 
-use App\Http\Localization\Locale;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Shared\Localization\Locale;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,7 +37,7 @@ final class ErrorPages
 
         // A 404 with no matching route never ran the `locale:` middleware;
         // the URL prefix is authoritative, so take the locale from it.
-        if (Locale::current() === Locale::fallback()) {
+        if (Locale::fromCode(app()->getLocale()) === Locale::fallback()) {
             app()->setLocale(Locale::fromPath($request->path())->value);
         }
 

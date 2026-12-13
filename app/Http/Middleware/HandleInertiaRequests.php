@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Http\Localization\Locale;
 use App\Http\Localization\LocalizedRoutes;
+use App\Shared\Localization\Locale;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -32,8 +32,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'needsVerification' => fn (): bool => $request->user()?->hasVerifiedEmail() === false,
             'signedIn' => fn (): bool => $request->user() !== null,
-            'locale' => fn (): string => Locale::current()->value,
-            'direction' => fn (): string => Locale::current()->direction(),
+            'locale' => fn (): string => Locale::fromCode(app()->getLocale())->value,
+            'direction' => fn (): string => Locale::fromCode(app()->getLocale())->direction(),
             // hreflang alternates for the head and the locale switcher. Sent
             // on every visit so client-side navigation never keeps the
             // previous page's links (M3 review).

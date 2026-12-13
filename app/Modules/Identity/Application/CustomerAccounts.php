@@ -22,6 +22,21 @@ final class CustomerAccounts
         ]);
     }
 
+    public function updateProfile(int $id, string $name, string $preferredLocale): bool
+    {
+        return DB::transaction(function () use ($id, $name, $preferredLocale): bool {
+            $customer = User::query()->whereNull('platform_role')->lockForUpdate()->find($id);
+            if ($customer === null) {
+                return false;
+            }
+
+            $customer->name = $name;
+            $customer->preferred_locale = $preferredLocale;
+
+            return $customer->save();
+        });
+    }
+
     public function verify(int $id, string $email): bool
     {
         return DB::transaction(function () use ($id, $email): bool {

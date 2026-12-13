@@ -1,4 +1,9 @@
 {
+    "profile": "Profil",
+    "preferredLanguage": "Bahasa pilihan",
+    "languageError": "Pilih bahasa yang disokong.",
+    "saveProfile": "Simpan profil",
+    "profileSaved": "Profil disimpan.",
     "register": "Cipta akaun",
     "forgot": "Hantar pautan tetapan semula kata laluan",
     "reset": "Tetapkan kata laluan baharu",

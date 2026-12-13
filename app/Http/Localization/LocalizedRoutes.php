@@ -2,6 +2,7 @@
 
 namespace App\Http\Localization;
 
+use App\Shared\Localization\Locale;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;

@@ -6,6 +6,7 @@ use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
 use App\Modules\Identity\Http\AccountController;
+use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -25,6 +26,8 @@ LocalizedRoutes::group(function () {
     Route::get('/login', [SessionController::class, 'create'])->name('login');
     Route::post('/login', [SessionController::class, 'store'])->name('login.store');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/categories', [StorefrontCategoryController::class, 'index'])->name('storefront.categories');
     Route::get('/categories/{slug}', [StorefrontCategoryController::class, 'show'])->name('storefront.category');
     Route::get('/stores/{slug}', StorefrontVendorController::class)->name('storefront.store');

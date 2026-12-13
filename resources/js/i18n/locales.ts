@@ -1,4 +1,4 @@
-// Supported locales (ADR-0007). Mirrors App\Http\Localization\Locale.
+// Supported locales (ADR-0007). Mirrors App\Shared\Localization\Locale.
 export const LOCALES = ['en', 'ms', 'ar'] as const;
 
 export type Locale = (typeof LOCALES)[number];
@@ -37,7 +37,7 @@ export function homePath(locale: Locale): string {
     return locale === FALLBACK_LOCALE ? '/' : `/${locale}`;
 }
 
-export function sessionPath(locale: Locale, action: 'login' | 'logout' | 'register' | 'verify-email' | 'forgot-password' | 'reset-password'): string {
+export function sessionPath(locale: Locale, action: 'login' | 'logout' | 'register' | 'verify-email' | 'forgot-password' | 'reset-password' | 'profile'): string {
     return locale === FALLBACK_LOCALE ? '/' + action : '/' + locale + '/' + action;
 }
 

@@ -1,4 +1,9 @@
 {
+    "profile": "Profile",
+    "preferredLanguage": "Preferred language",
+    "languageError": "Select a supported language.",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile saved.",
     "register": "Create account",
     "forgot": "Send a password reset link",
     "reset": "Set a new password",
