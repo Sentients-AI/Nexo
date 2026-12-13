@@ -60,7 +60,7 @@ final class CustomerAddressBook
         $address->line2 = $details->line2;
         $address->city = $details->city;
         $address->postcode = $details->postcode;
-        $address->state = $details->state;
+        $address->state = $details->state->value;
         $address->zone_code = $details->state->zoneCode();
         $address->is_default = $isDefault;
         $address->saveOrFail();

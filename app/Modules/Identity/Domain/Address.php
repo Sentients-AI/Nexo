@@ -14,7 +14,6 @@ final class Address extends Model
     protected function casts(): array
     {
         return [
-            'state' => MalaysianState::class,
             'is_default' => 'boolean',
         ];
     }
