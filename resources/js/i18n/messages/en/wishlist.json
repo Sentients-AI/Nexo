@@ -1,0 +1,14 @@
+{
+    "title": "Wishlist",
+    "add": "Save to wishlist",
+    "signIn": "Sign in to save",
+    "saved": "Product saved to your wishlist.",
+    "remove": "Remove",
+    "removed": "Product removed from your wishlist.",
+    "empty": "Your wishlist is empty.",
+    "browse": "Browse categories",
+    "unavailable": "Unavailable product",
+    "pagination": "Wishlist pages",
+    "first": "First page",
+    "next": "Next page"
+}

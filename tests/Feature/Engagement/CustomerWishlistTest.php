@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Modules\Engagement\Application\CustomerWishlist;
 use App\Modules\Identity\Contracts\UserNotFound;
 use App\Modules\Identity\Domain\User;
+use App\Modules\Identity\Filament\StaffUser;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 function wishlistProduct(int $vendorId, int $categoryId): array
 {
@@ -123,4 +125,63 @@ it('returns the next page without repeating saved products', function (): void {
     $next = $this->wishlist->page($this->customer->id, $first['next_before_id']);
     expect(array_column($next['items'], 'public_id'))->toBe([$publicIds[0]])
         ->and($next['next_before_id'])->toBeNull();
+
+    $response = $this->actingAs($this->customer)->get('/wishlist')->assertOk();
+    $nextHref = $response->viewData('page')['props']['nextHref'];
+    parse_str(parse_url($nextHref, PHP_URL_QUERY), $query);
+    expect($query['before'])->not->toBe((string) $first['next_before_id']);
+    $this->get($nextHref)->assertOk()->assertInertia(fn (Assert $page) => $page->where('items.0.publicId', $publicIds[0]));
+    $this->actingAs(User::factory()->create())->get($nextHref)->assertNotFound();
+});
+
+it('serves a localized wishlist and only saves to the signed-in customer', function (string $prefix, string $locale): void {
+    [$productId, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
+    $other = User::factory()->create();
+    $this->actingAs($this->customer)->post($prefix.'/wishlist/'.$publicId, ['customer_id' => $other->id])
+        ->assertStatus(303)->assertRedirect($prefix.'/wishlist');
+    $this->assertDatabaseHas('wishlist_items', ['customer_id' => $this->customer->id, 'product_id' => $productId]);
+    $this->assertDatabaseMissing('wishlist_items', ['customer_id' => $other->id]);
+
+    $this->get($prefix.'/wishlist')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Storefront/Wishlist')
+            ->has('items', 1)
+            ->where('items.0.title', 'Notebook')
+            ->where('items.0.href', route($locale.'.storefront.product', ['publicId' => $publicId]))
+            ->where('items.0.removeHref', route($locale.'.storefront.wishlist.destroy', ['publicId' => $publicId]))
+            ->where('status', 'saved'));
+
+    $this->actingAs($other)->get($prefix.'/wishlist')
+        ->assertInertia(fn (Assert $page) => $page->has('items', 0));
+    $this->delete($prefix.'/wishlist/'.$publicId)->assertRedirect($prefix.'/wishlist');
+    $this->assertDatabaseHas('wishlist_items', ['customer_id' => $this->customer->id, 'product_id' => $productId]);
+})->with([['', 'en'], ['/ms', 'ms'], ['/ar', 'ar']]);
+
+it('rejects guests and both staff sessions on wishlist routes', function (): void {
+    [, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
+    $this->get('/ar/wishlist')->assertRedirect('/ar/login');
+    $this->post('/ms/wishlist/'.$publicId)->assertRedirect('/ms/login');
+    $this->delete('/ar/wishlist/'.$publicId)->assertRedirect('/ar/login');
+
+    $staff = User::factory()->create(['platform_role' => 'admin']);
+    $this->actingAs($staff)->get('/wishlist')->assertForbidden();
+    $this->post('/wishlist/'.$publicId)->assertForbidden();
+    $this->delete('/wishlist/'.$publicId)->assertForbidden();
+    $this->actingAs(StaffUser::findOrFail($staff->id), 'staff')->get('/wishlist')->assertForbidden();
+    $this->assertDatabaseCount('wishlist_items', 0);
+});
+
+it('lets customers remove unavailable entries but rejects new saves and invalid cursors', function (): void {
+    [$productId, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
+    $this->actingAs($this->customer)->post('/ar/wishlist/'.$publicId)->assertRedirect('/ar/wishlist');
+    DB::table('vendors')->where('id', $this->vendorId)->update(['status' => 'suspended']);
+
+    $this->get('/ar/wishlist')->assertInertia(fn (Assert $page) => $page
+        ->where('items.0.title', null)
+        ->where('items.0.href', null));
+    $this->post('/ar/wishlist/'.$publicId)->assertNotFound();
+    $this->get('/wishlist?before=0')->assertNotFound();
+    $this->get('/wishlist?before=invalid')->assertNotFound();
+    $this->delete('/ar/wishlist/'.$publicId)->assertStatus(303)->assertRedirect('/ar/wishlist')
+        ->assertSessionHas('wishlistStatus', 'removed');
+    $this->assertDatabaseMissing('wishlist_items', ['product_id' => $productId]);
 });

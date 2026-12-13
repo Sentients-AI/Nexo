@@ -23,7 +23,8 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 | Account: orders and shipment timelines | CJ-2, CJ-3 | Storefront | Not started | ADR-0011, ADR-0012 |
 | Return request | CJ-4 | Storefront | Not started | ADR-0012, uploads (NFR-SEC-05) |
 | Review form | CJ-5 | Storefront | Not started | ADR-0011 |
-| Wishlist, followed stores, referrals | CJ-6 | Storefront | Not started | ADR-0011 |
+| Wishlist | CJ-6 | Storefront | Customers save products from their detail page and manage a localized list with unavailable entries clearly labeled | ADR-0011 |
+| Followed stores and referrals | CJ-6 | Storefront | Not started | ADR-0011 |
 | Sell on Nexo application | VJ-1 | Storefront | Not started | ADR-0011 |
 | Vendor dashboard and readiness checklist | VJ-1 | Vendor | Frame only (`/dev/layouts/vendor`, local) | ADR-0011 (vendor context) |
 | Store profile and shipping rates | VJ-1 | Vendor | Not started | ADR-0011 |
