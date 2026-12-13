@@ -17,6 +17,15 @@ describe('Storefront/Home', () => {
         expect(mount(Home).get('h1').text()).toBe('Nexo');
     });
 
+    it('shows localized category cards alongside the full index link', async () => {
+        await activateLocale('ar');
+        const page = mount(Home, { props: { categories: [{ name: 'كتب', href: '/ar/categories/books' }] } });
+
+        expect(page.get('nav').get('a').text()).toBe('كتب');
+        expect(page.get('nav').get('a').attributes('href')).toBe('/ar/categories/books');
+        expect(page.get('section a').attributes('href')).toBe('/ar/categories');
+    });
+
     it.each([
         ['en', 'Explore the marketplace by category.', '/categories'],
         ['ms', 'Terokai pasaran mengikut kategori.', '/ms/categories'],

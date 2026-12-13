@@ -46,5 +46,5 @@ LocalizedRoutes::group(function () {
             ->name('products.show');
     });
 
-    Route::get('/', fn () => Inertia::render('Storefront/Home'))->name('storefront.home');
+    Route::get('/', [StorefrontCategoryController::class, 'home'])->name('storefront.home');
 });

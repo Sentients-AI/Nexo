@@ -16,6 +16,11 @@ final readonly class StorefrontCategoryController
 {
     public function __construct(private ListStorefrontCategories $categories, private ListStorefrontCategoryProducts $products, private FindStorefrontCategoryTrail $categoryTrail) {}
 
+    public function home(): Response
+    {
+        return Inertia::render('Storefront/Home', ['categories' => $this->links($this->categories->roots(6), null)]);
+    }
+
     public function index(): Response
     {
         return Inertia::render('Storefront/Categories', ['categories' => $this->links($this->categories->handle(), null)]);
