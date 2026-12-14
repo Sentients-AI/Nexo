@@ -5,16 +5,35 @@ declare(strict_types=1);
 namespace App\Modules\Engagement\Application;
 
 use App\Modules\Catalogue\Contracts\WishlistProducts;
+use App\Modules\Engagement\Contracts\WishlistControl;
 use App\Modules\Identity\Contracts\PlatformRole;
+use App\Modules\Identity\Contracts\UserNotFound;
 use App\Modules\Identity\Contracts\Users;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-final readonly class CustomerWishlist
+final readonly class CustomerWishlist implements WishlistControl
 {
     private const int PAGE_SIZE = 25;
 
     public function __construct(private Users $users, private WishlistProducts $products) {}
+
+    public function isSaved(int $customerId, string $publicId): bool
+    {
+        return DB::transaction(function () use ($customerId, $publicId): bool {
+            try {
+                if ($this->users->platformRole($customerId) !== null) {
+                    return false;
+                }
+            } catch (UserNotFound) {
+                return false;
+            }
+
+            $productId = $this->products->idByPublicId($publicId);
+
+            return $productId !== null && $this->items($customerId)->where('product_id', $productId)->exists();
+        });
+    }
 
     public function add(int $customerId, string $publicId): bool
     {

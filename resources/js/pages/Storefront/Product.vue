@@ -26,6 +26,16 @@ defineProps<{
 const { locale, t } = useI18n();
 const page = usePage();
 const wishlist = useForm({});
+
+function updateWishlist(publicId: string) {
+    const path = sessionPath(locale.value, 'wishlist') + '/' + publicId;
+    if (page.props.wishlistSaved) {
+        wishlist.delete(path);
+        return;
+    }
+
+    wishlist.post(path);
+}
 </script>
 
 <template>
@@ -44,8 +54,10 @@ const wishlist = useForm({});
             </p>
             <p v-if="product.description" class="mt-6 max-w-prose whitespace-pre-wrap text-fg" dir="auto">{{ product.description }}</p>
             <div v-if="publicId" class="mt-6">
-                <form v-if="page.props.signedIn" @submit.prevent="wishlist.post(sessionPath(locale, 'wishlist') + '/' + publicId)">
-                    <AppButton type="submit" variant="secondary" :loading="wishlist.processing">{{ t('wishlist.add') }}</AppButton>
+                <form v-if="page.props.signedIn" @submit.prevent="updateWishlist(publicId)">
+                    <AppButton type="submit" variant="secondary" :loading="wishlist.processing">
+                        {{ t(page.props.wishlistSaved ? 'wishlist.remove' : 'wishlist.add') }}
+                    </AppButton>
                 </form>
                 <Link v-else :href="sessionPath(locale, 'login')" class="inline-flex min-h-11 items-center font-medium underline">
                     {{ t('wishlist.signIn') }}
