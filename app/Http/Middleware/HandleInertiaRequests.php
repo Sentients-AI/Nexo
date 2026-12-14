@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Http\Localization\LocalizedRoutes;
 use App\Modules\Engagement\Contracts\StoreFollowControl;
+use App\Modules\Engagement\Contracts\WishlistControl;
 use App\Shared\Localization\Locale;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -34,6 +35,7 @@ class HandleInertiaRequests extends Middleware
             'needsVerification' => fn (): bool => $request->user()?->hasVerifiedEmail() === false,
             'signedIn' => fn (): bool => $request->user() !== null,
             'storeFollowToken' => fn (): ?string => $this->storeFollowToken($request),
+            'wishlistSaved' => fn (): bool => $this->wishlistSaved($request),
             'locale' => fn (): string => Locale::fromCode(app()->getLocale())->value,
             'direction' => fn (): string => Locale::fromCode(app()->getLocale())->direction(),
             // hreflang alternates for the head and the locale switcher. Sent
@@ -41,6 +43,18 @@ class HandleInertiaRequests extends Middleware
             // previous page's links (M3 review).
             'alternates' => fn (): array => LocalizedRoutes::alternates($request),
         ];
+    }
+
+    private function wishlistSaved(Request $request): bool
+    {
+        if (! $request->routeIs('*.storefront.product') || $request->user('staff') !== null) {
+            return false;
+        }
+
+        $customerId = $request->user('web')?->getAuthIdentifier();
+        $publicId = $request->route('publicId');
+
+        return is_int($customerId) && is_string($publicId) && app(WishlistControl::class)->isSaved($customerId, $publicId);
     }
 
     private function storeFollowToken(Request $request): ?string

@@ -9,6 +9,7 @@ export type { Alternates, Direction, Locale };
 export interface SharedProps {
     signedIn: boolean;
     storeFollowToken?: string | null;
+    wishlistSaved?: boolean;
     needsVerification: boolean;
     locale: Locale;
     direction: Direction;

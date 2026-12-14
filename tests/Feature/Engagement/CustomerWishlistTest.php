@@ -156,6 +156,24 @@ it('serves a localized wishlist and only saves to the signed-in customer', funct
     $this->assertDatabaseHas('wishlist_items', ['customer_id' => $this->customer->id, 'product_id' => $productId]);
 })->with([['', 'en'], ['/ms', 'ms'], ['/ar', 'ar']]);
 
+it('shows saved state only on the owning customer’s product page and clears it after removal', function (): void {
+    [$productId, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
+    $pageUrl = route('ms.storefront.product', ['publicId' => $publicId]);
+    $this->wishlist->add($this->customer->id, $publicId);
+
+    $this->get($pageUrl)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('wishlistSaved', false));
+    $this->actingAs(User::factory()->create())->get($pageUrl)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('wishlistSaved', false));
+
+    $this->actingAs($this->customer)->get($pageUrl)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('wishlistSaved', true));
+    $this->delete('/ms/wishlist/'.$publicId)->assertStatus(303)->assertRedirect('/ms/wishlist');
+    $this->assertDatabaseMissing('wishlist_items', ['customer_id' => $this->customer->id, 'product_id' => $productId]);
+    $this->get($pageUrl)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('wishlistSaved', false));
+});
+
 it('rejects guests and both staff sessions on wishlist routes', function (): void {
     [, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
     $this->get('/ar/wishlist')->assertRedirect('/ar/login');

@@ -4,13 +4,17 @@ import { defineComponent } from 'vue';
 import { activateLocale } from '@/i18n';
 import Product from './Product.vue';
 
-const { viewer, save } = vi.hoisted(() => ({ viewer: { signedIn: false }, save: vi.fn() }));
+const { viewer, save, remove } = vi.hoisted(() => ({
+    viewer: { signedIn: false, wishlistSaved: false },
+    save: vi.fn(),
+    remove: vi.fn(),
+}));
 
 vi.mock('@inertiajs/vue3', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/vue3')>()),
     Head: defineComponent({ name: 'Head', render: () => null }),
     usePage: () => ({ props: viewer }),
-    useForm: () => ({ post: save, processing: false }),
+    useForm: () => ({ post: save, delete: remove, processing: false }),
 }));
 
 const product = {
@@ -49,6 +53,22 @@ describe('Storefront/Product', () => {
             expect(save).toHaveBeenCalledWith('/ms/wishlist/' + props.publicId);
         } finally {
             viewer.signedIn = false;
+        }
+    });
+
+    it('shows Remove for a saved product and deletes it in the product locale', async () => {
+        await activateLocale('en');
+        viewer.signedIn = true;
+        viewer.wishlistSaved = true;
+        try {
+            const publicId = '01J00000000000000000000000';
+            const page = mount(Product, { props: { product, publicId } });
+            expect(page.get('button').text()).toBe('Remove');
+            await page.get('form').trigger('submit');
+            expect(remove).toHaveBeenCalledWith('/wishlist/' + publicId);
+        } finally {
+            viewer.signedIn = false;
+            viewer.wishlistSaved = false;
         }
     });
 
