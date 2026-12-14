@@ -6,7 +6,7 @@ import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
 
-defineProps<{ state: 'pending' | 'invalid' | 'verified'; sent?: boolean }>();
+defineProps<{ state: 'pending' | 'invalid' | 'verified'; sent?: boolean; continueHref?: string | null }>();
 const { locale, t } = useI18n();
 const page = usePage();
 const form = useForm({ email: '' });
@@ -25,6 +25,7 @@ const form = useForm({ email: '' });
         <Link v-if="!page.props.signedIn" class="underline" :href="sessionPath(locale, 'login')">
             {{ t('storefront.session.signIn') }}
         </Link>
+        <Link v-else-if="continueHref" class="underline" :href="continueHref">{{ t('account.continueShopping') }}</Link>
         <Link v-else class="underline" :href="homePath(locale)">{{ t('storefront.home.title') }}</Link>
     </section>
 </template>

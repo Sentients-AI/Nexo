@@ -4,13 +4,30 @@ import { activateLocale } from '@/i18n';
 import AccountForm from './AccountForm.vue';
 import Verification from './Verification.vue';
 
+const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+
 vi.mock('@inertiajs/vue3', async (original) => ({
     ...(await original<typeof import('@inertiajs/vue3')>()),
     Head: { render: () => null },
     usePage: () => ({ props: { signedIn: true, needsVerification: true } }),
+    useForm: () => ({ name: '', email: '', password: '', password_confirmation: '', errors: {}, post, processing: false }),
 }));
 
 describe('Customer accounts', () => {
+    it('posts registration with its destination and offers the storefront link at verification', async () => {
+        await activateLocale('en');
+        const formAction = '/register?store=books';
+        const signInHref = '/login?store=books';
+        const form = mount(AccountForm, { props: { mode: 'register', formAction, signInHref } });
+
+        expect(form.find('a[href="/login?store=books"]').exists()).toBe(true);
+        await form.get('form').trigger('submit');
+        expect(post).toHaveBeenCalledWith(formAction, { onFinish: expect.any(Function) });
+
+        const notice = mount(Verification, { props: { state: 'pending', continueHref: '/stores/books' } });
+        expect(notice.get('a[href="/stores/books"]').text()).toBe('Continue shopping');
+    });
+
     it.each(['en', 'ar', 'ms'] as const)('uses the correct fields and recovery actions in %s', async (locale) => {
         await activateLocale(locale);
         for (const mode of ['register', 'forgot', 'reset'] as const) {

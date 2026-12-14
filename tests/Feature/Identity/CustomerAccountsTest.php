@@ -47,6 +47,54 @@ it('registers a non-staff customer and verifies from another browser without sig
     expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
 })->with(['', '/ar', '/ms']);
 
+it('keeps the storefront destination through registration and verification for the same customer', function (string $after, string $destination) {
+    $login = '/ms/login?'.$after;
+    $register = '/ms/register?'.$after;
+    $this->get($login)->assertInertia(fn (Assert $page) => $page->where('registerHref', $register));
+    $this->get($register)->assertInertia(fn (Assert $page) => $page
+        ->where('formAction', $register)
+        ->where('signInHref', $login));
+
+    $this->post($register, [
+        'name' => 'Aisha',
+        'email' => 'continue@example.test',
+        ...accountPassword(),
+    ])->assertRedirect('/ms/verify-email');
+
+    $user = User::query()->sole();
+    $this->assertAuthenticatedAs($user);
+    $this->get('/ms/verify-email')->assertInertia(fn (Assert $page) => $page
+        ->where('state', 'pending')
+        ->where('continueHref', $destination));
+
+    $link = Notification::sent($user, AccountLink::class)->first()->url;
+    $this->get($link)->assertInertia(fn (Assert $page) => $page
+        ->where('state', 'verified')
+        ->where('continueHref', $destination));
+
+    $this->post('/ms/logout');
+    $this->get($link)->assertInertia(fn (Assert $page) => $page
+        ->where('state', 'verified')
+        ->where('continueHref', null));
+    $this->assertGuest();
+})->with([
+    ['product=01ARZ3NDEKTSV4RRFFQ69G5FAV', '/ms/products/01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+    ['store=books', '/ms/stores/books'],
+]);
+
+it('does not keep a malformed destination during registration', function () {
+    $register = '/register?store=https%3A%2F%2Fexample.test';
+    $this->get($register)->assertInertia(fn (Assert $page) => $page
+        ->where('formAction', '/register')
+        ->where('signInHref', '/login'));
+    $this->post($register, [
+        'name' => 'Aisha',
+        'email' => 'outside@example.test',
+        ...accountPassword(),
+    ])->assertRedirect('/verify-email');
+    $this->get('/verify-email')->assertInertia(fn (Assert $page) => $page->where('continueHref', null));
+});
+
 it('rejects short, unconfirmed and compromised passwords', function () {
     $data = ['name' => 'Test', 'email' => 'test@example.test'];
     $this->post('/register', $data + accountPassword('short'))->assertSessionHasErrors('password');

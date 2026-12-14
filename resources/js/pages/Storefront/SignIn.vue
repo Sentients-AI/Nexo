@@ -8,7 +8,7 @@ import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
 
-const props = defineProps<{ loginAction?: string }>();
+const props = defineProps<{ loginAction?: string; registerHref?: string }>();
 const { locale, t } = useI18n();
 const form = useForm({ email: '', password: '' });
 
@@ -41,7 +41,7 @@ function submit() {
             <AppButton type="submit" :loading="form.processing" block>{{ t('storefront.session.signIn') }}</AppButton>
         </form>
         <div class="mt-6 flex flex-wrap justify-between gap-4 text-sm">
-            <Link class="underline" :href="sessionPath(locale, 'register')">{{ t('account.register') }}</Link>
+            <Link class="underline" :href="registerHref ?? sessionPath(locale, 'register')">{{ t('account.register') }}</Link>
             <Link class="underline" :href="sessionPath(locale, 'forgot-password')">{{ t('account.forgot') }}</Link>
         </div>
     </section>

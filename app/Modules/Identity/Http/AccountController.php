@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Http;
 use App\Modules\Identity\Application\CustomerAccounts;
 use App\Modules\Identity\Domain\User;
 use App\Modules\Identity\Infrastructure\AccountLink;
+use App\Shared\Localization\Locale;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,17 @@ use Inertia\Response;
 final class AccountController
 {
     public function __construct(private readonly CustomerAccounts $accounts) {}
+
+    public function registrationForm(Request $request): Response
+    {
+        $return = StorefrontReturn::fromRequest($request);
+
+        return Inertia::render('Storefront/AccountForm', [
+            'mode' => 'register',
+            'formAction' => route(app()->getLocale().'.register.store', $return, absolute: false),
+            'signInHref' => route(app()->getLocale().'.login', $return, absolute: false),
+        ]);
+    }
 
     public function register(Request $request): RedirectResponse
     {
@@ -45,6 +57,10 @@ final class AccountController
 
         Auth::login($user);
         $request->session()->regenerate();
+        $return = StorefrontReturn::fromRequest($request);
+        if ($return !== []) {
+            $request->session()->put('registrationShoppingReturn', ['customer' => $user->getKey(), ...$return]);
+        }
         $user->notify(AccountLink::verification($user));
 
         return $this->go('verify');
@@ -60,6 +76,7 @@ final class AccountController
         return Inertia::render('Storefront/Verification', [
             'state' => $user->hasVerifiedEmail() ? 'verified' : 'pending',
             'sent' => $request->session()->get('sent', false),
+            'continueHref' => $this->registrationReturn($request, $user),
         ]);
     }
 
@@ -83,6 +100,7 @@ final class AccountController
     public function verify(Request $request): Response
     {
         $valid = false;
+        $continueHref = null;
         $account = $request->query('account');
         if ($request->hasValidRelativeSignature() && is_string($account)) {
             try {
@@ -92,13 +110,30 @@ final class AccountController
                 if ($valid && $viewer instanceof User && $viewer->getKey() === (int) $id) {
                     // The shared Inertia props use the guard's cached instance.
                     $viewer->refresh();
+                    $continueHref = $this->registrationReturn($request, $viewer);
                 }
             } catch (DecryptException) {
                 // A retired key makes an old link unusable.
             }
         }
 
-        return Inertia::render('Storefront/Verification', ['state' => $valid ? 'verified' : 'invalid']);
+        return Inertia::render('Storefront/Verification', [
+            'state' => $valid ? 'verified' : 'invalid',
+            'continueHref' => $continueHref,
+        ]);
+    }
+
+    private function registrationReturn(Request $request, User $customer): ?string
+    {
+        $return = $request->session()->get('registrationShoppingReturn');
+        if (! is_array($return) || ($return['customer'] ?? null) !== $customer->getKey()) {
+            return null;
+        }
+
+        $locale = Locale::fromCode(app()->getLocale());
+        $parameters = StorefrontReturn::parameters($return['product'] ?? null, $return['store'] ?? null);
+
+        return StorefrontReturn::path($locale, $parameters);
     }
 
     public function forgot(Request $request): Response

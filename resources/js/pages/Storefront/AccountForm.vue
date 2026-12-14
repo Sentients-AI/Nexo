@@ -9,7 +9,12 @@ import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
 
-const props = defineProps<{ mode: 'register' | 'forgot' | 'reset' | 'expired'; sent?: boolean }>();
+const props = defineProps<{
+    mode: 'register' | 'forgot' | 'reset' | 'expired';
+    sent?: boolean;
+    formAction?: string;
+    signInHref?: string;
+}>();
 const { locale, t } = useI18n();
 const title = computed(() => ({
     register: t('account.register'),
@@ -22,7 +27,7 @@ const form = useForm({ name: '', email: '', password: '', password_confirmation:
 function submit() {
     if (props.mode === 'expired') return;
     const paths = { register: 'register', forgot: 'forgot-password', reset: 'reset-password' } as const;
-    form.post(sessionPath(locale.value, paths[props.mode]), {
+    form.post(props.formAction ?? sessionPath(locale.value, paths[props.mode]), {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 }
@@ -59,6 +64,6 @@ function submit() {
             </template>
             <AppButton type="submit" :loading="form.processing" block>{{ title }}</AppButton>
         </form>
-        <Link class="text-sm underline" :href="sessionPath(locale, 'login')">{{ t('storefront.session.signIn') }}</Link>
+        <Link class="text-sm underline" :href="signInHref ?? sessionPath(locale, 'login')">{{ t('storefront.session.signIn') }}</Link>
     </section>
 </template>

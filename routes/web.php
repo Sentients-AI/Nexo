@@ -12,12 +12,11 @@ use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // Storefront: registered for every locale (/, /ms, /ar) and named
 // "{locale}.storefront.*".
 LocalizedRoutes::group(function () {
-    Route::get('/register', fn () => Inertia::render('Storefront/AccountForm', ['mode' => 'register']))->name('register');
+    Route::get('/register', [AccountController::class, 'registrationForm'])->name('register');
     Route::post('/register', [AccountController::class, 'register'])->name('register.store');
     Route::get('/verify-email', [AccountController::class, 'notice'])->name('verify');
     Route::post('/verify-email', [AccountController::class, 'resend'])->name('verify.resend');

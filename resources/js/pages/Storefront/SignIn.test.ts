@@ -15,7 +15,9 @@ describe('Storefront sign in', () => {
     it('submits credentials to the localized action supplied by the server', async () => {
         await activateLocale('ms');
         const loginAction = '/ms/login?store=books';
-        const form = mount(SignIn, { props: { loginAction } });
+        const registerHref = '/ms/register?store=books';
+        const form = mount(SignIn, { props: { loginAction, registerHref } });
+        expect(form.find('a[href="/ms/register?store=books"]').exists()).toBe(true);
 
         await form.get('form').trigger('submit');
         expect(post).toHaveBeenCalledWith(loginAction, { onFinish: expect.any(Function) });

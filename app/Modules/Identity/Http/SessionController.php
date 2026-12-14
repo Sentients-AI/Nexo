@@ -22,8 +22,11 @@ final class SessionController
             return $this->home();
         }
 
+        $return = StorefrontReturn::fromRequest($request);
+
         return Inertia::render('Storefront/SignIn', [
-            'loginAction' => route(app()->getLocale().'.login.store', $this->returnParameters($request), absolute: false),
+            'loginAction' => route(app()->getLocale().'.login.store', $return, absolute: false),
+            'registerHref' => route(app()->getLocale().'.register', $return, absolute: false),
         ]);
     }
 
@@ -60,15 +63,9 @@ final class SessionController
         $preferred = $customer instanceof User ? $customer->preferred_locale : null;
         $locale = Locale::tryFrom($preferred ?? '') ?? Locale::fromCode(app()->getLocale());
 
-        $return = $this->returnParameters($request);
-        if (isset($return['product'])) {
-            return redirect()->route($locale->value.'.storefront.product', ['publicId' => $return['product']]);
-        }
-        if (isset($return['store'])) {
-            return redirect()->route($locale->value.'.storefront.store', ['slug' => $return['store']]);
-        }
+        $destination = StorefrontReturn::path($locale, StorefrontReturn::fromRequest($request));
 
-        return redirect()->route($locale->value.'.storefront.home');
+        return $destination === null ? redirect()->route($locale->value.'.storefront.home') : redirect($destination);
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -80,25 +77,9 @@ final class SessionController
         return $this->home();
     }
 
-    /** @return array{product?: string, store?: string} */
-    private function returnParameters(Request $request): array
-    {
-        $product = $request->query('product');
-        $store = $request->query('store');
-        if ($store === null && is_string($product) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $product) === 1) {
-            return ['product' => $product];
-        }
-        if ($product === null && is_string($store) && strlen($store) <= 255
-            && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $store) === 1) {
-            return ['store' => $store];
-        }
-
-        return [];
-    }
-
     private function refuse(Request $request, string $message): RedirectResponse
     {
-        return redirect()->route(app()->getLocale().'.login', $this->returnParameters($request))->withErrors(['email' => $message]);
+        return redirect()->route(app()->getLocale().'.login', StorefrontReturn::fromRequest($request))->withErrors(['email' => $message]);
     }
 
     private function home(): RedirectResponse
