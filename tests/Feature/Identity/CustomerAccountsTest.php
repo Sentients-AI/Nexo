@@ -34,8 +34,12 @@ it('registers a non-staff customer and verifies from another browser without sig
         ->and($user->hasVerifiedEmail())->toBeFalse()
         ->and(Hash::check('test-account-password', $user->password))->toBeTrue();
     Notification::assertSentToTimes($user, AccountLink::class, 1);
-    $link = Notification::sent($user, AccountLink::class)->first()->url;
-    expect($link)->toStartWith(rtrim(config('app.url'), '/').$prefix.'/verify-email/link?');
+    $notice = Notification::sent($user, AccountLink::class)->first();
+    $link = $notice->url;
+    $language = $prefix === '' ? 'en' : substr($prefix, 1);
+    expect($link)->toStartWith(rtrim(config('app.url'), '/').$prefix.'/verify-email/link?')
+        ->and($notice->locale)->toBe($language)
+        ->and($notice->toMail($user)->subject)->toBe(__('account.verify', locale: $language));
 
     $this->post($prefix.'/logout');
     $this->get($link)->assertInertia(fn (Assert $page) => $page->where('state', 'verified'));
@@ -87,6 +91,29 @@ it('returns the same recovery response for unknown and staff addresses', functio
         $this->post('/forgot-password', compact('email'))->assertRedirect('/forgot-password')->assertSessionHas('sent', true);
     }
     Notification::assertNothingSent();
+});
+
+it('sends verification and recovery mail in the saved language across storefront locales', function () {
+    $user = User::factory()->unverified()->create(['preferred_locale' => 'ar']);
+
+    $this->actingAs($user)->post('/ms/verify-email')->assertRedirect('/ms/verify-email');
+    $verification = Notification::sent($user, AccountLink::class)->first();
+    $this->post('/ms/logout');
+    $this->post('/forgot-password', ['email' => $user->email])->assertRedirect('/forgot-password');
+    $recovery = Notification::sent($user, AccountLink::class)->last();
+
+    app()->setLocale('en');
+    expect($verification->locale)->toBe('ar')
+        ->and($verification->toMail($user)->subject)->toBe(__('account.verify', locale: 'ar'))
+        ->and($verification->url)->toStartWith(rtrim(config('app.url'), '/').'/ar/verify-email/link?')
+        ->and($recovery->locale)->toBe('ar')
+        ->and($recovery->toMail($user)->subject)->toBe(__('account.reset', locale: 'ar'))
+        ->and($recovery->url)->toStartWith(rtrim(config('app.url'), '/').'/ar/reset-password?')
+        ->and(app()->getLocale())->toBe('en');
+
+    $this->get($verification->url)->assertInertia(fn (Assert $page) => $page->where('state', 'verified')->where('locale', 'ar'));
+    $this->get($recovery->url)->assertRedirect('/ar/reset-password');
+    $this->assertGuest();
 });
 
 it('accepts a reset once and rejects a replay', function () {

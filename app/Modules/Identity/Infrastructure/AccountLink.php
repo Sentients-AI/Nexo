@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Infrastructure;
 
 use App\Modules\Identity\Domain\User;
+use App\Shared\Localization\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Crypt;
@@ -12,24 +13,37 @@ use Illuminate\Support\Facades\URL;
 
 final class AccountLink extends Notification
 {
-    private function __construct(public readonly string $url, private readonly string $purpose) {}
+    private function __construct(
+        public readonly string $url,
+        private readonly string $purpose,
+        private readonly Locale $language,
+    ) {
+        $this->locale($language->value);
+    }
 
     public static function verification(User $user): self
     {
-        $path = URL::temporarySignedRoute(app()->getLocale().'.verify.link', now()->addHour(), [
+        $language = self::languageFor($user);
+        $path = URL::temporarySignedRoute($language->value.'.verify.link', now()->addHour(), [
             'account' => Crypt::encryptString($user->getKey().'|'.$user->email),
         ], absolute: false);
 
-        return new self(self::absoluteUrl($path), 'verify');
+        return new self(self::absoluteUrl($path), 'verify', $language);
     }
 
     public static function recovery(User $user, string $token): self
     {
-        $path = route(app()->getLocale().'.reset', [
+        $language = self::languageFor($user);
+        $path = route($language->value.'.reset', [
             'recovery' => Crypt::encryptString($token.'|'.$user->email),
         ], false);
 
-        return new self(self::absoluteUrl($path), 'reset');
+        return new self(self::absoluteUrl($path), 'reset', $language);
+    }
+
+    private static function languageFor(User $user): Locale
+    {
+        return Locale::fromCode($user->preferred_locale ?? app()->getLocale());
     }
 
     private static function absoluteUrl(string $path): string
@@ -46,11 +60,12 @@ final class AccountLink extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $title = __('account.'.$this->purpose);
+        $locale = $this->language->value;
+        $title = __('account.'.$this->purpose, locale: $locale);
 
         return (new MailMessage)->subject($title)
-            ->greeting(__('account.greeting'))
-            ->line(__('account.expires'))
+            ->greeting(__('account.greeting', locale: $locale))
+            ->line(__('account.expires', locale: $locale))
             ->action($title, $this->url)
             ->salutation('Nexo');
     }
