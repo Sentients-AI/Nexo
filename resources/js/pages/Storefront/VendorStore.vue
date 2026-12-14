@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { homePath, useI18n } from '@/i18n';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { homePath, sessionPath, useI18n } from '@/i18n';
+import AppButton from '@/shared/ui/AppButton.vue';
 import StorefrontProductGrid from '@/storefront/components/StorefrontProductGrid.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import type { Money } from '@/types/money';
@@ -9,12 +10,15 @@ defineOptions({ layout: StorefrontLayout });
 
 defineProps<{
     name: string;
+    slug?: string;
     products: { title: string; price: Money; href: string }[];
     firstHref: string | null;
     nextHref: string | null;
 }>();
 
 const { locale, t } = useI18n();
+const page = usePage();
+const follow = useForm({});
 </script>
 
 <template>
@@ -24,6 +28,19 @@ const { locale, t } = useI18n();
             {{ t('storefront.home.title') }}
         </Link>
         <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" dir="auto">{{ name }}</h1>
+        <div v-if="slug" class="mt-4 flex flex-wrap items-center gap-4">
+            <template v-if="page.props.signedIn">
+                <form @submit.prevent="follow.post(sessionPath(locale, 'following') + '/stores/' + encodeURIComponent(slug))">
+                    <AppButton type="submit" variant="secondary" :loading="follow.processing">{{ t('following.follow') }}</AppButton>
+                </form>
+                <Link :href="sessionPath(locale, 'following')" class="inline-flex min-h-11 items-center font-medium underline">
+                    {{ t('following.title') }}
+                </Link>
+            </template>
+            <Link v-else :href="sessionPath(locale, 'login')" class="inline-flex min-h-11 items-center font-medium underline">
+                {{ t('following.signIn') }}
+            </Link>
+        </div>
         <StorefrontProductGrid :products="products" :first-href="firstHref" :next-href="nextHref" :empty-message="t('storefront.store.empty')" />
     </section>
 </template>

@@ -7,7 +7,7 @@ namespace App\Modules\Engagement\Application;
 use App\Modules\Identity\Contracts\PlatformRole;
 use App\Modules\Identity\Contracts\Users;
 use App\Modules\Vendors\Contracts\VendorApproval;
-use DomainException;
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -17,9 +17,25 @@ final readonly class CustomerStoreFollows
 
     public function follow(int $customerId, int $vendorId): bool
     {
-        return DB::transaction(function () use ($customerId, $vendorId): bool {
+        return $this->followApprovedStore($customerId, fn (): ?int => $this->vendors->isApproved($vendorId) ? $vendorId : null);
+    }
+
+    public function followBySlug(int $customerId, string $slug): bool
+    {
+        return $this->followApprovedStore($customerId, function () use ($slug): ?int {
+            $store = $this->vendors->approvedStoreBySlug($slug);
+
+            return $store !== null && $store['slug'] === $slug ? $store['id'] : null;
+        });
+    }
+
+    /** @param Closure(): (int|null) $resolve */
+    private function followApprovedStore(int $customerId, Closure $resolve): bool
+    {
+        return DB::transaction(function () use ($customerId, $resolve): bool {
             $this->requireCustomer($this->users->lockForUpdate($customerId)->platformRole);
-            if (! $this->vendors->isApproved($vendorId)) {
+            $vendorId = $resolve();
+            if ($vendorId === null) {
                 return false;
             }
 
@@ -43,6 +59,14 @@ final readonly class CustomerStoreFollows
         });
     }
 
+    /** @return list<int> */
+    public function vendorIds(int $customerId): array
+    {
+        $this->requireCustomer($this->users->platformRole($customerId));
+
+        return array_values($this->follows($customerId)->orderBy('vendor_id')->pluck('vendor_id')->all());
+    }
+
     /**
      * Vendor IDs eligible to supply the customer's followed-store feed.
      * Temporary suspension leaves the underlying follow in place.
@@ -51,12 +75,7 @@ final readonly class CustomerStoreFollows
      */
     public function approvedVendorIds(int $customerId): array
     {
-        return DB::transaction(function () use ($customerId): array {
-            $this->requireCustomer($this->users->platformRole($customerId));
-            $vendorIds = array_values($this->follows($customerId)->pluck('vendor_id')->all());
-
-            return $this->vendors->approvedIds($vendorIds);
-        });
+        return DB::transaction(fn (): array => $this->vendors->approvedIds($this->vendorIds($customerId)));
     }
 
     private function follows(int $customerId): Builder
@@ -67,7 +86,7 @@ final readonly class CustomerStoreFollows
     private function requireCustomer(?PlatformRole $role): void
     {
         if ($role !== null) {
-            throw new DomainException('Following stores requires a customer account.');
+            throw new StoreFollowAccessDenied('Following stores requires a customer account.');
         }
     }
 }

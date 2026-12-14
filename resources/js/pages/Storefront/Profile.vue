@@ -36,5 +36,8 @@ const form = useForm<{ name: string; preferred_locale: string }>({ name: props.p
             </FormField>
             <AppButton type="submit" :loading="form.processing">{{ t('account.saveProfile') }}</AppButton>
         </form>
+        <Link :href="sessionPath(locale, 'following')" class="self-start text-sm font-medium underline">
+            {{ t('following.title') }}
+        </Link>
     </section>
 </template>

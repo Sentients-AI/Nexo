@@ -29,6 +29,7 @@ final readonly class StorefrontVendorController
 
         return Inertia::render('Storefront/VendorStore', [
             'name' => $store['name'],
+            'slug' => $store['slug'],
             'products' => array_map(static fn (array $product): array => [
                 'title' => $product['title'],
                 'price' => ['amount' => $product['price_minor'], 'currency' => $product['currency']],

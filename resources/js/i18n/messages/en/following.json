@@ -1,0 +1,13 @@
+{
+    "title": "Followed stores",
+    "follow": "Follow store",
+    "signIn": "Sign in to follow",
+    "unfollow": "Unfollow",
+    "followed": "Store followed.",
+    "unfollowed": "Store unfollowed.",
+    "empty": "You aren’t following any stores yet.",
+    "browse": "Browse categories",
+    "unavailable": "Unavailable store",
+    "newProducts": "New products",
+    "emptyProducts": "There are no products to show from your followed stores."
+}

@@ -5,8 +5,11 @@ declare(strict_types=1);
 use App\Modules\Engagement\Application\CustomerStoreFollows;
 use App\Modules\Identity\Contracts\UserNotFound;
 use App\Modules\Identity\Domain\User;
+use App\Modules\Identity\Filament\StaffUser;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->customer = User::factory()->create();
@@ -63,4 +66,94 @@ it('enforces a unique customer and vendor pair through raw writes', function ():
     DB::table('store_follows')->insert($row);
 
     expect(fn () => DB::table('store_follows')->insert($row))->toThrow(UniqueConstraintViolationException::class);
+});
+
+function followedFeedProduct(int $vendorId, int $categoryId, string $slug, string $published, bool $blocked = false): string
+{
+    $publicId = (string) Str::ulid();
+    $productId = DB::table('products')->insertGetId([
+        'public_id' => $publicId,
+        'vendor_id' => $vendorId,
+        'category_id' => $categoryId,
+        'slug' => $slug,
+        'title' => $slug,
+        'description' => 'Product description',
+        'status' => 'active',
+        'published_at' => $published,
+        'blocked_at' => $blocked ? now() : null,
+    ]);
+    DB::table('variants')->insert([
+        'public_id' => (string) Str::ulid(),
+        'product_id' => $productId,
+        'vendor_id' => $vendorId,
+        'sku' => $publicId,
+        'price_minor' => 1500,
+        'weight_grams' => 100,
+        'is_active' => true,
+    ]);
+
+    return $publicId;
+}
+
+it('follows a store from a customer session and shows recent sellable products in localized links', function (): void {
+    $otherVendor = DB::table('vendors')->insertGetId(['name' => 'Other', 'slug' => 'other', 'status' => 'approved']);
+    $category = DB::table('categories')->insertGetId([
+        'public_id' => (string) Str::ulid(),
+        'slug' => 'books',
+        'name' => json_encode(['en' => 'Books', 'ar' => 'كتب', 'ms' => 'Buku'], JSON_THROW_ON_ERROR),
+        'is_active' => true,
+    ]);
+
+    $newest = followedFeedProduct($this->vendorId, $category, 'newest', '2026-12-01 00:00:00');
+    $older = followedFeedProduct($this->vendorId, $category, 'older', '2026-11-01 00:00:00');
+    followedFeedProduct($otherVendor, $category, 'other', '2026-12-02 00:00:00');
+    followedFeedProduct($this->vendorId, $category, 'blocked', '2026-12-02 00:00:00', blocked: true);
+
+    $this->actingAs($this->customer)->post('/ms/following/stores/books')->assertStatus(303)->assertRedirect('/ms/following');
+    $this->get('/ms/following')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Storefront/FollowedStores')
+        ->has('stores', 1)
+        ->where('stores.0.name', 'Books')
+        ->where('stores.0.href', url('/ms/stores/books'))
+        ->missing('stores.0.vendor_id')
+        ->where('status', 'followed')
+        ->where('products', [
+            ['title' => 'newest', 'price' => ['amount' => 1500, 'currency' => 'MYR'], 'href' => url('/ms/products/'.$newest)],
+            ['title' => 'older', 'price' => ['amount' => 1500, 'currency' => 'MYR'], 'href' => url('/ms/products/'.$older)],
+        ]));
+});
+
+it('hides a suspended store and allows only its follower to remove it through the storefront', function (): void {
+    $other = User::factory()->create();
+    $this->follows->follow($this->customer->id, $this->vendorId);
+    DB::table('vendors')->where('id', $this->vendorId)->update(['status' => 'suspended']);
+
+    $page = $this->actingAs($this->customer)->get('/ar/following')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('stores', 1)
+            ->where('stores.0.name', null)
+            ->where('stores.0.href', null)
+            ->has('products', 0));
+    $token = $page->viewData('page')['props']['stores'][0]['token'];
+
+    $this->actingAs($other)->get('/ar/following')->assertInertia(fn (Assert $page) => $page->has('stores', 0));
+    $this->delete('/ar/following/stores', ['follow' => $token])->assertNotFound();
+    $this->assertDatabaseCount('store_follows', 1);
+
+    $this->actingAs($this->customer)->delete('/ar/following/stores', ['follow' => $token])
+        ->assertStatus(303)->assertRedirect('/ar/following')->assertSessionHas('followStatus', 'unfollowed');
+    $this->assertDatabaseCount('store_follows', 0);
+});
+
+it('rejects guest mutations, staff accounts and follows of unavailable stores', function (): void {
+    $this->get('/ar/following')->assertRedirect('/ar/login');
+    $this->post('/ms/following/stores/books')->assertRedirect('/ms/login');
+    $this->delete('/following/stores')->assertRedirect('/login');
+
+    $this->actingAs($this->customer)->post('/following/stores/missing')->assertNotFound();
+    $staff = User::factory()->create(['platform_role' => 'admin']);
+    $this->actingAs($staff)->post('/following/stores/books')->assertForbidden();
+    $this->get('/following')->assertForbidden();
+    $this->actingAs(StaffUser::findOrFail($staff->id), 'staff')->get('/following')->assertForbidden();
+    $this->assertDatabaseCount('store_follows', 0);
 });

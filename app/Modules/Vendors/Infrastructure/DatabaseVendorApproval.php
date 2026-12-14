@@ -37,6 +37,14 @@ final class DatabaseVendorApproval implements VendorApproval
         return $this->store($this->approved()->whereKey($vendorId));
     }
 
+    public function approvedStores(array $vendorIds): array
+    {
+        return $this->approved()->whereIntegerInRaw('id', $vendorIds)->get(['id', 'slug', 'name'])
+            ->mapWithKeys(static fn (Vendor $vendor): array => [
+                $vendor->id => ['slug' => $vendor->slug, 'name' => $vendor->name],
+            ])->all();
+    }
+
     /** @return Builder<Vendor> */
     private function approved(): Builder
     {

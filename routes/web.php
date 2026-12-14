@@ -5,6 +5,7 @@ use App\Modules\Catalogue\Http\Controllers\StorefrontCategoryController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
+use App\Modules\Engagement\Http\Controllers\FollowedStoreController;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
@@ -35,6 +36,9 @@ LocalizedRoutes::group(function () {
     Route::delete('/addresses/{address}', [AddressBookController::class, 'destroy'])->whereNumber('address')->name('addresses.destroy');
     Route::get('/categories', [StorefrontCategoryController::class, 'index'])->name('storefront.categories');
     Route::get('/categories/{slug}', [StorefrontCategoryController::class, 'show'])->name('storefront.category');
+    Route::get('/following', [FollowedStoreController::class, 'index'])->name('storefront.following.index');
+    Route::post('/following/stores/{slug}', [FollowedStoreController::class, 'store'])->name('storefront.following.store');
+    Route::delete('/following/stores', [FollowedStoreController::class, 'destroy'])->name('storefront.following.destroy');
     Route::get('/stores/{slug}', StorefrontVendorController::class)->name('storefront.store');
     Route::get('/products/{publicId}', StorefrontProductController::class)
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
