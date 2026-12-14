@@ -59,7 +59,7 @@ function updateWishlist(publicId: string) {
                         {{ t(page.props.wishlistSaved ? 'wishlist.remove' : 'wishlist.add') }}
                     </AppButton>
                 </form>
-                <Link v-else :href="sessionPath(locale, 'login')" class="inline-flex min-h-11 items-center font-medium underline">
+                <Link v-else :href="sessionPath(locale, 'login') + '?product=' + encodeURIComponent(publicId)" class="inline-flex min-h-11 items-center font-medium underline">
                     {{ t('wishlist.signIn') }}
                 </Link>
             </div>

@@ -46,7 +46,7 @@ describe('Storefront/Product', () => {
     it('links guests to sign-in and posts saves for customers in the product locale', async () => {
         await activateLocale('ms');
         const props = { product, publicId: '01J00000000000000000000000' };
-        expect(mount(Product, { props }).find('a[href="/ms/login"]').exists()).toBe(true);
+        expect(mount(Product, { props }).find('a[href="/ms/login?product=' + props.publicId + '"]').exists()).toBe(true);
         viewer.signedIn = true;
         try {
             await mount(Product, { props }).get('form').trigger('submit');

@@ -51,7 +51,7 @@ function submitFollow() {
                     {{ t('following.title') }}
                 </Link>
             </template>
-            <Link v-else :href="sessionPath(locale, 'login')" class="inline-flex min-h-11 items-center font-medium underline">
+            <Link v-else :href="sessionPath(locale, 'login') + '?store=' + encodeURIComponent(slug)" class="inline-flex min-h-11 items-center font-medium underline">
                 {{ t('following.signIn') }}
             </Link>
         </div>

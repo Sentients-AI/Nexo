@@ -26,6 +26,35 @@ it('signs in and out in the selected language, rotating session state', function
     expect(session()->token())->not->toBe($token);
 })->with(['', '/ms', '/ar']);
 
+it('returns to the selected storefront page in the saved language after sign-in', function (string $query, string $target) {
+    $user = User::factory()->create(['preferred_locale' => 'ar']);
+    $login = '/ms/login?'.$query;
+    $this->get($login)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Storefront/SignIn')->where('loginAction', $login));
+
+    $this->post($login, ['email' => $user->email, 'password' => 'wrong'])
+        ->assertRedirect($login)->assertSessionHasErrors('email');
+    $this->post($login, ['email' => $user->email, 'password' => 'password'])->assertRedirect($target);
+    $this->assertAuthenticatedAs($user);
+})->with([
+    ['product=01ARZ3NDEKTSV4RRFFQ69G5FAV', '/ar/products/01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+    ['store=books-and-more', '/ar/stores/books-and-more'],
+]);
+
+it('ignores malformed or ambiguous storefront destinations', function (string $query) {
+    $user = User::factory()->create();
+    $login = '/ms/login?'.$query;
+
+    $this->get($login)->assertInertia(fn (Assert $page) => $page->where('loginAction', '/ms/login'));
+    $this->post($login, ['email' => $user->email, 'password' => 'password'])->assertRedirect('/ms');
+    $this->assertAuthenticatedAs($user);
+})->with([
+    'external URL' => 'store=https%3A%2F%2Fexample.test',
+    'array' => 'store%5B%5D=books',
+    'unrecognized ID' => 'product=not-an-id',
+    'both selectors' => 'store=books&product=01ARZ3NDEKTSV4RRFFQ69G5FAV',
+]);
+
 it('rejects wrong credentials, unknown users and staff with one response', function () {
     $staff = User::factory()->create(['platform_role' => 'admin']);
     $customer = User::factory()->create();

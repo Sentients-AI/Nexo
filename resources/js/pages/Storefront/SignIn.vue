@@ -8,11 +8,12 @@ import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
 
+const props = defineProps<{ loginAction?: string }>();
 const { locale, t } = useI18n();
 const form = useForm({ email: '', password: '' });
 
 function submit() {
-    form.post(sessionPath(locale.value, 'login'), {
+    form.post(props.loginAction ?? sessionPath(locale.value, 'login'), {
         onFinish: () => form.reset('password'),
     });
 }

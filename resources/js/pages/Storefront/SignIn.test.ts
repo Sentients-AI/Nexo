@@ -3,12 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 import { activateLocale } from '@/i18n';
 import SignIn from './SignIn.vue';
 
+const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+
 vi.mock('@inertiajs/vue3', async (original) => ({
     ...(await original<typeof import('@inertiajs/vue3')>()),
     Head: { render: () => null },
+    useForm: () => ({ email: '', password: '', errors: {}, post, processing: false }),
 }));
 
 describe('Storefront sign in', () => {
+    it('submits credentials to the localized action supplied by the server', async () => {
+        await activateLocale('ms');
+        const loginAction = '/ms/login?store=books';
+        const form = mount(SignIn, { props: { loginAction } });
+
+        await form.get('form').trigger('submit');
+        expect(post).toHaveBeenCalledWith(loginAction, { onFinish: expect.any(Function) });
+    });
+
     it.each([
         ['en', 'Sign in'],
         ['ms', 'Log masuk'],

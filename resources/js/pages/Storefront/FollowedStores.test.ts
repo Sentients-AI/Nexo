@@ -26,7 +26,7 @@ describe('followed stores', () => {
     it('offers sign-in to guests and lets customers follow from the localized store', async () => {
         await activateLocale('ms');
         const props = { name: 'Books', slug: 'books', products: [], firstHref: null, nextHref: null };
-        expect(mount(VendorStore, { props }).find('a[href="/ms/login"]').exists()).toBe(true);
+        expect(mount(VendorStore, { props }).find('a[href="/ms/login?store=books"]').exists()).toBe(true);
 
         viewer.signedIn = true;
         try {
