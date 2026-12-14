@@ -5,7 +5,7 @@ import FollowedStores from './FollowedStores.vue';
 import VendorStore from './VendorStore.vue';
 
 const { viewer, post, remove } = vi.hoisted(() => ({
-    viewer: { signedIn: false }, post: vi.fn(), remove: vi.fn(),
+    viewer: { signedIn: false, storeFollowToken: null as string | null }, post: vi.fn(), remove: vi.fn(),
 }));
 
 vi.mock('@inertiajs/vue3', async (original) => ({
@@ -35,6 +35,23 @@ describe('followed stores', () => {
             expect(post).toHaveBeenCalledWith('/ms/following/stores/books');
             expect(store.find('a[href="/ms/following"]').exists()).toBe(true);
         } finally {
+            viewer.signedIn = false;
+        }
+    });
+
+    it('offers Unfollow on a store the signed-in customer already follows', async () => {
+        await activateLocale('en');
+        viewer.signedIn = true;
+        viewer.storeFollowToken = 'store-page-token';
+        try {
+            const page = mount(VendorStore, { props: {
+                name: 'Books', slug: 'books', products: [], firstHref: null, nextHref: null,
+            } });
+            expect(page.get('form button').text()).toBe('Unfollow');
+            await page.get('form').trigger('submit');
+            expect(remove).toHaveBeenCalledWith('/following/stores', 'store-page-token');
+        } finally {
+            viewer.storeFollowToken = null;
             viewer.signedIn = false;
         }
     });

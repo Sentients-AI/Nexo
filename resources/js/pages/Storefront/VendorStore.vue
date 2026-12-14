@@ -8,7 +8,7 @@ import type { Money } from '@/types/money';
 
 defineOptions({ layout: StorefrontLayout });
 
-defineProps<{
+const props = defineProps<{
     name: string;
     slug?: string;
     products: { title: string; price: Money; href: string }[];
@@ -18,7 +18,19 @@ defineProps<{
 
 const { locale, t } = useI18n();
 const page = usePage();
-const follow = useForm({});
+const follow = useForm({ follow: '' });
+
+function submitFollow() {
+    const path = sessionPath(locale.value, 'following') + '/stores';
+    const token = page.props.storeFollowToken;
+
+    if (token) {
+        follow.follow = token;
+        follow.delete(path);
+    } else if (props.slug) {
+        follow.post(path + '/' + encodeURIComponent(props.slug));
+    }
+}
 </script>
 
 <template>
@@ -30,8 +42,10 @@ const follow = useForm({});
         <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" dir="auto">{{ name }}</h1>
         <div v-if="slug" class="mt-4 flex flex-wrap items-center gap-4">
             <template v-if="page.props.signedIn">
-                <form @submit.prevent="follow.post(sessionPath(locale, 'following') + '/stores/' + encodeURIComponent(slug))">
-                    <AppButton type="submit" variant="secondary" :loading="follow.processing">{{ t('following.follow') }}</AppButton>
+                <form @submit.prevent="submitFollow">
+                    <AppButton type="submit" variant="secondary" :loading="follow.processing">
+                        {{ page.props.storeFollowToken ? t('following.unfollow') : t('following.follow') }}
+                    </AppButton>
                 </form>
                 <Link :href="sessionPath(locale, 'following')" class="inline-flex min-h-11 items-center font-medium underline">
                     {{ t('following.title') }}

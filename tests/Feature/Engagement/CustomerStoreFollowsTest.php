@@ -157,3 +157,24 @@ it('rejects guest mutations, staff accounts and follows of unavailable stores', 
     $this->actingAs(StaffUser::findOrFail($staff->id), 'staff')->get('/following')->assertForbidden();
     $this->assertDatabaseCount('store_follows', 0);
 });
+
+it('shows the active store follow only to its customer and removes it from the store page', function (): void {
+    $other = User::factory()->create();
+    $staff = User::factory()->create(['platform_role' => 'admin']);
+    $this->get('/ms/stores/books')->assertInertia(fn (Assert $page) => $page->where('storeFollowToken', null));
+    $this->follows->follow($this->customer->id, $this->vendorId);
+
+    $response = $this->actingAs($this->customer)->get('/ms/stores/books')->assertOk();
+    $token = $response->viewData('page')['props']['storeFollowToken'];
+    expect($token)->toBeString()->not->toBeEmpty();
+    $this->get('/ms')->assertInertia(fn (Assert $page) => $page->where('storeFollowToken', null));
+
+    $this->actingAs($other)->get('/ms/stores/books')->assertInertia(fn (Assert $page) => $page->where('storeFollowToken', null));
+    $this->delete('/ms/following/stores', ['follow' => $token])->assertNotFound();
+    $this->actingAs($staff)->get('/ms/stores/books')->assertInertia(fn (Assert $page) => $page->where('storeFollowToken', null));
+
+    $this->actingAs($this->customer)->delete('/ms/following/stores', ['follow' => $token])
+        ->assertStatus(303)->assertRedirect('/ms/following');
+    $this->get('/ms/stores/books')->assertInertia(fn (Assert $page) => $page->where('storeFollowToken', null));
+    $this->assertDatabaseCount('store_follows', 0);
+});

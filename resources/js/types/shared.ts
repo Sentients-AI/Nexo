@@ -8,6 +8,7 @@ export type { Alternates, Direction, Locale };
 
 export interface SharedProps {
     signedIn: boolean;
+    storeFollowToken?: string | null;
     needsVerification: boolean;
     locale: Locale;
     direction: Direction;
