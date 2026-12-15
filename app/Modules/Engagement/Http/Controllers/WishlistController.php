@@ -42,6 +42,7 @@ final readonly class WishlistController
                     'href' => $item['available'] ? route($locale.'.storefront.product', ['publicId' => $item['public_id']]) : null,
                     'removeHref' => route($locale.'.storefront.wishlist.destroy', ['publicId' => $item['public_id'], ...$returnPage]),
                 ], $page['items']),
+                'languageLinks' => $cursor === null ? null : $this->languageLinks($cursor['token']),
                 'firstHref' => $cursor === null ? null : route($index),
                 'nextHref' => $page['next_before_id'] === null ? null : route($index, [
                     'before' => Crypt::encryptString('wishlist:'.$customerId.':'.$page['next_before_id']),
@@ -110,6 +111,17 @@ final readonly class WishlistController
         abort_if($id === false, 404);
 
         return ['id' => $id, 'token' => $cursor];
+    }
+
+    /** @return array<string, string> */
+    private function languageLinks(string $cursor): array
+    {
+        $links = [];
+        foreach (Locale::cases() as $locale) {
+            $links[$locale->value] = route($locale->value.'.storefront.wishlist.index', ['before' => $cursor], absolute: false);
+        }
+
+        return $links;
     }
 
     private function redirectToList(string $status, ?string $cursor = null): RedirectResponse

@@ -126,17 +126,29 @@ it('returns the next page without repeating items and keeps it through removals'
     expect(array_column($next['items'], 'public_id'))->toBe([$publicIds[1], $publicIds[0]])
         ->and($next['next_before_id'])->toBeNull();
 
-    $response = $this->actingAs($this->customer)->get('/ms/wishlist')->assertOk();
+    $response = $this->actingAs($this->customer)->get('/ms/wishlist')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('languageLinks', null));
     $nextHref = $response->viewData('page')['props']['nextHref'];
     parse_str(parse_url($nextHref, PHP_URL_QUERY), $query);
     expect($query['before'])->not->toBe((string) $first['next_before_id']);
-    $page = $this->get($nextHref)->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->has('items', 2)->where('items.0.publicId', $publicIds[1]));
+    $arabicHref = route('ar.storefront.wishlist.index', ['before' => $query['before']], absolute: false);
+    $page = $this->get($nextHref.'&ignored=value')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('items', 2)
+            ->where('items.0.publicId', $publicIds[1])
+            ->where('languageLinks.ar', $arabicHref)
+            ->where('alternates.ar', url('/ar/wishlist')));
     $removeHref = $page->viewData('page')['props']['items'][0]['removeHref'];
+    $this->get($arabicHref)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('locale', 'ar')
+        ->has('items', 2)
+        ->where('items.0.publicId', $publicIds[1])
+        ->where('items.1.publicId', $publicIds[0])
+        ->where('languageLinks.ms', route('ms.storefront.wishlist.index', ['before' => $query['before']], absolute: false)));
 
     $other = User::factory()->create();
     $this->wishlist->add($other->id, $publicIds[1]);
-    $this->actingAs($other)->get($nextHref)->assertNotFound();
+    $this->actingAs($other)->get($arabicHref)->assertNotFound();
     $this->delete($removeHref)->assertNotFound();
     expect($this->wishlist->page($other->id)['items'][0]['public_id'])->toBe($publicIds[1]);
 
