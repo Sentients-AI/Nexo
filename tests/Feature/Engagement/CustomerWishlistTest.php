@@ -111,9 +111,9 @@ it('enforces one wishlist item per customer and product through raw writes', fun
     expect(fn () => DB::table('wishlist_items')->insert($item))->toThrow(UniqueConstraintViolationException::class);
 });
 
-it('returns the next page without repeating saved products', function (): void {
+it('returns the next page without repeating items and keeps it through removals', function (): void {
     $publicIds = [];
-    for ($index = 0; $index < 26; $index++) {
+    for ($index = 0; $index < 27; $index++) {
         [$id, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
         DB::table('wishlist_items')->insert(['customer_id' => $this->customer->id, 'product_id' => $id]);
         $publicIds[] = $publicId;
@@ -123,15 +123,34 @@ it('returns the next page without repeating saved products', function (): void {
     expect($first['items'])->toHaveCount(25)
         ->and($first['next_before_id'])->not->toBeNull();
     $next = $this->wishlist->page($this->customer->id, $first['next_before_id']);
-    expect(array_column($next['items'], 'public_id'))->toBe([$publicIds[0]])
+    expect(array_column($next['items'], 'public_id'))->toBe([$publicIds[1], $publicIds[0]])
         ->and($next['next_before_id'])->toBeNull();
 
-    $response = $this->actingAs($this->customer)->get('/wishlist')->assertOk();
+    $response = $this->actingAs($this->customer)->get('/ms/wishlist')->assertOk();
     $nextHref = $response->viewData('page')['props']['nextHref'];
     parse_str(parse_url($nextHref, PHP_URL_QUERY), $query);
     expect($query['before'])->not->toBe((string) $first['next_before_id']);
-    $this->get($nextHref)->assertOk()->assertInertia(fn (Assert $page) => $page->where('items.0.publicId', $publicIds[0]));
-    $this->actingAs(User::factory()->create())->get($nextHref)->assertNotFound();
+    $page = $this->get($nextHref)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('items', 2)->where('items.0.publicId', $publicIds[1]));
+    $removeHref = $page->viewData('page')['props']['items'][0]['removeHref'];
+
+    $other = User::factory()->create();
+    $this->wishlist->add($other->id, $publicIds[1]);
+    $this->actingAs($other)->get($nextHref)->assertNotFound();
+    $this->delete($removeHref)->assertNotFound();
+    expect($this->wishlist->page($other->id)['items'][0]['public_id'])->toBe($publicIds[1]);
+
+    $this->actingAs($this->customer)->delete($removeHref)->assertStatus(303)->assertRedirect($nextHref);
+    $remaining = $this->get($nextHref)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('items', 1)
+        ->where('items.0.publicId', $publicIds[0])
+        ->where('status', 'removed'));
+    $this->delete($remaining->viewData('page')['props']['items'][0]['removeHref'])->assertRedirect($nextHref);
+    $this->get($nextHref)->assertRedirect('/ms/wishlist');
+    $this->get('/ms/wishlist')->assertInertia(fn (Assert $page) => $page
+        ->has('items', 25)
+        ->where('firstHref', null)
+        ->where('status', 'removed'));
 });
 
 it('serves a localized wishlist and only saves to the signed-in customer', function (string $prefix, string $locale): void {

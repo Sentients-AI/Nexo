@@ -22,20 +22,27 @@ final readonly class WishlistController
 
     public function index(Request $request): Response|RedirectResponse
     {
-        return $this->asCustomer($request, function (int $customerId) use ($request): Response {
-            $before = $this->readCursor($request, $customerId);
-            $page = $this->wishlist->page($customerId, $before);
+        return $this->asCustomer($request, function (int $customerId) use ($request): Response|RedirectResponse {
+            $cursor = $this->readCursor($request, $customerId);
+            $page = $this->wishlist->page($customerId, $cursor['id'] ?? null);
             $locale = Locale::fromCode(app()->getLocale())->value;
             $index = $locale.'.storefront.wishlist.index';
+
+            if ($cursor !== null && $page['items'] === []) {
+                $request->session()->keep('wishlistStatus');
+
+                return redirect()->route($index);
+            }
+            $returnPage = $cursor === null ? [] : ['before' => $cursor['token']];
 
             return Inertia::render('Storefront/Wishlist', [
                 'items' => array_map(static fn (array $item): array => [
                     'publicId' => $item['public_id'],
                     'title' => $item['title'],
                     'href' => $item['available'] ? route($locale.'.storefront.product', ['publicId' => $item['public_id']]) : null,
-                    'removeHref' => route($locale.'.storefront.wishlist.destroy', ['publicId' => $item['public_id']]),
+                    'removeHref' => route($locale.'.storefront.wishlist.destroy', ['publicId' => $item['public_id'], ...$returnPage]),
                 ], $page['items']),
-                'firstHref' => $before === null ? null : route($index),
+                'firstHref' => $cursor === null ? null : route($index),
                 'nextHref' => $page['next_before_id'] === null ? null : route($index, [
                     'before' => Crypt::encryptString('wishlist:'.$customerId.':'.$page['next_before_id']),
                 ]),
@@ -55,10 +62,11 @@ final readonly class WishlistController
 
     public function destroy(Request $request, string $publicId): Response|RedirectResponse
     {
-        return $this->asCustomer($request, function (int $customerId) use ($publicId): RedirectResponse {
+        return $this->asCustomer($request, function (int $customerId) use ($request, $publicId): RedirectResponse {
+            $cursor = $this->readCursor($request, $customerId);
             $this->wishlist->remove($customerId, $publicId);
 
-            return $this->redirectToList('removed');
+            return $this->redirectToList('removed', $cursor['token'] ?? null);
         });
     }
 
@@ -81,7 +89,8 @@ final readonly class WishlistController
         }
     }
 
-    private function readCursor(Request $request, int $customerId): ?int
+    /** @return array{id: int, token: string}|null */
+    private function readCursor(Request $request, int $customerId): ?array
     {
         $cursor = $request->query('before');
         if ($cursor === null) {
@@ -100,12 +109,14 @@ final readonly class WishlistController
         $id = filter_var(substr($value, strlen($prefix)), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         abort_if($id === false, 404);
 
-        return $id;
+        return ['id' => $id, 'token' => $cursor];
     }
 
-    private function redirectToList(string $status): RedirectResponse
+    private function redirectToList(string $status, ?string $cursor = null): RedirectResponse
     {
-        return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.storefront.wishlist.index', status: 303)
+        $parameters = $cursor === null ? [] : ['before' => $cursor];
+
+        return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.storefront.wishlist.index', $parameters, status: 303)
             ->with('wishlistStatus', $status);
     }
 }
