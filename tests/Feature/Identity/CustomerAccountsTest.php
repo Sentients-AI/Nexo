@@ -175,6 +175,27 @@ it('sends verification and recovery mail in the saved language across storefront
     $this->assertGuest();
 });
 
+it('carries the account destination through a localized recovery email and sign-in', function () {
+    $user = User::factory()->create(['preferred_locale' => 'ar']);
+    $forgot = '/ms/forgot-password?account=wishlist';
+    $login = '/ar/login?account=wishlist';
+
+    $this->get('/ms/login?account=wishlist')->assertInertia(fn (Assert $page) => $page->where('forgotHref', $forgot));
+    $this->get($forgot)->assertInertia(fn (Assert $page) => $page
+        ->where('formAction', $forgot)
+        ->where('languageLinks.ar', '/ar/forgot-password?account=wishlist'));
+    $this->post($forgot, ['email' => $user->email])->assertRedirect($forgot)->assertSessionMissing('recoveryReturn');
+
+    $link = Notification::sent($user, AccountLink::class)->first()->url;
+    $this->get($link)->assertRedirect('/ar/reset-password');
+    $this->get('/ar/reset-password')->assertInertia(fn (Assert $page) => $page->where('mode', 'reset')->where('signInHref', $login));
+    $this->post('/ar/reset-password', accountPassword())->assertRedirect($login)->assertSessionMissing('recoveryReturn');
+    $this->assertGuest();
+
+    $this->post($login, ['email' => $user->email, 'password' => 'test-account-password'])->assertRedirect('/ar/wishlist');
+    $this->assertAuthenticatedAs($user);
+});
+
 it('accepts a reset once and rejects a replay', function () {
     $user = User::factory()->create();
     $this->post('/ms/forgot-password', ['email' => $user->email])->assertSessionHas('sent', true);

@@ -31,11 +31,13 @@ final class AccountLink extends Notification
         return new self(self::absoluteUrl($path), 'verify', $language);
     }
 
-    public static function recovery(User $user, string $token): self
+    /** @param array{product?: string, store?: string, account?: string} $return */
+    public static function recovery(User $user, string $token, array $return = []): self
     {
         $language = self::languageFor($user);
         $path = route($language->value.'.reset', [
             'recovery' => Crypt::encryptString($token.'|'.$user->email),
+            ...$return,
         ], false);
 
         return new self(self::absoluteUrl($path), 'reset', $language);

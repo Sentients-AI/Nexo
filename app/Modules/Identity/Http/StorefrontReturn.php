@@ -42,8 +42,18 @@ final class StorefrontReturn
         return [];
     }
 
+    /** @return array{product?: string, store?: string, account?: string} */
+    public static function fromStored(mixed $parameters): array
+    {
+        if (! is_array($parameters)) {
+            return [];
+        }
+
+        return self::parameters($parameters['product'] ?? null, $parameters['store'] ?? null, $parameters['account'] ?? null);
+    }
+
     /**
-     * @param  'login'|'register'  $page
+     * @param  'login'|'register'|'forgot'  $page
      * @param  array{product?: string, store?: string, account?: string}  $parameters
      * @return array<string, string>|null
      */

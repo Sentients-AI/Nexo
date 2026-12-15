@@ -132,16 +132,20 @@ final class AccountController
         }
 
         $locale = Locale::fromCode(app()->getLocale());
-        $parameters = StorefrontReturn::parameters($return['product'] ?? null, $return['store'] ?? null, $return['account'] ?? null);
 
-        return StorefrontReturn::path($locale, $parameters);
+        return StorefrontReturn::path($locale, StorefrontReturn::fromStored($return));
     }
 
     public function forgot(Request $request): Response
     {
+        $return = StorefrontReturn::fromRequest($request);
+
         return Inertia::render('Storefront/AccountForm', [
             'mode' => 'forgot',
             'sent' => $request->session()->get('sent', false),
+            'formAction' => route(app()->getLocale().'.forgot.send', $return, absolute: false),
+            'signInHref' => route(app()->getLocale().'.login', $return, absolute: false),
+            'languageLinks' => StorefrontReturn::languageLinks('forgot', $return),
         ]);
     }
 
@@ -149,21 +153,25 @@ final class AccountController
     {
         $this->limit('forgot', $request);
         $data = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+        $return = StorefrontReturn::fromRequest($request);
         Password::sendResetLink(['email' => $data['email'], 'platform_role' => null],
-            function (User $user, string $token): void {
-                $user->notify(AccountLink::recovery($user, $token));
+            function (User $user, string $token) use ($return): void {
+                $user->notify(AccountLink::recovery($user, $token, $return));
             });
 
-        return $this->go('forgot')->with('sent', true);
+        return redirect()->route(app()->getLocale().'.forgot', $return)->with('sent', true);
     }
 
     public function recovery(Request $request): Response|RedirectResponse
     {
         if ($request->has('recovery')) {
-            $request->session()->forget('recovery');
+            $request->session()->forget(['recovery', 'recoveryReturn']);
             $link = $request->query('recovery');
             if (is_string($link) && $this->recoveryCredentials($link) !== null) {
-                $request->session()->put('recovery', $link);
+                $request->session()->put([
+                    'recovery' => $link,
+                    'recoveryReturn' => StorefrontReturn::fromRequest($request),
+                ]);
             }
 
             return $this->go('reset');
@@ -172,11 +180,13 @@ final class AccountController
         $credentials = $this->recoveryCredentials($request->session()->get('recovery'));
         $valid = $credentials !== null && $this->accounts->canResetPassword($credentials['email'], $credentials['token']);
         if (! $valid) {
-            $request->session()->forget('recovery');
+            $request->session()->forget(['recovery', 'recoveryReturn']);
         }
+        $return = StorefrontReturn::fromStored($request->session()->get('recoveryReturn'));
 
         return Inertia::render('Storefront/AccountForm', [
             'mode' => $valid ? 'reset' : 'expired',
+            'signInHref' => route(app()->getLocale().'.login', $return, absolute: false),
         ]);
     }
 
@@ -185,16 +195,17 @@ final class AccountController
         $this->limit('reset', $request);
         $credentials = $this->recoveryCredentials($request->session()->get('recovery'));
         if ($credentials === null) {
-            $request->session()->forget('recovery');
+            $request->session()->forget(['recovery', 'recoveryReturn']);
 
             return $this->go('reset');
         }
 
         $data = $request->validate(['password' => $this->passwordRules()]);
         $changed = $this->accounts->reset($credentials['email'], $credentials['token'], $data['password']);
+        $return = StorefrontReturn::fromStored($request->session()->pull('recoveryReturn'));
         $request->session()->forget('recovery');
 
-        return $this->go($changed ? 'login' : 'reset');
+        return $changed ? redirect()->route(app()->getLocale().'.login', $return) : $this->go('reset');
     }
 
     /** @return array{token: string, email: string}|null */

@@ -16,7 +16,9 @@ describe('Storefront sign in', () => {
         await activateLocale('ms');
         const loginAction = '/ms/login?store=books';
         const registerHref = '/ms/register?store=books';
-        const form = mount(SignIn, { props: { loginAction, registerHref } });
+        const forgotHref = '/ms/forgot-password?store=books';
+        const form = mount(SignIn, { props: { loginAction, registerHref, forgotHref } });
+        expect(form.find('a[href="/ms/forgot-password?store=books"]').exists()).toBe(true);
         expect(form.find('a[href="/ms/register?store=books"]').exists()).toBe(true);
 
         await form.get('form').trigger('submit');
