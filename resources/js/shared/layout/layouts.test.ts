@@ -12,7 +12,11 @@ import type { Flash } from '@/types/shared';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 import LocaleSwitcher from './LocaleSwitcher.vue';
 
-const page = reactive<{ props: { alternates: Alternates; languageLinks?: Partial<Record<Locale, string>> }; flash: Flash }>({ props: { alternates: {} }, flash: {} });
+const page = reactive<{
+    url: string;
+    props: { alternates: Alternates; languageLinks?: Partial<Record<Locale, string>> };
+    flash: Flash;
+}>({ url: '/', props: { alternates: {} }, flash: {} });
 
 vi.mock('@inertiajs/vue3', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/vue3')>()),
@@ -22,6 +26,7 @@ vi.mock('@inertiajs/vue3', async (importOriginal) => ({
 const HOME: Alternates = { en: '/', ms: '/ms', ar: '/ar', 'x-default': '/' };
 
 beforeEach(() => {
+    page.url = '/';
     page.props.alternates = { ...HOME };
     delete page.props.languageLinks;
     page.flash = {};
@@ -130,6 +135,22 @@ describe('StorefrontLayout', () => {
         ['ar', '/ar'],
     ] as const)('links the brand to the %s home page', async (locale, href) => {
         expect((await mountIn(StorefrontLayout, locale)).get('header a').attributes('href')).toBe(href);
+    });
+
+    it.each([
+        ['en', '/categories', 'Categories'],
+        ['ms', '/ms/categories', 'Kategori'],
+        ['ar', '/ar/categories', 'الفئات'],
+    ] as const)('links directly to categories in %s and marks the index as current', async (locale, href, label) => {
+        page.url = href + '/books';
+        const storefront = await mountIn(StorefrontLayout, locale);
+        const categories = storefront.get('header a[href="' + href + '"]');
+        expect(categories.text()).toBe(label);
+        expect(categories.attributes('aria-current')).toBeUndefined();
+
+        page.url = href;
+        await nextTick();
+        expect(categories.attributes('aria-current')).toBe('page');
     });
 
     it.each([

@@ -4,6 +4,7 @@
 // `defineOptions({ layout: StorefrontLayout })`; Inertia keeps the layout
 // mounted across visits, so the header and pending toasts survive.
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { homePath, sessionPath, useI18n } from '@/i18n';
 import LocaleSwitcher from '@/shared/layout/LocaleSwitcher.vue';
 import SkipLink from '@/shared/layout/SkipLink.vue';
@@ -12,6 +13,8 @@ import CartIndicator from '../components/CartIndicator.vue';
 
 const { locale, t } = useI18n();
 const page = usePage();
+const categoriesHref = computed(() => sessionPath(locale.value, 'categories'));
+const isCategoryIndex = computed(() => page.url.split(/[?#]/, 1)[0] === categoriesHref.value);
 </script>
 
 <template>
@@ -20,7 +23,16 @@ const page = usePage();
 
         <header class="border-b border-border-subtle bg-surface">
             <div class="mx-auto flex min-h-16 max-w-content flex-wrap items-center gap-x-6 gap-y-2 px-gutter py-3">
-                <Link :href="homePath(locale)" class="text-lg font-semibold tracking-tight text-fg">Nexo</Link>
+                <div class="flex items-center gap-4">
+                    <Link :href="homePath(locale)" class="text-lg font-semibold tracking-tight text-fg">Nexo</Link>
+                    <Link
+                        :href="categoriesHref"
+                        :aria-current="isCategoryIndex ? 'page' : undefined"
+                        class="inline-flex min-h-11 items-center text-sm font-medium hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline"
+                    >
+                        {{ t('storefront.categories.title') }}
+                    </Link>
+                </div>
 
                 <div class="ms-auto flex flex-wrap items-center gap-2">
                     <Link
