@@ -54,6 +54,13 @@ final class CustomerAccounts
         });
     }
 
+    public function canResetPassword(string $email, string $token): bool
+    {
+        $user = User::query()->where('email', $email)->whereNull('platform_role')->first();
+
+        return $user !== null && $user->email === $email && Password::tokenExists($user, $token);
+    }
+
     public function reset(string $email, string $token, string $password): bool
     {
         return DB::transaction(function () use ($email, $token, $password): bool {

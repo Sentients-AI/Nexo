@@ -161,40 +161,60 @@ final class AccountController
     {
         if ($request->has('recovery')) {
             $request->session()->forget('recovery');
-            try {
-                $link = $request->query('recovery');
-                if (is_string($link)) {
-                    $payload = Crypt::decryptString($link);
-                    if (preg_match('/^[a-f0-9]{64}\|.+$/D', $payload)) {
-                        $request->session()->put('recovery', $link);
-                    }
-                }
-            } catch (DecryptException) {
-                // The clean URL below offers a new link.
+            $link = $request->query('recovery');
+            if (is_string($link) && $this->recoveryCredentials($link) !== null) {
+                $request->session()->put('recovery', $link);
             }
 
             return $this->go('reset');
         }
 
+        $credentials = $this->recoveryCredentials($request->session()->get('recovery'));
+        $valid = $credentials !== null && $this->accounts->canResetPassword($credentials['email'], $credentials['token']);
+        if (! $valid) {
+            $request->session()->forget('recovery');
+        }
+
         return Inertia::render('Storefront/AccountForm', [
-            'mode' => $request->session()->has('recovery') ? 'reset' : 'expired',
+            'mode' => $valid ? 'reset' : 'expired',
         ]);
     }
 
     public function reset(Request $request): RedirectResponse
     {
         $this->limit('reset', $request);
-        $payload = $request->session()->get('recovery');
-        if (! is_string($payload)) {
+        $credentials = $this->recoveryCredentials($request->session()->get('recovery'));
+        if ($credentials === null) {
+            $request->session()->forget('recovery');
+
             return $this->go('reset');
         }
 
         $data = $request->validate(['password' => $this->passwordRules()]);
-        [$token, $email] = explode('|', Crypt::decryptString($payload), 2);
-        $changed = $this->accounts->reset($email, $token, $data['password']);
+        $changed = $this->accounts->reset($credentials['email'], $credentials['token'], $data['password']);
         $request->session()->forget('recovery');
 
         return $this->go($changed ? 'login' : 'reset');
+    }
+
+    /** @return array{token: string, email: string}|null */
+    private function recoveryCredentials(mixed $link): ?array
+    {
+        if (! is_string($link)) {
+            return null;
+        }
+
+        try {
+            $payload = Crypt::decryptString($link);
+        } catch (DecryptException) {
+            return null;
+        }
+
+        if (preg_match('/\A([a-f0-9]{64})\|(.+)\z/', $payload, $matches) !== 1) {
+            return null;
+        }
+
+        return ['token' => $matches[1], 'email' => $matches[2]];
     }
 
     /** @return list<string|PasswordRule> */

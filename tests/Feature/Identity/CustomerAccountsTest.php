@@ -179,9 +179,13 @@ it('accepts a reset once and rejects a replay', function () {
     $this->post('/ms/forgot-password', ['email' => $user->email])->assertSessionHas('sent', true);
     $link = Notification::sent($user, AccountLink::class)->first()->url;
     $this->get($link)->assertRedirect('/ms/reset-password');
+    $this->get('/ms/reset-password')->assertInertia(fn (Assert $page) => $page->where('mode', 'reset'));
+    $this->assertDatabaseCount('password_reset_tokens', 1);
     $this->post('/ms/reset-password', accountPassword())->assertRedirect('/ms/login');
     $this->assertGuest();
-    $this->get($link);
+    $this->get($link)->assertRedirect('/ms/reset-password');
+    $this->get('/ms/reset-password')->assertSessionMissing('recovery')
+        ->assertInertia(fn (Assert $page) => $page->where('mode', 'expired'));
     $this->post('/ms/reset-password', accountPassword('second-test-password'))->assertRedirect('/ms/reset-password');
     expect(Hash::check('test-account-password', $user->refresh()->password))->toBeTrue();
     $this->assertDatabaseCount('password_reset_tokens', 0);
@@ -191,6 +195,7 @@ it('rejects expired tokens and tokens issued before promotion to staff', functio
     $user = User::factory()->create();
     $this->post('/forgot-password', ['email' => $user->email]);
     $this->get(Notification::sent($user, AccountLink::class)->first()->url);
+    $this->get('/reset-password')->assertInertia(fn (Assert $page) => $page->where('mode', 'reset'));
     if ($change === 'expiry') {
         $this->travel(61)->minutes();
     } else {
@@ -198,7 +203,17 @@ it('rejects expired tokens and tokens issued before promotion to staff', functio
     }
     $this->post('/reset-password', accountPassword())->assertRedirect('/reset-password');
     expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
+    $link = Notification::sent($user, AccountLink::class)->first()->url;
+    $this->get($link)->assertRedirect('/reset-password');
+    $this->get('/reset-password')->assertSessionMissing('recovery')
+        ->assertInertia(fn (Assert $page) => $page->where('mode', 'expired'));
 })->with(['expiry', 'staff']);
+
+it('shows the expired screen for an unreadable password recovery link', function () {
+    $this->get('/ar/reset-password?recovery=unreadable')->assertRedirect('/ar/reset-password');
+    $this->get('/ar/reset-password')->assertSessionMissing('recovery')
+        ->assertInertia(fn (Assert $page) => $page->where('mode', 'expired'));
+});
 
 it('clears the verification prompt immediately for the same signed-in account', function () {
     $user = User::factory()->unverified()->create();
