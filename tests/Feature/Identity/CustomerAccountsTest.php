@@ -50,10 +50,18 @@ it('registers a non-staff customer and verifies from another browser without sig
 it('keeps the storefront destination through registration and verification for the same customer', function (string $after, string $destination) {
     $login = '/ms/login?'.$after;
     $register = '/ms/register?'.$after;
-    $this->get($login)->assertInertia(fn (Assert $page) => $page->where('registerHref', $register));
+    $this->get($login)->assertInertia(fn (Assert $page) => $page
+        ->where('registerHref', $register)
+        ->where('languageLinks.ar', '/ar/login?'.$after)
+        ->where('alternates.ar', url('/ar/login')));
     $this->get($register)->assertInertia(fn (Assert $page) => $page
         ->where('formAction', $register)
-        ->where('signInHref', $login));
+        ->where('signInHref', $login)
+        ->where('languageLinks.ar', '/ar/register?'.$after)
+        ->where('alternates.ar', url('/ar/register')));
+    $this->get('/ar/register?'.$after)->assertInertia(fn (Assert $page) => $page
+        ->where('formAction', '/ar/register?'.$after)
+        ->where('languageLinks.ms', $register));
 
     $this->post($register, [
         'name' => 'Aisha',
@@ -86,7 +94,9 @@ it('does not keep a malformed destination during registration', function () {
     $register = '/register?store=https%3A%2F%2Fexample.test';
     $this->get($register)->assertInertia(fn (Assert $page) => $page
         ->where('formAction', '/register')
-        ->where('signInHref', '/login'));
+        ->where('signInHref', '/login')
+        ->where('languageLinks', null)
+        ->where('alternates.ar', url('/ar/register')));
     $this->post($register, [
         'name' => 'Aisha',
         'email' => 'outside@example.test',

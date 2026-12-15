@@ -33,6 +33,7 @@ final class AccountController
             'mode' => 'register',
             'formAction' => route(app()->getLocale().'.register.store', $return, absolute: false),
             'signInHref' => route(app()->getLocale().'.login', $return, absolute: false),
+            'languageLinks' => StorefrontReturn::languageLinks('register', $return),
         ]);
     }
 

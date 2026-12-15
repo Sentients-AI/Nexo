@@ -27,6 +27,7 @@ final class SessionController
         return Inertia::render('Storefront/SignIn', [
             'loginAction' => route(app()->getLocale().'.login.store', $return, absolute: false),
             'registerHref' => route(app()->getLocale().'.register', $return, absolute: false),
+            'languageLinks' => StorefrontReturn::languageLinks('login', $return),
         ]);
     }
 

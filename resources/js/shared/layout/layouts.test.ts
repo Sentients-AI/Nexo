@@ -12,7 +12,7 @@ import type { Flash } from '@/types/shared';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 import LocaleSwitcher from './LocaleSwitcher.vue';
 
-const page = reactive<{ props: { alternates: Alternates }; flash: Flash }>({ props: { alternates: {} }, flash: {} });
+const page = reactive<{ props: { alternates: Alternates; languageLinks?: Partial<Record<Locale, string>> }; flash: Flash }>({ props: { alternates: {} }, flash: {} });
 
 vi.mock('@inertiajs/vue3', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/vue3')>()),
@@ -23,6 +23,7 @@ const HOME: Alternates = { en: '/', ms: '/ms', ar: '/ar', 'x-default': '/' };
 
 beforeEach(() => {
     page.props.alternates = { ...HOME };
+    delete page.props.languageLinks;
     page.flash = {};
 });
 
@@ -62,6 +63,22 @@ describe('LocaleSwitcher', () => {
             '/ms/products/kopi',
             '/ar/products/kopi',
         ]);
+    });
+
+    it('uses the account language links until the customer leaves the account form', async () => {
+        page.props.alternates = { en: '/login', ms: '/ms/login', ar: '/ar/login' };
+        page.props.languageLinks = {
+            en: '/login?store=books',
+            ms: '/ms/login?store=books',
+            ar: '/ar/login?store=books',
+        };
+        const switcher = await mountIn(LocaleSwitcher);
+        expect(switcher.get('a[lang="ar"]').attributes('href')).toBe('/ar/login?store=books');
+
+        page.props.alternates = { ...HOME };
+        delete page.props.languageLinks;
+        await nextTick();
+        expect(switcher.get('a[lang="ar"]').attributes('href')).toBe('/ar');
     });
 
     it('is hidden on pages that are not localised', async () => {

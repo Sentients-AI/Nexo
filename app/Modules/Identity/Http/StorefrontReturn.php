@@ -29,6 +29,25 @@ final class StorefrontReturn
         return [];
     }
 
+    /**
+     * @param  'login'|'register'  $page
+     * @param  array{product?: string, store?: string}  $parameters
+     * @return array<string, string>|null
+     */
+    public static function languageLinks(string $page, array $parameters): ?array
+    {
+        if ($parameters === []) {
+            return null;
+        }
+
+        $links = [];
+        foreach (Locale::cases() as $locale) {
+            $links[$locale->value] = route($locale->value.'.'.$page, $parameters, absolute: false);
+        }
+
+        return $links;
+    }
+
     /** @param array{product?: string, store?: string} $parameters */
     public static function path(Locale $locale, array $parameters): ?string
     {

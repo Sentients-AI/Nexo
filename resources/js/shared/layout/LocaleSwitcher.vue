@@ -1,21 +1,20 @@
 <script setup lang="ts">
-// Links to the current page in each language (F-8). The URLs come from the
-// server's `alternates` prop, which Inertia refreshes on every visit, never
-// from the DOM, so they are always this page's (M3 review). Hidden on pages
-// that are not localised (no alternates).
+// Inertia refreshes the links on each visit. Account pages can provide links
+// with a validated shopping destination separately from the hreflang URLs.
+// Hidden on pages without localized links.
 //
 // Plain links rather than a <select>: they work without JavaScript, are
 // crawlable, and each carries its own lang and hreflang.
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { LOCALE_NAMES, LOCALES, useI18n } from '@/i18n';
+import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '@/i18n';
 
-const page = usePage();
+const page = usePage<{ languageLinks?: Partial<Record<Locale, string>> | null }>();
 const { t, locale } = useI18n();
 
 const links = computed(() =>
     LOCALES.flatMap((code) => {
-        const href = page.props.alternates?.[code];
+        const href = (page.props.languageLinks ?? page.props.alternates)?.[code];
 
         return href ? [{ code, href, name: LOCALE_NAMES[code], current: code === locale.value }] : [];
     }),
