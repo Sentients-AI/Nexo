@@ -60,6 +60,32 @@ it('lets guests follow a localized product link to a vendor store that exposes o
             ]])->where('nextHref', null)->missing('vendor_id'));
 })->with(['', '/ar', '/ms']);
 
+it('retains the vendor product page when switching storefront languages', function (): void {
+    $vendor = DB::table('vendors')->insertGetId(['name' => 'Books', 'slug' => 'books', 'status' => 'approved']);
+    $category = DB::table('categories')->insertGetId([
+        'public_id' => (string) Str::ulid(),
+        'slug' => 'books',
+        'name' => json_encode(['en' => 'Books', 'ar' => 'كتب', 'ms' => 'Buku'], JSON_THROW_ON_ERROR),
+        'is_active' => true,
+    ]);
+    $ids = [];
+    foreach (range(1, 25) as $index) {
+        $ids[] = vendorPageItem($vendor, $category, 'book-'.$index);
+    }
+    sort($ids, SORT_STRING);
+    $next = '/stores/books?after='.$ids[23];
+
+    $this->get('/stores/books')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('products', 24)->where('nextHref', url($next))->where('languageLinks', null));
+    $this->get($next.'&ignored=value')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('products', 1)->where('products.0.href', url('/products/'.$ids[24]))
+        ->where('languageLinks.ms', '/ms'.$next)
+        ->where('alternates.ms', url('/ms/stores/books')));
+    $this->get('/ms'.$next)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('products', 1)->where('products.0.href', url('/ms/products/'.$ids[24]))
+        ->where('languageLinks.en', $next));
+});
+
 it('serves an empty approved store and rejects unapproved or missing stores and malformed cursors', function (): void {
     foreach (['approved', 'pending', 'suspended'] as $status) {
         DB::table('vendors')->insert(['name' => $status, 'slug' => $status, 'status' => $status]);

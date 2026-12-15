@@ -92,10 +92,15 @@ it('offers the next and first page links with no duplicate listing', function ()
     $next = '/categories/books?after='.$ids[23];
 
     $this->get('/categories/books')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->has('products', 24)->where('nextHref', url($next))->where('firstHref', null));
+        ->has('products', 24)->where('nextHref', url($next))->where('firstHref', null)->where('languageLinks', null));
     $this->get($next)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->has('products', 1)->where('products.0.href', url('/products/'.$ids[24]))
-        ->where('nextHref', null)->where('firstHref', url('/categories/books')));
+        ->where('nextHref', null)->where('firstHref', url('/categories/books'))
+        ->where('alternates.ar', url('/ar/categories/books'))
+        ->where('languageLinks.ar', '/ar'.$next));
+    $this->get('/ar'.$next)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('products', 1)->where('products.0.href', url('/ar/products/'.$ids[24]))
+        ->where('languageLinks.en', $next));
 });
 
 it('rejects hidden categories and malformed cursors with localized 404 responses', function (): void {

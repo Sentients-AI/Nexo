@@ -7,6 +7,7 @@ namespace App\Modules\Catalogue\Http\Controllers;
 use App\Modules\Catalogue\Application\Queries\FindStorefrontCategoryTrail;
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategories;
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategoryProducts;
+use App\Modules\Catalogue\Http\StorefrontListingCursor;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,10 +29,7 @@ final readonly class StorefrontCategoryController
 
     public function show(Request $request, string $slug): Response
     {
-        $cursor = $request->query('after');
-        if ($cursor !== null) {
-            abort_unless(is_string($cursor) && preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $cursor), 404);
-        }
+        $cursor = StorefrontListingCursor::fromRequest($request);
 
         $locale = app()->getLocale();
         $trail = $this->categoryTrail->bySlug($slug);
@@ -39,7 +37,7 @@ final readonly class StorefrontCategoryController
         $category = array_pop($trail);
         abort_if($category['slug'] !== $slug, 404);
 
-        $listing = $this->products->byCategorySlug($slug, is_string($cursor) ? $cursor : null);
+        $listing = $this->products->byCategorySlug($slug, $cursor);
         abort_if($listing === null, 404);
 
         return Inertia::render('Storefront/Categories', [
@@ -51,6 +49,7 @@ final readonly class StorefrontCategoryController
                 'price' => ['amount' => $product['price_minor'], 'currency' => $product['currency']],
                 'href' => route($locale.'.storefront.product', ['publicId' => $product['public_id']]),
             ], $listing['items']),
+            'languageLinks' => StorefrontListingCursor::languageLinks('category', $slug, $cursor),
             'firstHref' => $cursor === null ? null : route($locale.'.storefront.category', ['slug' => $slug]),
             'nextHref' => $listing['next_cursor'] === null ? null : route($locale.'.storefront.category', [
                 'slug' => $slug, 'after' => $listing['next_cursor'],
