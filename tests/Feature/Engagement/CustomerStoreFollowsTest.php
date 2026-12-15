@@ -146,7 +146,7 @@ it('hides a suspended store and allows only its follower to remove it through th
 });
 
 it('rejects guest mutations, staff accounts and follows of unavailable stores', function (): void {
-    $this->get('/ar/following')->assertRedirect('/ar/login');
+    $this->get('/ar/following')->assertRedirect('/ar/login?account=following');
     $this->post('/ms/following/stores/books')->assertRedirect('/ms/login');
     $this->delete('/following/stores')->assertRedirect('/login');
 

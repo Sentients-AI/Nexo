@@ -88,6 +88,7 @@ it('keeps the storefront destination through registration and verification for t
 })->with([
     ['product=01ARZ3NDEKTSV4RRFFQ69G5FAV', '/ms/products/01ARZ3NDEKTSV4RRFFQ69G5FAV'],
     ['store=books', '/ms/stores/books'],
+    ['account=wishlist', '/ms/wishlist'],
 ]);
 
 it('does not keep a malformed destination during registration', function () {

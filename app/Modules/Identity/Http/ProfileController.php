@@ -18,7 +18,7 @@ final class ProfileController
     {
         $customer = CustomerSession::user($request);
         if ($customer === null) {
-            return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.login');
+            return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.login', ['account' => 'profile']);
         }
 
         return Inertia::render('Storefront/Profile', [

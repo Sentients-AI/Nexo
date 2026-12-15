@@ -9,15 +9,28 @@ use Illuminate\Http\Request;
 
 final class StorefrontReturn
 {
-    /** @return array{product?: string, store?: string} */
+    private const array ACCOUNT_ROUTES = [
+        'profile' => 'profile.edit',
+        'addresses' => 'addresses.index',
+        'wishlist' => 'storefront.wishlist.index',
+        'following' => 'storefront.following.index',
+    ];
+
+    /** @return array{product?: string, store?: string, account?: string} */
     public static function fromRequest(Request $request): array
     {
-        return self::parameters($request->query('product'), $request->query('store'));
+        return self::parameters($request->query('product'), $request->query('store'), $request->query('account'));
     }
 
-    /** @return array{product?: string, store?: string} */
-    public static function parameters(mixed $product, mixed $store): array
+    /** @return array{product?: string, store?: string, account?: string} */
+    public static function parameters(mixed $product, mixed $store, mixed $account): array
     {
+        if ($account !== null) {
+            return $product === null && $store === null && is_string($account) && isset(self::ACCOUNT_ROUTES[$account])
+                ? ['account' => $account]
+                : [];
+        }
+
         if ($store === null && is_string($product) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $product) === 1) {
             return ['product' => $product];
         }
@@ -31,7 +44,7 @@ final class StorefrontReturn
 
     /**
      * @param  'login'|'register'  $page
-     * @param  array{product?: string, store?: string}  $parameters
+     * @param  array{product?: string, store?: string, account?: string}  $parameters
      * @return array<string, string>|null
      */
     public static function languageLinks(string $page, array $parameters): ?array
@@ -48,7 +61,7 @@ final class StorefrontReturn
         return $links;
     }
 
-    /** @param array{product?: string, store?: string} $parameters */
+    /** @param array{product?: string, store?: string, account?: string} $parameters */
     public static function path(Locale $locale, array $parameters): ?string
     {
         if (isset($parameters['product'])) {
@@ -58,6 +71,8 @@ final class StorefrontReturn
             return route($locale->value.'.storefront.store', ['slug' => $parameters['store']], absolute: false);
         }
 
-        return null;
+        $accountRoute = self::ACCOUNT_ROUTES[$parameters['account'] ?? ''] ?? null;
+
+        return $accountRoute === null ? null : route($locale->value.'.'.$accountRoute, absolute: false);
     }
 }

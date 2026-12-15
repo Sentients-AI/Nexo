@@ -53,7 +53,7 @@ it('requires a valid name and an explicitly supported locale without saving eith
 });
 
 it('redirects guests to the localized sign-in page before profile validation', function () {
-    $this->get('/ms/profile')->assertRedirect('/ms/login');
+    $this->get('/ms/profile')->assertRedirect('/ms/login?account=profile');
     $this->patch('/ar/profile')->assertRedirect('/ar/login');
 });
 

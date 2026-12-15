@@ -79,7 +79,7 @@ it('returns 404 for another customer address and out-of-range route IDs', functi
 });
 
 it('requires customer authentication on all address book routes', function () {
-    $this->get('/ms/addresses')->assertRedirect('/ms/login');
+    $this->get('/ms/addresses')->assertRedirect('/ms/login?account=addresses');
     $this->post('/ar/addresses')->assertRedirect('/ar/login');
     $this->patch('/ms/addresses/1')->assertRedirect('/ms/login');
     $this->delete('/ar/addresses/1')->assertRedirect('/ar/login');

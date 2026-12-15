@@ -71,7 +71,9 @@ final readonly class FollowedStoreController
         abort_if($request->user('staff') !== null, 403);
         $user = $request->user('web');
         if ($user === null) {
-            return redirect()->route(app()->getLocale().'.login');
+            $return = $request->isMethod('GET') || $request->isMethod('HEAD') ? ['account' => 'following'] : [];
+
+            return redirect()->route(app()->getLocale().'.login', $return);
         }
 
         $customerId = $user->getAuthIdentifier();

@@ -132,7 +132,7 @@ final class AccountController
         }
 
         $locale = Locale::fromCode(app()->getLocale());
-        $parameters = StorefrontReturn::parameters($return['product'] ?? null, $return['store'] ?? null);
+        $parameters = StorefrontReturn::parameters($return['product'] ?? null, $return['store'] ?? null, $return['account'] ?? null);
 
         return StorefrontReturn::path($locale, $parameters);
     }

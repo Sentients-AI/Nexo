@@ -207,7 +207,7 @@ it('shows saved state only on the owning customer’s product page and clears it
 
 it('rejects guests and both staff sessions on wishlist routes', function (): void {
     [, $publicId] = wishlistProduct($this->vendorId, $this->categoryId);
-    $this->get('/ar/wishlist')->assertRedirect('/ar/login');
+    $this->get('/ar/wishlist')->assertRedirect('/ar/login?account=wishlist');
     $this->post('/ms/wishlist/'.$publicId)->assertRedirect('/ms/login');
     $this->delete('/ar/wishlist/'.$publicId)->assertRedirect('/ar/login');
 

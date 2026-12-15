@@ -23,7 +23,7 @@ final class AddressBookController
     {
         $customer = CustomerSession::user($request);
         if ($customer === null) {
-            return $this->redirect('login');
+            return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.login', ['account' => 'addresses']);
         }
 
         return Inertia::render('Storefront/AddressBook', [

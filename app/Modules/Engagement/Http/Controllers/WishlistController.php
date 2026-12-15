@@ -77,7 +77,9 @@ final readonly class WishlistController
         abort_if($request->user('staff') !== null, 403);
         $user = $request->user('web');
         if ($user === null) {
-            return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.login');
+            $return = $request->isMethod('GET') || $request->isMethod('HEAD') ? ['account' => 'wishlist'] : [];
+
+            return redirect()->route(Locale::fromCode(app()->getLocale())->value.'.login', $return);
         }
 
         $customerId = $user->getAuthIdentifier();

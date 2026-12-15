@@ -41,6 +41,18 @@ it('returns to the selected storefront page in the saved language after sign-in'
     ['store=books-and-more', '/ar/stores/books-and-more'],
 ]);
 
+it('returns signed-out customers to the requested account page after sign-in', function (string $page) {
+    $user = User::factory()->create(['preferred_locale' => 'ar']);
+    $login = '/ms/login?account='.$page;
+    $this->get('/ms/'.$page.'?before=old-page')->assertRedirect($login);
+    $this->get($login)->assertOk()->assertInertia(fn (Assert $response) => $response
+        ->where('loginAction', $login)
+        ->where('languageLinks.ar', '/ar/login?account='.$page));
+
+    $this->post($login, ['email' => $user->email, 'password' => 'password'])->assertRedirect('/ar/'.$page);
+    $this->get('/ar/'.$page)->assertOk();
+})->with(['profile', 'addresses', 'wishlist', 'following']);
+
 it('ignores malformed or ambiguous storefront destinations', function (string $query) {
     $user = User::factory()->create();
     $login = '/ms/login?'.$query;
@@ -53,6 +65,9 @@ it('ignores malformed or ambiguous storefront destinations', function (string $q
     'array' => 'store%5B%5D=books',
     'unrecognized ID' => 'product=not-an-id',
     'both selectors' => 'store=books&product=01ARZ3NDEKTSV4RRFFQ69G5FAV',
+    'unknown account page' => 'account=admin',
+    'mixed account and store' => 'account=profile&store=books',
+    'account array' => 'account%5B%5D=profile',
 ]);
 
 it('rejects wrong credentials, unknown users and staff with one response', function () {
