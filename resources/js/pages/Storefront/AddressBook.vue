@@ -6,6 +6,7 @@ import AppButton from '@/shared/ui/AppButton.vue';
 import FormField from '@/shared/ui/FormField.vue';
 import SelectInput from '@/shared/ui/SelectInput.vue';
 import TextInput from '@/shared/ui/TextInput.vue';
+import AccountNavigation from '@/storefront/components/AccountNavigation.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
@@ -122,6 +123,7 @@ function deleteAddress(id: string) {
 <template>
     <Head :title="t('addresses.title')" />
     <section class="mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-gutter py-section">
+        <AccountNavigation current="addresses" />
         <div class="flex flex-wrap items-end justify-between gap-4">
             <h1 class="text-3xl font-semibold tracking-tight">{{ t('addresses.title') }}</h1>
             <AppButton :disabled="busy" @click="openEditor()">{{ t('addresses.add') }}</AppButton>

@@ -65,7 +65,7 @@ describe('followed stores', () => {
         } });
 
         expect(page.text()).toContain('متجر غير متاح');
-        expect(page.get('a').attributes('href')).toBe('/ar/products/notebook');
+        expect(page.find('a[href="/ar/products/notebook"]').exists()).toBe(true);
         await page.get('button').trigger('click');
         expect(remove).toHaveBeenCalledWith('/ar/following/stores', 'opaque-token');
         expect(page.get('[role=status]').text()).toBe('تمت متابعة المتجر.');

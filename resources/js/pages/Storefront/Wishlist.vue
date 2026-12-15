@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
+import AccountNavigation from '@/storefront/components/AccountNavigation.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
@@ -19,6 +20,7 @@ const form = useForm({});
 <template>
     <Head :title="t('wishlist.title')" />
     <section class="mx-auto w-full max-w-content px-gutter py-section">
+        <AccountNavigation current="wishlist" class="mb-6" />
         <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ t('wishlist.title') }}</h1>
         <p v-if="status" role="status" class="mt-4">{{ status === 'saved' ? t('wishlist.saved') : t('wishlist.removed') }}</p>
         <div v-if="items.length === 0" class="mt-6 rounded-lg border border-border-subtle bg-surface p-5">

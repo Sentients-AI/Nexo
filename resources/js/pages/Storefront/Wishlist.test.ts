@@ -17,7 +17,7 @@ describe('Storefront/Wishlist', () => {
         const page = mount(Wishlist, { props: { items: [], firstHref: null, nextHref: null, status: null } });
 
         expect(page.text()).toContain('Senarai hajat anda kosong.');
-        expect(page.get('a').attributes('href')).toBe('/ms/categories');
+        expect(page.find('a[href="/ms/categories"]').exists()).toBe(true);
     });
 
     it('links the available product and can remove the unavailable one', async () => {
@@ -32,13 +32,13 @@ describe('Storefront/Wishlist', () => {
             status: 'saved',
         } });
 
-        const rows = page.findAll('li');
+        const rows = page.findAll('section > ul > li');
         expect(rows[0]!.get('a').attributes('href')).toBe('/ar/products/one');
         expect(rows[1]!.text()).toContain('منتج غير متاح');
         expect(rows[1]!.find('a').exists()).toBe(false);
         await rows[1]!.get('button').trigger('click');
         expect(remove).toHaveBeenCalledWith('/ar/wishlist/two', { preserveScroll: true });
         expect(page.get('[role=status]').text()).toBe('تم حفظ المنتج في المفضلة.');
-        expect(page.get('nav a').attributes('href')).toBe('/ar/wishlist?before=cursor-token');
+        expect(page.find('a[href="/ar/wishlist?before=cursor-token"]').exists()).toBe(true);
     });
 });
