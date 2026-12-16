@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +14,13 @@ return new class extends Migration
     {
         Schema::create('vendor_applications', function (Blueprint $table): void {
             $table->id();
-            $table->ulid('public_id')->collation('utf8mb4_0900_bin')->unique();
+            $table->ulid('public_id')->collation(SchemaDialect::exact())->unique();
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete()->restrictOnUpdate();
             $table->string('store_name', 120);
             $table->string('description', 4000);
             $table->string('contact_phone', 32);
             $table->string('category_focus', 120);
-            $table->string('status', 16)->collation('utf8mb4_0900_bin')->default('submitted');
+            $table->string('status', 16)->collation(SchemaDialect::exact())->default('submitted');
             $table->foreignId('decided_by')->nullable()->constrained('users')->restrictOnDelete()->restrictOnUpdate();
             $table->timestamp('decided_at', 6)->nullable();
             $table->text('decision_reason')->nullable();
@@ -28,9 +29,10 @@ return new class extends Migration
             $table->unique(['user_id', 'open_marker'], 'vendor_applications_one_open_per_user');
         });
 
-        DB::statement(<<<'SQL'
+        $publicIdCheck = SchemaDialect::publicIdCheck();
+        DB::statement(<<<SQL
             ALTER TABLE vendor_applications
-                ADD CONSTRAINT vendor_applications_public_id_check CHECK (REGEXP_LIKE(public_id, '^[0-7][0-9A-HJKMNP-TV-Z]{25}$', 'c')),
+                ADD CONSTRAINT vendor_applications_public_id_check CHECK ({$publicIdCheck}),
                 ADD CONSTRAINT vendor_applications_status_check CHECK (status IN ('submitted', 'approved', 'rejected')),
                 ADD CONSTRAINT vendor_applications_decision_check CHECK (
                     (status = 'submitted' AND decided_by IS NULL AND decided_at IS NULL AND decision_reason IS NULL)

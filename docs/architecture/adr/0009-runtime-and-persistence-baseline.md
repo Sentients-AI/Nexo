@@ -1,7 +1,7 @@
 # ADR-0009: Run Laravel 13 on PHP 8.5 with MySQL 8.4 in every environment, including tests
 
 - **Number:** 0009
-- **Status:** Accepted, by owner decisions M6-D-02 and M6-D-03 (2026-11-14), as amended. Redis test rules are deferred to a later ADR (MySQL first).
+- **Status:** Accepted, by owner decisions M6-D-02 and M6-D-03 (2026-11-14), as amended. Redis test rules are deferred to a later ADR (MySQL first). Partially superseded by ADR-0025 for the demo and its compatibility checks.
 - **Date:** 2026-11-01
 - **Decision owner:** Project owner (open decision D-3)
 

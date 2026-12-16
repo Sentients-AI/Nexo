@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ return new class extends Migration
             // utf8mb4_0900_ai_ci the CHECK below would also accept 'PENDING'
             // or 'pendíng', and under utf8mb4_bin (PAD SPACE) 'pending ':
             // values outside the lifecycle.
-            $table->string('status', 32)->collation('utf8mb4_0900_bin')->default('pending')->index();
+            $table->string('status', 32)->collation(SchemaDialect::exact())->default('pending')->index();
             $table->timestamps(6);
         });
 
