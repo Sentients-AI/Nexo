@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -22,12 +23,12 @@ return new class extends Migration
             // Binary, NO PAD collation, as for vendors.status: under the
             // default collation the CHECK below would also accept 'User',
             // 'usér' or 'user '.
-            $table->string('actor_type', 16)->collation('utf8mb4_0900_bin');
+            $table->string('actor_type', 16)->collation(SchemaDialect::exact());
             $table->unsignedBigInteger('actor_user_id')->nullable();
             $table->unsignedBigInteger('impersonator_user_id')->nullable();
             $table->string('actor_label', 191)->nullable();
-            $table->string('action', 100)->collation('utf8mb4_0900_bin');
-            $table->string('subject_type', 64)->collation('utf8mb4_0900_bin');
+            $table->string('action', 100)->collation(SchemaDialect::exact());
+            $table->string('subject_type', 64)->collation(SchemaDialect::exact());
             $table->unsignedBigInteger('subject_id');
             $table->json('before')->nullable();
             $table->json('after')->nullable();

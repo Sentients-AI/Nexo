@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,14 +14,14 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table): void {
             $table->id();
-            $table->ulid('public_id')->collation('utf8mb4_0900_bin')->unique();
+            $table->ulid('public_id')->collation(SchemaDialect::exact())->unique();
             $table->foreignId('vendor_id')->constrained()->restrictOnDelete()->restrictOnUpdate();
             $table->foreignId('category_id')->constrained()->restrictOnDelete()->restrictOnUpdate();
             $table->string('slug');
             $table->string('title');
             $table->text('description');
             $table->string('brand')->nullable();
-            $table->string('status', 32)->collation('utf8mb4_0900_bin')->default('draft');
+            $table->string('status', 32)->collation(SchemaDialect::exact())->default('draft');
             $table->timestamp('blocked_at', 6)->nullable();
             $table->text('blocked_reason')->nullable();
             $table->timestamp('published_at', 6)->nullable();
@@ -33,9 +34,10 @@ return new class extends Migration
             $table->index(['category_id', 'status']);
         });
 
-        DB::statement(<<<'SQL'
+        $publicIdCheck = SchemaDialect::publicIdCheck();
+        DB::statement(<<<SQL
             ALTER TABLE products
-                ADD CONSTRAINT products_public_id_check CHECK (REGEXP_LIKE(public_id, '^[0-7][0-9A-HJKMNP-TV-Z]{25}$', 'c')),
+                ADD CONSTRAINT products_public_id_check CHECK ({$publicIdCheck}),
                 ADD CONSTRAINT products_status_check CHECK (status IN ('draft', 'active', 'inactive')),
                 ADD CONSTRAINT products_slug_check CHECK (CHAR_LENGTH(TRIM(slug)) > 0),
                 ADD CONSTRAINT products_title_check CHECK (CHAR_LENGTH(TRIM(title)) > 0)
