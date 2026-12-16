@@ -32,7 +32,7 @@ The template is [`adr/ADR-TEMPLATE.md`](adr/ADR-TEMPLATE.md) (ADR-0006). Propose
 | [0006](adr/0006-adr-template-and-statuses.md) | One ADR template and status model | Accepted (brief) |
 | [0007](adr/0007-product-positioning-currency-and-locales.md) | General marketplace; MYR; EN primary with AR/MS | Accepted (D-4, D-5) |
 | [0008](adr/0008-repository-and-frontend-stack.md) | Vue 3 + Inertia + TS frontend | Accepted (D-1) |
-| [0009](adr/0009-runtime-and-persistence-baseline.md) | Laravel 13 / PHP 8.5; MySQL 8.4 everywhere, including tests | Accepted (M6-D-02, M6-D-03, 2026-11-14) |
+| [0009](adr/0009-runtime-and-persistence-baseline.md) | Laravel 13 / PHP 8.5; MySQL 8.4 everywhere, including tests | Accepted (M6-D-02, M6-D-03, 2026-11-14), partially superseded by 0025 for demo and compatibility checks |
 | [0010](adr/0010-modular-monolith-and-dependency-rules.md) | Modular monolith with enforced contracts | Accepted (M6-D-04, 2026-11-15; two implementation interpretations on the status line, 2026-11-21) |
 | [0011](adr/0011-identity-roles-and-vendor-isolation.md) | Identity, roles and fail-closed vendor isolation | Accepted (owner, 2026-11-24; revised while Proposed the same day; not yet implemented); Decision 10 caller-precondition sentence superseded by 0024 |
 | [0012](adr/0012-order-group-and-vendor-orders.md) | OrderGroup + VendorOrder state machines | Proposed |
@@ -48,5 +48,6 @@ The template is [`adr/ADR-TEMPLATE.md`](adr/ADR-TEMPLATE.md) (ADR-0006). Propose
 | [0022](adr/0022-redis-valkey-test-platform.md) | Redis contracts proven on an ACL-restricted Valkey in CI | Accepted (owner, 2026-11-17; seven implementation interpretations on the status line, 2026-11-17 to 2026-11-20) |
 | [0023](adr/0023-transactional-audit-record.md) | Append-only audit log, written in the change's transaction by explicit orchestrators | Accepted (owner, 2026-11-24; not yet implemented) |
 | [0024](adr/0024-membership-lock-ownership-and-transaction-boundaries.md) | Membership lock ownership and transaction boundaries | Accepted (owner, 2026-11-26) |
+| [0025](adr/0025-mariadb-demo.md) | Allow MariaDB 11.4 for the isolated demo | Accepted (owner, 2026-12-16) |
 
 Engineering standards that do **not** shape a domain, data-isolation, money, runtime-dependency or deployment boundary live in [`../engineering/`](../engineering/), not in an ADR.
