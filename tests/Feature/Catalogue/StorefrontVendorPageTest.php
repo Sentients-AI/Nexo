@@ -86,6 +86,24 @@ it('retains the vendor product page when switching storefront languages', functi
         ->where('languageLinks.en', $next));
 });
 
+it('links at most six approved public stores from the localized homepage', function (): void {
+    foreach (range(1, 7) as $index) {
+        DB::table('vendors')->insert(['name' => 'Shop '.$index, 'slug' => 'shop-'.$index, 'status' => 'approved']);
+    }
+    foreach (['pending', 'suspended'] as $status) {
+        DB::table('vendors')->insert(['name' => $status, 'slug' => $status, 'status' => $status]);
+    }
+
+    $stores = array_map(static fn (int $index): array => [
+        'name' => 'Shop '.$index,
+        'href' => url('/ar/stores/shop-'.$index),
+    ], range(7, 2));
+
+    $this->get('/ar')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Storefront/Home')->where('stores', $stores));
+    $this->get($stores[0]['href'])->assertOk();
+});
+
 it('serves an empty approved store and rejects unapproved or missing stores and malformed cursors', function (): void {
     foreach (['approved', 'pending', 'suspended'] as $status) {
         DB::table('vendors')->insert(['name' => $status, 'slug' => $status, 'status' => $status]);

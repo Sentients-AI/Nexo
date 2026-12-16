@@ -10,6 +10,7 @@
         "throttled": "Too many attempts. Try again in a minute."
     },
     "home": {
+        "storesToFollow": "Stores to follow",
         "allCategories": "View all categories",
         "title": "Home",
         "eyebrow": "Marketplace · Malaysia",

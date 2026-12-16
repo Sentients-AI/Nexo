@@ -7,7 +7,7 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 
 | Screen | Journeys | Layout | Status | Waits for |
 |---|---|---|---|---|
-| Home | CJ-1 | Storefront | Shows up to six active top-level categories in display order and links to the full localized category index | Curated collections |
+| Home | CJ-1 | Storefront | Links to the localized category index, up to six active top-level categories and up to six approved stores | Curated collections |
 | Category listing with facets | CJ-1 | Storefront | Localized category browsing and paged sellable products | Facets and search await ADR-0019 |
 | Search results | CJ-1 | Storefront | Not started | ADR-0019 |
 | Product | CJ-1, CJ-5 | Storefront | Localized read-only detail linked from category results | Variant options, media and cart |

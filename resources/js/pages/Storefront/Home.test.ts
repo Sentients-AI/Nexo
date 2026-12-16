@@ -26,6 +26,17 @@ describe('Storefront/Home', () => {
         expect(page.get('section a').attributes('href')).toBe('/ar/categories');
     });
 
+    it('shows public store links under the localized heading and hides the section when empty', async () => {
+        await activateLocale('ar');
+        expect(mount(Home).find('#home-stores').exists()).toBe(false);
+
+        const page = mount(Home, { props: { stores: [{ name: 'Books', href: '/ar/stores/books' }] } });
+        const stores = page.get('nav[aria-labelledby="home-stores"]');
+        expect(stores.get('h2').text()).toBe('متاجر للمتابعة');
+        expect(stores.get('a').attributes('href')).toBe('/ar/stores/books');
+        expect(stores.get('a [dir="auto"]').text()).toBe('Books');
+    });
+
     it.each([
         ['en', 'Explore the marketplace by category.', '/categories'],
         ['ms', 'Terokai pasaran mengikut kategori.', '/ms/categories'],

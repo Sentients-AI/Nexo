@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalogue\Http\Controllers;
 
+use App\Modules\Catalogue\Application\Queries\BuildStorefrontHome;
 use App\Modules\Catalogue\Application\Queries\FindStorefrontCategoryTrail;
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategories;
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategoryProducts;
@@ -17,9 +18,18 @@ final readonly class StorefrontCategoryController
 {
     public function __construct(private ListStorefrontCategories $categories, private ListStorefrontCategoryProducts $products, private FindStorefrontCategoryTrail $categoryTrail) {}
 
-    public function home(): Response
+    public function home(BuildStorefrontHome $home): Response
     {
-        return Inertia::render('Storefront/Home', ['categories' => $this->links($this->categories->roots(6), null)]);
+        $discovery = $home->handle();
+        $storeRoute = app()->getLocale().'.storefront.store';
+
+        return Inertia::render('Storefront/Home', [
+            'categories' => $this->links($discovery['categories'], null),
+            'stores' => array_map(static fn (array $store): array => [
+                'name' => $store['name'],
+                'href' => route($storeRoute, ['slug' => $store['slug']]),
+            ], $discovery['stores']),
+        ]);
     }
 
     public function index(): Response

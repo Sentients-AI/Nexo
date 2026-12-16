@@ -31,4 +31,12 @@ interface VendorApproval
      * @return array<int, array{slug: string, name: string}>
      */
     public function approvedStores(array $vendorIds): array;
+
+    /**
+     * Lists approved public stores, newest registered first.
+     *
+     * @param  positive-int  $limit
+     * @return list<array{slug: string, name: string}>
+     */
+    public function listApprovedStores(int $limit): array;
 }
