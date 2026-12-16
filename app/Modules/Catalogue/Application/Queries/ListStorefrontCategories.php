@@ -39,7 +39,7 @@ final class ListStorefrontCategories
     {
         return $query
             ->select(['category.public_id', 'category.slug', 'parent.slug as parent_slug'])
-            ->selectRaw("category.name->>'$.en' AS name_en, category.name->>'$.ar' AS name_ar, category.name->>'$.ms' AS name_ms")
+            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(category.name, '$.en')) AS name_en, JSON_UNQUOTE(JSON_EXTRACT(category.name, '$.ar')) AS name_ar, JSON_UNQUOTE(JSON_EXTRACT(category.name, '$.ms')) AS name_ms")
             ->get()
             ->map(static fn (object $category): array => [
                 'public_id' => $category->public_id,

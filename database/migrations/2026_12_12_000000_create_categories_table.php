@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table): void {
             $table->id();
-            $table->ulid('public_id')->collation('utf8mb4_0900_bin')->unique();
+            $table->ulid('public_id')->collation(SchemaDialect::exact())->unique();
             $table->string('slug')->unique();
             $table->json('name');
             $table->boolean('is_active')->default(false);
@@ -25,9 +26,11 @@ return new class extends Migration
             // reference binds the prefix to the actual parent. Every edge
             // strictly increases the path length, ruling out cycles.
             $table->unsignedBigInteger('parent_id')->nullable();
-            $table->string('parent_path', 82)->collation('utf8mb4_0900_bin')->nullable();
-            $table->string('path', 109)->collation('utf8mb4_0900_bin')
-                ->storedAs("CONCAT(COALESCE(parent_path, '/'), public_id, '/')");
+            $table->string('parent_path', 82)->collation(SchemaDialect::exact())->nullable();
+            $table->string('path', 109)->collation(SchemaDialect::exact())
+                ->storedAs(SchemaDialect::maria()
+                    ? "CONCAT(COALESCE(parent_path, '/'), RTRIM(public_id), '/')"
+                    : "CONCAT(COALESCE(parent_path, '/'), public_id, '/')");
             $table->unsignedTinyInteger('depth')->storedAs('CHAR_LENGTH(path) DIV 27');
             $table->index('path');
             $table->unique(['id', 'path']);
@@ -35,9 +38,10 @@ return new class extends Migration
                 ->on('categories')->restrictOnDelete()->restrictOnUpdate();
         });
 
-        DB::statement(<<<'SQL'
+        $publicIdCheck = SchemaDialect::publicIdCheck();
+        DB::statement(<<<SQL
             ALTER TABLE categories
-                ADD CONSTRAINT categories_public_id_check CHECK (REGEXP_LIKE(public_id, '^[0-7][0-9A-HJKMNP-TV-Z]{25}$', 'c')),
+                ADD CONSTRAINT categories_public_id_check CHECK ({$publicIdCheck}),
                 ADD CONSTRAINT categories_slug_check CHECK (CHAR_LENGTH(TRIM(slug)) > 0),
                 ADD CONSTRAINT categories_parent_check CHECK ((parent_id IS NULL) = (parent_path IS NULL)),
                 ADD CONSTRAINT categories_depth_check CHECK (depth BETWEEN 1 AND 3),

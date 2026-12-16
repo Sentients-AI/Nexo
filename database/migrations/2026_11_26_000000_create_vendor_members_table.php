@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +14,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('vendor_id');
             $table->unsignedBigInteger('user_id');
-            $table->string('role', 32)->collation('utf8mb4_0900_bin');
-            $table->string('status', 32)->collation('utf8mb4_0900_bin')->default('active');
+            $table->string('role', 32)->collation(SchemaDialect::exact());
+            $table->string('status', 32)->collation(SchemaDialect::exact())->default('active');
             $table->timestamp('deactivated_at', 6)->nullable();
             $table->unsignedTinyInteger('active_marker')->nullable()->storedAs("IF(`status` = 'active', 1, NULL)");
             $table->unsignedTinyInteger('owner_marker')->nullable()->storedAs("IF(`status` = 'active' AND `role` = 'owner', 1, NULL)");

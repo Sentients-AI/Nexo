@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Database\SchemaDialect;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ return new class extends Migration
             // Binary, NO PAD collation, as for vendors.status: under the
             // default collation the CHECK below would also accept 'Admin',
             // 'àdmin' or 'admin '.
-            $table->string('platform_role', 32)->collation('utf8mb4_0900_bin')->nullable();
+            $table->string('platform_role', 32)->collation(SchemaDialect::exact())->nullable();
         });
 
         // Written out rather than read from PlatformRole, so this migration
@@ -31,7 +32,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::statement('ALTER TABLE users DROP CHECK users_platform_role_check');
+        DB::statement(SchemaDialect::maria()
+            ? 'ALTER TABLE users DROP CONSTRAINT users_platform_role_check'
+            : 'ALTER TABLE users DROP CHECK users_platform_role_check');
 
         Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('platform_role');
