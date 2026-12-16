@@ -16,7 +16,7 @@ namespace Tests\Support\Redis;
  * - Command statistics (server-wide, so they include the admin's own
  *   commands): no prohibited command ever executed, no command executed
  *   outside the inventory and the admin's set, and no inventory entry left
- *   unused. Rejected attempts are fine; they are refusals.
+ *   unused if the Redis suite ran. Rejected attempts are fine; they are refusals.
  *
  * Statistics show what ran, not on which keys. They do not prove namespace
  * isolation; the ACL key patterns and the isolation tests do.
@@ -95,7 +95,7 @@ final class ValkeyPolicy
      * @param  array<string, string>  $inventory
      * @return list<string>
      */
-    public static function commandStatsViolations(string $commandStats, array $inventory): array
+    public static function commandStatsViolations(string $commandStats, array $inventory, bool $requireInventoryUsage = true): array
     {
         $calls = self::parseCommandStats($commandStats);
         $allowed = array_merge(array_keys($inventory), self::ADMIN_COMMANDS, self::CONNECTION_COMMANDS);
@@ -115,6 +115,10 @@ final class ValkeyPolicy
             } elseif (! in_array($command, $allowed, true)) {
                 $violations[] = "[{$command}] executed {$count} time(s) but is not in the command inventory";
             }
+        }
+
+        if (! $requireInventoryUsage) {
+            return $violations;
         }
 
         foreach (array_keys($inventory) as $command) {

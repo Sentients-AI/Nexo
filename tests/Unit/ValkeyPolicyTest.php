@@ -86,6 +86,20 @@ it('detects an executed prohibited command, an unlisted command and an unused en
     'EXEC never used' => [['exec' => [0, 2]], 'the inventory entry [exec] never executed'],
 ]);
 
+it('waives only the unused inventory check when the Redis suite was skipped', function (): void {
+    $inventory = UsersAcl::inventory();
+    $stats = liveStats(['zremrangebyrank' => [0]]);
+    $unsafeStats = liveStats(['zremrangebyrank' => [0], 'flushdb' => [1], 'hgetall' => [1]]);
+
+    expect(ValkeyPolicy::commandStatsViolations($stats, $inventory, requireInventoryUsage: false))->toBe([])
+        ->and(ValkeyPolicy::commandStatsViolations($unsafeStats, $inventory, requireInventoryUsage: false))->toBe([
+            'the prohibited command [flushdb] executed 1 time(s)',
+            '[hgetall] executed 1 time(s) but is not in the command inventory',
+        ])
+        ->and(ValkeyPolicy::commandStatsViolations('', $inventory, requireInventoryUsage: false))
+        ->toBe(['INFO commandstats reported no commands; nothing was checked']);
+});
+
 it('refuses to pass on empty statistics', function (): void {
     expect(ValkeyPolicy::commandStatsViolations('', UsersAcl::inventory()))->toBe(['INFO commandstats reported no commands; nothing was checked']);
 });

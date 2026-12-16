@@ -169,6 +169,7 @@ jobs:
       # Redis contracts, ACL and fail-closed proofs, sequentially (ADR-0022).
       # tests/Unit/CiWorkflowTest.php keeps this step and NEXO_TEST_REDIS.
       - name: Run Redis tests
+        id: redis_tests
         run: php artisan test --testsuite=Redis
 
       # ADR-0022 §7: the unsafe-environment children, alone between two admin
@@ -188,11 +189,13 @@ jobs:
 
       # ADR-0022 §8: the live ACL must equal the rendered policy, and over the
       # whole run no prohibited command executed, nothing ran outside the
-      # command inventory, and no inventory entry went unused. Collected as
-      # the admin user; the PHP check sees only the output, never a
-      # credential, and prints no ACL line.
+      # command inventory, and no inventory entry went unused if the Redis
+      # suite ran. The admin collects the snapshots. The PHP check sees only
+      # the output and prints no ACL line.
       - name: Verify the live Valkey ACL and command statistics
         if: ${{ !cancelled() && steps.sentinel.outcome == 'success' }}
+        env:
+          REDIS_TEST_OUTCOME: ${{ steps.redis_tests.outcome }}
         run: |
           .github/valkey/admin.sh ACL LIST > "$RUNNER_TEMP/valkey-acl.txt"
           .github/valkey/admin.sh INFO commandstats > "$RUNNER_TEMP/valkey-commandstats.txt"

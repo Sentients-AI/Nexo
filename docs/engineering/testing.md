@@ -192,9 +192,11 @@ Sequential, never `--parallel`.
   `INFO commandstats` as the admin user, and
   `tests/Redis/bin/verify-valkey-policy.php` fails unless the live ACL equals
   the rendered policy, no prohibited command ever executed, nothing ran
-  outside the inventory, and every inventory entry was used. Statistics show
-  which commands ran, not on which keys; namespace isolation rests on the ACL
-  and the isolation tests.
+  outside the inventory, and every inventory entry was used if the Redis
+  suite ran. If an earlier failure skips the suite, CI still checks the live
+  ACL and all commands that executed, and reports inventory usage as
+  unverified. Statistics show which commands ran, not on which keys.
+  Namespace isolation rests on the ACL and the isolation tests.
 - **Fail-closed proofs.** `GuardFailsClosedTest` runs
   `tests/Probes/RedisProbeTest.php` in child processes with a wrong host, URL,
   username, prefix, database or password, and checks that each one fails with

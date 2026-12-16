@@ -17,17 +17,19 @@ declare(strict_types=1);
 use Tests\Support\Redis\UsersAcl;
 use Tests\Support\Redis\ValkeyPolicy;
 
-require dirname(__DIR__, 3).'/vendor/autoload.php';
+require __DIR__.'/../../Support/Redis/UsersAcl.php';
+require __DIR__.'/../../Support/Redis/ValkeyPolicy.php';
 
 [, $aclFile, $statsFile] = array_pad(array_map('strval', (array) ($_SERVER['argv'] ?? [])), 3, '');
 
 $acl = is_file($aclFile) ? (string) file_get_contents($aclFile) : '';
 $stats = is_file($statsFile) ? (string) file_get_contents($statsFile) : '';
 $inventory = UsersAcl::inventory();
+$requireInventoryUsage = getenv('REDIS_TEST_OUTCOME') !== 'skipped';
 
 $violations = [
     ...($acl === '' ? ['no ACL LIST output in '.var_export($aclFile, true)] : ValkeyPolicy::aclViolations($acl, $inventory)),
-    ...($stats === '' ? ['no INFO commandstats output in '.var_export($statsFile, true)] : ValkeyPolicy::commandStatsViolations($stats, $inventory)),
+    ...($stats === '' ? ['no INFO commandstats output in '.var_export($statsFile, true)] : ValkeyPolicy::commandStatsViolations($stats, $inventory, $requireInventoryUsage)),
 ];
 
 if ($violations !== []) {
@@ -38,6 +40,12 @@ if ($violations !== []) {
     }
 
     exit(1);
+}
+
+if (! $requireInventoryUsage) {
+    fwrite(STDOUT, "Valkey ACL and executed-command policy passed. Redis tests were skipped, so inventory usage was not verified.\n");
+
+    exit(0);
 }
 
 $calls = ValkeyPolicy::parseCommandStats($stats);

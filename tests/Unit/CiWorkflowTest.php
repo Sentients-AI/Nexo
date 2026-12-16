@@ -90,7 +90,7 @@ it('runs the Redis suite sequentially, unconditionally and without continue-on-e
     $steps = ciTestJobSteps();
 
     expect($steps)->toHaveKey('Run Redis tests')
-        ->and($steps['Run Redis tests'])->toContain('run: php artisan test --testsuite=Redis')
+        ->and($steps['Run Redis tests'])->toContain('id: redis_tests', 'run: php artisan test --testsuite=Redis')
         ->and($steps['Run Redis tests'])->not->toContain('--parallel')
         ->and($steps['Run Redis tests'])->not->toContain('if:')
         ->and($steps['Run Redis tests'])->not->toContain('continue-on-error');
@@ -164,6 +164,7 @@ it('checks the live ACL and command statistics after every test stage', function
 
     expect($policy)->not->toBeFalse()
         ->and($steps[$name])->toContain("if: \${{ !cancelled() && steps.sentinel.outcome == 'success' }}")
+        ->and($steps[$name])->toContain('REDIS_TEST_OUTCOME: ${{ steps.redis_tests.outcome }}')
         ->and($steps[$name])->toContain('.github/valkey/admin.sh ACL LIST > "$RUNNER_TEMP/valkey-acl.txt"')
         ->and($steps[$name])->toContain('.github/valkey/admin.sh INFO commandstats > "$RUNNER_TEMP/valkey-commandstats.txt"')
         ->and($steps[$name])->toContain('php tests/Redis/bin/verify-valkey-policy.php "$RUNNER_TEMP/valkey-acl.txt" "$RUNNER_TEMP/valkey-commandstats.txt"')
