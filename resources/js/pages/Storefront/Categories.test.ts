@@ -10,6 +10,20 @@ vi.mock('@inertiajs/vue3', async (importOriginal) => ({
 }));
 
 describe('Storefront/Categories', () => {
+    it('uses local photography for known category slugs and preserves links without art', async () => {
+        await activateLocale('ms');
+        const categories = [
+            { name: 'Rumah', href: 'https://example.test/ms/categories/home' },
+            { name: 'Buku', href: '/ms/categories/books' },
+        ];
+        const page = mount(Categories, { props: { categories } });
+
+        expect(page.get('img').attributes('src')).toBe('/images/home/home.webp');
+        expect(page.get('img').attributes('alt')).toBe('');
+        expect(page.findAll('img')).toHaveLength(1);
+        expect(page.get('a[href="/ms/categories/books"]').text()).toBe('Buku');
+    });
+
     it('renders product links, category links and pagination in Arabic', async () => {
         await activateLocale('ar');
         const page = mount(Categories, {

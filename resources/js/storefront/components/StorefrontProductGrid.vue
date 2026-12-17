@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from '@/i18n';
+import ProductArt from '@/storefront/components/ProductArt.vue';
+import ArrowIcon from '@/storefront/components/ArrowIcon.vue';
 import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
 import type { Money } from '@/types/money';
 
@@ -15,17 +17,23 @@ const { t } = useI18n();
 </script>
 
 <template>
-    <ul v-if="products.length" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul v-if="products.length" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="product in products" :key="product.href">
-            <Link :href="product.href" class="flex h-full flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 hover:bg-subtle">
-                <span class="text-lg font-semibold" dir="auto">{{ product.title }}</span>
-                <MoneyPrice :amount="product.price" />
+            <Link :href="product.href" class="group flex h-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface transition-colors hover:border-accent">
+                <ProductArt :title="product.title" class="aspect-[2/1]" />
+                <div class="flex flex-1 items-center justify-between gap-3 p-5">
+                    <div class="min-w-0 space-y-1">
+                        <p class="text-xl font-semibold break-words group-hover:text-accent" dir="auto">{{ product.title }}</p>
+                        <MoneyPrice :amount="product.price" />
+                    </div>
+                    <ArrowIcon class="text-accent" />
+                </div>
             </Link>
         </li>
     </ul>
     <p v-else class="mt-8 text-fg-muted">{{ emptyMessage }}</p>
     <nav v-if="firstHref || nextHref" :aria-label="t('storefront.categories.pagination')" class="mt-8 flex flex-wrap gap-4">
-        <Link v-if="firstHref" class="underline" :href="firstHref">{{ t('storefront.categories.first') }}</Link>
-        <Link v-if="nextHref" class="underline" :href="nextHref">{{ t('storefront.categories.next') }}</Link>
+        <Link v-if="firstHref" class="inline-flex min-h-11 items-center rounded-full border border-accent px-5 font-semibold text-accent hover:bg-subtle" :href="firstHref">{{ t('storefront.categories.first') }}</Link>
+        <Link v-if="nextHref" class="inline-flex min-h-11 items-center rounded-full border border-accent px-5 font-semibold text-accent hover:bg-subtle" :href="nextHref">{{ t('storefront.categories.next') }}</Link>
     </nav>
 </template>

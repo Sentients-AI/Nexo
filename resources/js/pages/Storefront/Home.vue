@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
+import CategoryTiles from '@/storefront/components/CategoryTiles.vue';
 import ArrowIcon from '@/storefront/components/ArrowIcon.vue';
 
 defineOptions({ layout: StorefrontLayout });
@@ -14,13 +15,7 @@ withDefaults(defineProps<{ categories?: DiscoveryLink[]; stores?: DiscoveryLink[
 
 const { locale, t } = useI18n();
 
-// The same public slug is used in each locale. Only request art we ship.
 const heroImage = '/images/home/everyday.webp';
-const photography = new Set(['stationery', 'home', 'outdoors']);
-function categoryArt(href: string): string | undefined {
-    const slug = href.split('/').at(-1);
-    return slug && photography.has(slug) ? `/images/home/${slug}.webp` : undefined;
-}
 </script>
 
 <template>
@@ -54,22 +49,7 @@ function categoryArt(href: string): string | undefined {
                     {{ t('storefront.home.allCategories') }} <ArrowIcon />
                 </Link>
             </div>
-            <ul class="grid gap-4 sm:grid-cols-3 sm:gap-5">
-                <li v-for="category in categories" :key="category.href">
-                    <Link :href="category.href" class="group flex h-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface">
-                        <div class="art overflow-hidden bg-subtle">
-                            <img v-if="categoryArt(category.href)" :src="categoryArt(category.href)" class="size-full object-cover transition-transform motion-safe:group-hover:scale-105" width="504" height="814" alt="" />
-                            <svg v-else viewBox="0 0 100 60" class="size-full text-accent" fill="none" stroke="currentColor" aria-hidden="true">
-                                <ellipse v-for="i in 10" :key="i" cx="50" cy="30" rx="22" ry="10" :transform="`rotate(${18 * i} 50 30)`" />
-                            </svg>
-                        </div>
-                        <div class="flex flex-1 items-center justify-between gap-3 px-5 py-4 text-lg font-semibold group-hover:text-accent">
-                            <span dir="auto" class="min-w-0 break-words">{{ category.name }}</span>
-                            <ArrowIcon />
-                        </div>
-                    </Link>
-                </li>
-            </ul>
+            <CategoryTiles :categories="categories" />
         </nav>
 
         <nav v-if="stores.length" id="stores" aria-labelledby="home-stores" class="mt-10 scroll-mt-6 sm:mt-14">
@@ -115,11 +95,7 @@ function categoryArt(href: string): string | undefined {
     inline-size: 100%;
     mask-image: linear-gradient(transparent, black 5%);
 }
-.art {
-    aspect-ratio: 1.65;
-}
 @media (min-width: 40rem) {
-    .art { aspect-ratio: 1.12; }
     .copy { inline-size: 53%; }
     .headline:lang(ms) { font-size: clamp(2.5rem, 6vw, 5.25rem); }
     .still {

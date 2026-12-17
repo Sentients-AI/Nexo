@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { useI18n, type Locale } from '@/i18n';
+import CategoryTiles from '@/storefront/components/CategoryTiles.vue';
 import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
 import StorefrontProductGrid from '@/storefront/components/StorefrontProductGrid.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
@@ -24,15 +25,9 @@ const { t } = useI18n();
     <Head :title="title ?? t('storefront.categories.title')" />
     <section class="mx-auto w-full max-w-content px-gutter py-section">
         <StorefrontBreadcrumbs v-if="title" :current="title" :trail="categoryTrail ?? []" />
-        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{{ title ?? t('storefront.categories.title') }}</h1>
+        <h1 class="mt-4 font-[family-name:var(--nx-font-display)] text-4xl leading-tight break-words sm:text-5xl">{{ title ?? t('storefront.categories.title') }}</h1>
         <nav v-if="categories.length" :aria-label="t('storefront.categories.title')" class="mt-6">
-            <ul class="flex flex-wrap gap-3">
-                <li v-for="category in categories" :key="category.href">
-                    <Link :href="category.href" class="inline-flex rounded-md border border-border px-4 py-2 font-medium hover:bg-subtle">
-                        {{ category.name }}
-                    </Link>
-                </li>
-            </ul>
+            <CategoryTiles :categories="categories" />
         </nav>
         <p v-else-if="products === undefined" class="mt-6 text-fg-muted">{{ t('storefront.categories.emptyCategories') }}</p>
         <StorefrontProductGrid

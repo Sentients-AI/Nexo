@@ -39,21 +39,24 @@ function submitFollow() {
         <Link :href="homePath(locale)" class="text-sm font-medium text-fg-muted underline hover:text-fg">
             {{ t('storefront.home.title') }}
         </Link>
-        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" dir="auto">{{ name }}</h1>
-        <div v-if="slug" class="mt-4 flex flex-wrap items-center gap-4">
-            <template v-if="page.props.signedIn">
-                <form @submit.prevent="submitFollow">
-                    <AppButton type="submit" variant="secondary" :loading="follow.processing">
-                        {{ page.props.storeFollowToken ? t('following.unfollow') : t('following.follow') }}
-                    </AppButton>
-                </form>
-                <Link :href="sessionPath(locale, 'following')" class="inline-flex min-h-11 items-center font-medium underline">
-                    {{ t('following.title') }}
+        <div class="mt-5 flex flex-wrap items-center gap-5 rounded-lg bg-subtle p-6 sm:p-9">
+            <span aria-hidden="true" class="grid size-16 shrink-0 place-items-center rounded-full bg-accent font-[family-name:var(--nx-font-display)] text-4xl text-on-accent">{{ Array.from(name)[0] }}</span>
+            <h1 class="min-w-0 font-[family-name:var(--nx-font-display)] text-4xl leading-tight break-words sm:text-5xl" dir="auto">{{ name }}</h1>
+            <div v-if="slug" class="ms-auto flex flex-wrap items-center gap-4">
+                <template v-if="page.props.signedIn">
+                    <form @submit.prevent="submitFollow">
+                        <AppButton type="submit" :loading="follow.processing">
+                            {{ page.props.storeFollowToken ? t('following.unfollow') : t('following.follow') }}
+                        </AppButton>
+                    </form>
+                    <Link :href="sessionPath(locale, 'following')" class="inline-flex min-h-11 items-center font-medium underline">
+                        {{ t('following.title') }}
+                    </Link>
+                </template>
+                <Link v-else :href="sessionPath(locale, 'login') + '?store=' + encodeURIComponent(slug)" class="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover">
+                    {{ t('following.signIn') }}
                 </Link>
-            </template>
-            <Link v-else :href="sessionPath(locale, 'login') + '?store=' + encodeURIComponent(slug)" class="inline-flex min-h-11 items-center font-medium underline">
-                {{ t('following.signIn') }}
-            </Link>
+            </div>
         </div>
         <StorefrontProductGrid :products="products" :first-href="firstHref" :next-href="nextHref" :empty-message="t('storefront.store.empty')" />
     </section>
