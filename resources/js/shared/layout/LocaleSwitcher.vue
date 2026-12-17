@@ -9,6 +9,8 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '@/i18n';
 
+defineProps<{ compact?: boolean }>();
+
 const page = usePage<{ languageLinks?: Partial<Record<Locale, string>> | null }>();
 const { t, locale } = useI18n();
 
@@ -30,9 +32,14 @@ const links = computed(() =>
                     :lang="link.code"
                     :hreflang="link.code"
                     :aria-current="link.current ? 'page' : undefined"
-                    class="inline-flex h-9 items-center rounded-md px-2.5 text-fg-muted transition-colors hover:bg-muted hover:text-fg aria-[current]:font-medium aria-[current]:text-fg"
+                    :class="compact ? 'px-2 sm:px-2.5' : 'px-2.5'"
+                    class="inline-flex h-9 items-center rounded-md text-fg-muted transition-colors hover:bg-muted hover:text-fg aria-[current]:font-medium aria-[current]:text-fg"
                 >
-                    {{ link.name }}
+                    <template v-if="compact">
+                        <span class="sm:hidden" aria-hidden="true">{{ link.code.toUpperCase() }}</span>
+                        <span class="sr-only sm:not-sr-only">{{ link.name }}</span>
+                    </template>
+                    <template v-else>{{ link.name }}</template>
                 </Link>
             </li>
         </ul>

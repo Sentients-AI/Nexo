@@ -5,8 +5,7 @@
  * admin can import this file unchanged (ADR-0020). app.css maps them into
  * Tailwind's @theme.
  *
- * Direction: premium minimalist on a warm neutral palette. The accent is ink
- * (near-black) with no hue; colour is reserved for status.
+ * Warm paper surfaces, cobalt actions and a butter-yellow editorial canvas.
  *
  * Layers:
  *   --nx-palette-*  raw values. Components never use these directly.
@@ -37,6 +36,10 @@
     --nx-palette-neutral-900: #1c1b19;
     --nx-palette-neutral-950: #121110;
 
+    --nx-palette-cobalt: #233fcc;
+    --nx-palette-cobalt-deep: #172c9b;
+    --nx-palette-butter: #fde19b;
+
     /* ---- Palette: status ---- */
     --nx-palette-green-50: #edf6f0;
     --nx-palette-green-700: #1f6a44;
@@ -48,6 +51,7 @@
     --nx-palette-blue-700: #1f58ad;
 
     /* ---- Colour: backgrounds ---- */
+    --nx-color-bg-butter: var(--nx-palette-butter);
     --nx-color-bg-canvas: var(--nx-palette-neutral-25);
     --nx-color-bg-surface: var(--nx-palette-neutral-0);
     --nx-color-bg-subtle: var(--nx-palette-neutral-50);
@@ -57,9 +61,9 @@
     --nx-color-fg-default: var(--nx-palette-neutral-900);
     --nx-color-fg-muted: var(--nx-palette-neutral-600);
 
-    /* ---- Colour: accent (ink) ---- */
-    --nx-color-accent: var(--nx-palette-neutral-900);
-    --nx-color-accent-hover: var(--nx-palette-neutral-700);
+    /* ---- Colour: accent (cobalt) ---- */
+    --nx-color-accent: var(--nx-palette-cobalt);
+    --nx-color-accent-hover: var(--nx-palette-cobalt-deep);
     --nx-color-on-accent: var(--nx-palette-neutral-0);
 
     /* ---- Colour: borders and focus ---- */
@@ -89,6 +93,7 @@
     --nx-font-arabic:
         var(--font-ibm-plex-sans-arabic, 'IBM Plex Sans Arabic'), var(--font-instrument-sans, 'Instrument Sans'),
         ui-sans-serif, system-ui, sans-serif, var(--nx-font-emoji);
+    --nx-font-display: Georgia, 'Times New Roman', serif;
     --nx-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --nx-font-weight-regular: 400;
@@ -149,6 +154,7 @@
  * the page locale, so Arabic content inside an English page (a vendor or
  * product name) gets it too; app.css re-applies font-family on [lang]. */
 :lang(ar) {
+    --nx-font-display: var(--nx-font-arabic);
     --nx-font-sans: var(--nx-font-arabic);
     --nx-text-base-leading: 1.75rem;
     --nx-text-sm-leading: 1.5rem;

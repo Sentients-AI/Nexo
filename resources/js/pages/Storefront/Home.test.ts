@@ -14,16 +14,29 @@ describe('Storefront/Home', () => {
     it('renders the storefront heading', async () => {
         await activateLocale('en');
 
-        expect(mount(Home).get('h1').text()).toBe('Nexo');
+        expect(mount(Home).get('h1').text()).toContain('Big finds.');
     });
 
     it('shows localized category cards alongside the full index link', async () => {
         await activateLocale('ar');
         const page = mount(Home, { props: { categories: [{ name: 'كتب', href: '/ar/categories/books' }] } });
 
-        expect(page.get('nav').get('a').text()).toBe('كتب');
-        expect(page.get('nav').get('a').attributes('href')).toBe('/ar/categories/books');
+        expect(page.get('nav li a').text()).toBe('كتب');
+        expect(page.get('nav li a').attributes('href')).toBe('/ar/categories/books');
         expect(page.get('section a').attributes('href')).toBe('/ar/categories');
+    });
+
+    it('selects local art by slug across locales and keeps new categories usable', async () => {
+        await activateLocale('ms');
+        const page = mount(Home, { props: { categories: [
+            { name: 'Rumah', href: '/ms/categories/home' },
+            { name: 'Buku', href: '/ms/categories/books' },
+        ] } });
+
+        expect(page.get('nav img').attributes('src')).toBe('/images/home/home.webp');
+        expect(page.findAll('nav img')).toHaveLength(1);
+        expect(page.get('a[href="/ms/categories/books"]').text()).toBe('Buku');
+        expect(page.find('#home-stores').exists()).toBe(false);
     });
 
     it('shows public store links under the localized heading and hides the section when empty', async () => {
@@ -38,9 +51,9 @@ describe('Storefront/Home', () => {
     });
 
     it.each([
-        ['en', 'Explore the marketplace by category.', '/categories'],
-        ['ms', 'Terokai pasaran mengikut kategori.', '/ms/categories'],
-        ['ar', 'استكشف السوق حسب الفئة.', '/ar/categories'],
+        ['en', 'Discover everyday goods from independent shops across Malaysia.', '/categories'],
+        ['ms', 'Temui barangan harian dari kedai bebas di seluruh Malaysia.', '/ms/categories'],
+        ['ar', 'اكتشف منتجات يومية من متاجر مستقلة في أنحاء ماليزيا.', '/ar/categories'],
     ] as const)('renders its copy in %s', async (locale, tagline, href) => {
         await activateLocale(locale);
 

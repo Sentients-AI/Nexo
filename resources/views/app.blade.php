@@ -2,6 +2,7 @@
 <html lang="{{ $page['props']['locale'] }}" dir="{{ $page['props']['direction'] }}">
     <head>
         <meta charset="utf-8">
+        <link rel="icon" type="image/svg+xml" href="/nexo.svg">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         {{-- The CSP nonce, for styles that Vite (dev) and Inertia inject at runtime. Browsers hide a nonce attribute's value from page CSS, so it cannot leak through selectors. --}}
         <meta property="csp-nonce" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

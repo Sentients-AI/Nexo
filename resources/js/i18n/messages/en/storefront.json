@@ -14,7 +14,12 @@
         "allCategories": "View all categories",
         "title": "Home",
         "eyebrow": "Marketplace · Malaysia",
-        "tagline": "Explore the marketplace by category."
+        "tagline": "Discover everyday goods from independent shops across Malaysia.",
+        "headline": "Small shops.",
+        "highlight": "Big finds.",
+        "explore": "Explore categories",
+        "shopByCategory": "Shop by category",
+        "stores": "Stores"
     },
     "categories": {
         "breadcrumbs": "Breadcrumb",

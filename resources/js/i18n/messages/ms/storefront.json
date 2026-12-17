@@ -14,7 +14,12 @@
         "allCategories": "Lihat semua kategori",
         "title": "Laman Utama",
         "eyebrow": "Pasaran · Malaysia",
-        "tagline": "Terokai pasaran mengikut kategori."
+        "tagline": "Temui barangan harian dari kedai bebas di seluruh Malaysia.",
+        "headline": "Kedai kecil.",
+        "highlight": "Pilihan hebat.",
+        "explore": "Terokai kategori",
+        "shopByCategory": "Beli ikut kategori",
+        "stores": "Kedai"
     },
     "categories": {
         "breadcrumbs": "Jejak navigasi",

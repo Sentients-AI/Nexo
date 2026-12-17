@@ -53,10 +53,12 @@ export function contrastPairs(tokens: TokenMap): ContrastPair[] {
         for (const text of texts) on(text, `--nx-color-${tone}-bg`, TEXT_MINIMUM);
     }
 
+    // The storefront uses cobalt for editorial copy and links as well as buttons.
+    for (const bg of backgrounds) on('--nx-color-accent', bg, TEXT_MINIMUM);
     on('--nx-color-on-accent', '--nx-color-accent', TEXT_MINIMUM);
     on('--nx-color-on-accent', '--nx-color-accent-hover', TEXT_MINIMUM);
 
-    for (const ui of ['--nx-color-accent', '--nx-color-border-control', '--nx-color-focus-ring']) {
+    for (const ui of ['--nx-color-border-control', '--nx-color-focus-ring']) {
         for (const bg of backgrounds) on(ui, bg, NON_TEXT_MINIMUM);
     }
 
