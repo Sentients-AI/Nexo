@@ -1,4 +1,11 @@
 {
+    "showPassword": "Tunjukkan kata laluan",
+    "hidePassword": "Sembunyikan kata laluan",
+    "forgotTitle": "Lupa kata laluan?",
+    "forgotHelp": "Masukkan alamat e-mel yang anda gunakan untuk log masuk.",
+    "checkInbox": "Semak peti masuk anda",
+    "newCustomer": "Baharu di Nexo?",
+    "existingCustomer": "Sudah ada akaun?",
     "navigation": "Akaun pelanggan",
     "continueShopping": "Teruskan membeli-belah",
     "profile": "Profil",

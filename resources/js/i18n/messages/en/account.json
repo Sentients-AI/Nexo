@@ -1,4 +1,11 @@
 {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotTitle": "Forgot password?",
+    "forgotHelp": "Enter the email address you use to sign in.",
+    "checkInbox": "Check your inbox",
+    "newCustomer": "New to Nexo?",
+    "existingCustomer": "Already have an account?",
     "navigation": "Customer account",
     "continueShopping": "Continue shopping",
     "profile": "Profile",

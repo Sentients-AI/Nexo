@@ -1,4 +1,11 @@
 {
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "forgotTitle": "نسيت كلمة المرور؟",
+    "forgotHelp": "أدخل عنوان البريد الإلكتروني الذي تستخدمه لتسجيل الدخول.",
+    "checkInbox": "تحقق من بريدك الوارد",
+    "newCustomer": "جديد على Nexo؟",
+    "existingCustomer": "لديك حساب بالفعل؟",
     "navigation": "حساب العميل",
     "continueShopping": "متابعة التسوق",
     "profile": "الملف الشخصي",

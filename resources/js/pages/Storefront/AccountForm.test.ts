@@ -28,6 +28,14 @@ describe('Customer accounts', () => {
         expect(notice.get('a[href="/stores/books"]').text()).toBe('Continue shopping');
     });
 
+    it('shows a neutral inbox confirmation without another reset form', async () => {
+        await activateLocale('en');
+        const page = mount(AccountForm, { props: { mode: 'forgot', sent: true } });
+        expect(page.get('h1').text()).toBe('Check your inbox');
+        expect(page.get('[role="status"]').text()).toContain('If this address belongs to an eligible account');
+        expect(page.find('form').exists()).toBe(false);
+    });
+
     it.each(['en', 'ar', 'ms'] as const)('uses the correct fields and recovery actions in %s', async (locale) => {
         await activateLocale(locale);
         for (const mode of ['register', 'forgot', 'reset'] as const) {

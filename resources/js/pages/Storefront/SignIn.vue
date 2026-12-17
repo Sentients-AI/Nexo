@@ -4,6 +4,8 @@ import { sessionPath, useI18n } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
 import FormField from '@/shared/ui/FormField.vue';
 import TextInput from '@/shared/ui/TextInput.vue';
+import AccountPanel from '@/storefront/components/AccountPanel.vue';
+import PasswordInput from '@/storefront/components/PasswordInput.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
@@ -21,8 +23,7 @@ function submit() {
 
 <template>
     <Head :title="t('storefront.session.signIn')" />
-    <section class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-gutter py-section">
-        <h1 class="mb-8 text-3xl font-semibold tracking-tight">{{ t('storefront.session.signIn') }}</h1>
+    <AccountPanel :title="t('storefront.session.signIn')">
         <form class="flex flex-col gap-5" method="post" @submit.prevent="submit">
             <div aria-live="polite">
                 <FormField :label="t('storefront.session.email')" :error="form.errors.email ? t(form.errors.email) : ''" required>
@@ -35,14 +36,17 @@ function submit() {
                     :error="form.errors.password ? t(form.errors.password) : ''"
                     required
                 >
-                    <TextInput v-model="form.password" name="password" type="password" autocomplete="current-password" />
+                    <PasswordInput v-model="form.password" name="password" autocomplete="current-password" />
                 </FormField>
             </div>
+            <Link class="-mt-2 self-end text-sm font-semibold text-accent hover:underline" :href="forgotHref ?? sessionPath(locale, 'forgot-password')">
+                {{ t('account.forgotTitle') }}
+            </Link>
             <AppButton type="submit" :loading="form.processing" block>{{ t('storefront.session.signIn') }}</AppButton>
         </form>
-        <div class="mt-6 flex flex-wrap justify-between gap-4 text-sm">
-            <Link class="underline" :href="registerHref ?? sessionPath(locale, 'register')">{{ t('account.register') }}</Link>
-            <Link class="underline" :href="forgotHref ?? sessionPath(locale, 'forgot-password')">{{ t('account.forgot') }}</Link>
-        </div>
-    </section>
+        <p class="border-t border-border-subtle pt-5 text-center text-sm">
+            {{ t('account.newCustomer') }}
+            <Link class="ms-1 font-semibold text-accent hover:underline" :href="registerHref ?? sessionPath(locale, 'register')">{{ t('account.register') }}</Link>
+        </p>
+    </AccountPanel>
 </template>

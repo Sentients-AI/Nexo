@@ -25,6 +25,19 @@ describe('Storefront sign in', () => {
         expect(post).toHaveBeenCalledWith(loginAction, { onFinish: expect.any(Function) });
     });
 
+    it('reveals and masks the password without submitting credentials', async () => {
+        await activateLocale('en');
+        const form = mount(SignIn);
+        const toggle = form.get('button[type="button"]');
+        expect(toggle.attributes('aria-label')).toBe('Show password');
+        await toggle.trigger('click');
+        expect(form.get('[name="password"]').attributes('type')).toBe('text');
+        expect(toggle.attributes('aria-label')).toBe('Hide password');
+        await toggle.trigger('click');
+        expect(form.get('[name="password"]').attributes('type')).toBe('password');
+        expect(form.emitted('submit')).toBeUndefined();
+    });
+
     it.each([
         ['en', 'Sign in'],
         ['ms', 'Log masuk'],
