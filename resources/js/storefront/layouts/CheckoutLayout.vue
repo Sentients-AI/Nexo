@@ -4,6 +4,7 @@
 // out mid-payment. Used by the checkout pages once they exist (CJ-1).
 import { Link } from '@inertiajs/vue3';
 import { homePath, useI18n } from '@/i18n';
+import NexoWordmark from '@/storefront/components/NexoWordmark.vue';
 import LocaleSwitcher from '@/shared/layout/LocaleSwitcher.vue';
 import SkipLink from '@/shared/layout/SkipLink.vue';
 import ToastRegion from '@/shared/ui/ToastRegion.vue';
@@ -17,7 +18,7 @@ const { t, locale } = useI18n();
 
         <header class="border-b border-border-subtle bg-surface">
             <div class="mx-auto flex min-h-16 max-w-content flex-wrap items-center gap-x-6 gap-y-2 px-gutter py-3">
-                <Link :href="homePath(locale)" class="text-lg font-semibold tracking-tight text-fg">Nexo</Link>
+                <Link :href="homePath(locale)" class="text-lg font-semibold tracking-tight text-fg"><NexoWordmark /></Link>
 
                 <p class="inline-flex items-center gap-1.5 text-sm text-fg-muted">
                     <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -28,7 +29,7 @@ const { t, locale } = useI18n();
                 </p>
 
                 <div class="ms-auto">
-                    <LocaleSwitcher />
+                    <LocaleSwitcher compact />
                 </div>
             </div>
         </header>

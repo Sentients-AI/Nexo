@@ -84,3 +84,11 @@ it('registers the /en redirect only once', function () {
 
     expect($redirects)->toHaveCount(1);
 });
+
+it('quotes the preview by quantity and charges delivery only for remaining stores', function (): void {
+    bootAs('local');
+    $this->get('/dev/layouts/checkout')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('quotes.1-1-standard.total', 6900)
+        ->where('quotes.2-0-express.total', 4800)
+        ->where('quotes.0-0-standard.total', 0));
+});
