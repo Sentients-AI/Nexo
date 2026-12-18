@@ -31,6 +31,7 @@ it('renders HTTP errors as a translated Inertia page', function (string $url, in
         ->assertStatus($status)
         ->assertInertia(fn (Assert $page) => $page
             ->component('Errors/ErrorPage')
+            ->where('cart.count', 0)
             ->where('status', $status)
             ->where('locale', 'en')
             ->where('direction', 'ltr'));

@@ -28,6 +28,10 @@ final readonly class CartSession
 
     public function count(Request $request): int
     {
+        if (! $request->hasSession()) {
+            return 0;
+        }
+
         $user = $request->user('web');
         if ($request->user('staff') || $user?->getAttribute('platform_role') !== null) {
             return 0;
