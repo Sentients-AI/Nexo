@@ -45,8 +45,24 @@ The six synthetic demo products use AI-generated studio views and close-ups.
 Add square WebP files under `resources/images/products/<publicId>/` in display
 order, starting with `01.webp` for the cover and `02.webp` for a detail.
 Rebuild the frontend to publish changes. These assets are public, so only
-include images cleared for public display. No vendor upload is involved.
+include images cleared for public display. These are fallback assets. When a vendor uploads photos, the uploaded
+gallery takes precedence. Removing the last upload restores the fallback.
 
 Category, store and wishlist cards load the cover. The product page also
 shows selectable thumbnails when multiple images are available. Products
 without matching files retain the decorative print.
+
+## Seller photo management
+
+Verified owners and managers can open a product under `/vendor/products`
+and upload one JPEG, PNG or WebP at a time. A pending store can edit
+drafts only. Blocked products cannot be edited. Use up to six photos per
+product, each at most 2 MiB, 8 million pixels and 6,000 pixels on either
+side. The first upload is the cover. Removing it promotes the next photo.
+
+Apply the additive `product_images` migration before serving this code.
+Enable PHP GD with JPEG, PNG and WebP support. Keep the private directory
+`storage/app/product-images` writable and persistent across releases and
+back it up with the database. The server stores only re-encoded WebPs up
+to 1,600 pixels on the longest side. Public requests check sellability.
+Vendor previews require a verified session with access to that product.

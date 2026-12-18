@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
 import ProductArt from './ProductArt.vue';
@@ -8,10 +9,11 @@ const props = defineProps<{ publicId: string | undefined; title: string; gallery
 const { t } = useI18n();
 const selected = ref(0);
 const failed = ref<string[]>([]);
-const originals = computed(() => productPhotos(props.publicId));
+const page = usePage<{ productImages?: Record<string, string[]> }>();
+const originals = computed(() => page?.props?.productImages?.[props.publicId ?? ''] ?? productPhotos(props.publicId));
 const images = computed(() => originals.value.filter((url) => !failed.value.includes(url)));
 
-watch(() => props.publicId, () => {
+watch([() => props.publicId, () => page?.props?.productImages?.[props.publicId ?? '']], () => {
     selected.value = 0;
     failed.value = [];
 });
@@ -30,7 +32,7 @@ function unavailable(url: string) {
             :alt="gallery ? title + ' — ' + t(images[selected] === originals[0] ? 'storefront.product.overview' : 'storefront.product.detail') : ''"
             :loading="gallery ? 'eager' : 'lazy'"
             width="621" height="621"
-            class="aspect-square w-full bg-subtle object-cover"
+            class="aspect-square w-full bg-subtle object-contain"
             :class="{ 'rounded-lg': gallery }"
             @error="unavailable(images[selected]!)"
         />

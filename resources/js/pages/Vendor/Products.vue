@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { useI18n } from '@/i18n';
+import VendorPhotos from '@/vendor/components/VendorPhotos.vue';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 
 type Status = 'draft' | 'active' | 'inactive';
@@ -8,6 +9,8 @@ type Status = 'draft' | 'active' | 'inactive';
 defineProps<{
     products?: { title: string; href: string; status: Status }[];
     product?: { title: string; description: string; brand: string | null; status: Status };
+    uploadHref?: string;
+    images?: string[];
     backHref?: string;
     previousHref?: string | null;
     nextHref?: string | null;
@@ -49,6 +52,7 @@ function statusLabel(status: Status): string {
                 </li>
             </ul>
             <p v-else class="mt-6 text-fg-muted">{{ t('vendor.products.empty') }}</p>
+            <VendorPhotos v-if="product && uploadHref" :key="uploadHref" :upload-href="uploadHref" :images="images ?? []" :title="product.title" />
             <nav v-if="previousHref || nextHref" :aria-label="t('vendor.products.pagination')" class="mt-6 flex flex-wrap gap-4">
                 <Link v-if="previousHref" :href="previousHref" class="underline">{{ t('vendor.products.previous') }}</Link>
                 <Link v-if="nextHref" :href="nextHref" class="underline">{{ t('vendor.products.next') }}</Link>

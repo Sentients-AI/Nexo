@@ -29,5 +29,20 @@
         "title": "Papan pemuka",
         "empty_title": "Belum ada apa-apa di sini",
         "empty_body": "Pesanan, amaran stok dan pendapatan akan dipaparkan di sini selepas kedai anda disediakan."
+    },
+    "photos": {
+        "title": "Foto produk",
+        "add": "Tambah foto",
+        "help": "JPEG, PNG atau WebP. Maksimum 2 MB dan 8 megapiksel setiap foto, dengan setiap sisi sehingga 6,000 piksel. Foto pertama ialah gambar utama.",
+        "upload": "Muat naik foto",
+        "cover": "Utama",
+        "remove": "Buang",
+        "confirm": "Buang foto ini?",
+        "cancel": "Batal",
+        "invalid": "Pilih foto yang sah dalam had saiz.",
+        "limit": "Maksimum enam foto. Buang satu sebelum menambah foto baharu.",
+        "saved": "Foto disimpan.",
+        "deleted": "Foto dibuang.",
+        "failed": "Muat naik gagal. Cuba lagi."
     }
 }

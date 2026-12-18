@@ -29,5 +29,20 @@
         "title": "Dashboard",
         "empty_title": "Nothing here yet",
         "empty_body": "Orders, stock alerts and earnings will appear here once your store is set up."
+    },
+    "photos": {
+        "title": "Product photos",
+        "add": "Add a photo",
+        "help": "JPEG, PNG or WebP. Up to 2 MB and 8 megapixels per photo, with no side over 6,000 pixels. The first photo is the cover.",
+        "upload": "Upload photo",
+        "cover": "Cover",
+        "remove": "Remove",
+        "confirm": "Remove this photo?",
+        "cancel": "Cancel",
+        "invalid": "Choose a valid photo within the size limits.",
+        "limit": "You can save up to six photos. Remove one before adding another.",
+        "saved": "Photo saved.",
+        "deleted": "Photo removed.",
+        "failed": "The upload failed. Try again."
     }
 }

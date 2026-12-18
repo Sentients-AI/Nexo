@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Localization\LocalizedRoutes;
+use App\Modules\Catalogue\Http\Controllers\ProductImageController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontCategoryController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
@@ -12,6 +13,10 @@ use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
+    ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
+    ->where('photo', '[a-f0-9]{40}\.webp')->name('product.photo');
 
 // Storefront: registered for every locale (/, /ms, /ar) and named
 // "{locale}.storefront.*".
@@ -55,6 +60,11 @@ LocalizedRoutes::group(function () {
         Route::get('/products/{vendorProduct}', [ProductController::class, 'show'])
             ->where('vendorProduct', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
             ->name('products.show');
+        Route::prefix('/products/{vendorProduct}/images')->where(['vendorProduct' => '[0-7][0-9A-HJKMNP-TV-Z]{25}'])->group(function (): void {
+            Route::post('/', [ProductController::class, 'upload'])->middleware('throttle:12,1')->name('products.upload');
+            Route::get('/{photo}', [ProductController::class, 'preview'])->where('photo', '[a-f0-9]{40}\.webp')->name('products.preview');
+            Route::delete('/{photo}', [ProductController::class, 'remove'])->where('photo', '[a-f0-9]{40}\.webp')->name('products.remove');
+        });
     });
 
     Route::get('/', [StorefrontCategoryController::class, 'home'])->name('storefront.home');

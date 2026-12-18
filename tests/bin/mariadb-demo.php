@@ -70,6 +70,12 @@ $product = DB::table('products')->insertGetId([
     'vendor_id' => $vendor, 'category_id' => $category, 'public_id' => (string) Str::ulid(),
     'slug' => 'book', 'title' => 'Book', 'description' => 'Demo',
 ]);
+$image = ['product_id' => $product, 'width' => 100, 'height' => 100, 'path' => 'demo.webp'];
+rejectedWrite(fn () => DB::table('product_images')->insert($image + ['vendor_id' => $other, 'position' => 1]), 1452);
+rejectedWrite(fn () => DB::table('product_images')->insert($image + ['vendor_id' => $vendor, 'position' => 7]), 4025);
+DB::table('product_images')->insert($image + ['vendor_id' => $vendor, 'position' => 1]);
+rejectedWrite(fn () => DB::table('product_images')->insert(['path' => 'other.webp', 'vendor_id' => $vendor, 'position' => 1] + $image), 1062);
+
 $variant = ['product_id' => $product, 'public_id' => (string) Str::ulid(), 'sku' => 'BOOK', 'price_minor' => 100, 'weight_grams' => 50];
 rejectedWrite(fn () => DB::table('variants')->insert($variant + ['vendor_id' => $other]), 1452);
 DB::table('variants')->insert($variant + ['vendor_id' => $vendor]);

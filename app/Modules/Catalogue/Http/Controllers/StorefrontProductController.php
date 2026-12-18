@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Catalogue\Http\Controllers;
 
 use App\Modules\Catalogue\Application\Queries\FindStorefrontProduct;
+use App\Modules\Catalogue\Contracts\ProductImageUrls;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final readonly class StorefrontProductController
 {
-    public function __construct(private FindStorefrontProduct $products) {}
+    public function __construct(private ProductImageUrls $images, private FindStorefrontProduct $products) {}
 
     public function __invoke(string $publicId): Response
     {
@@ -23,6 +24,7 @@ final readonly class StorefrontProductController
 
         return Inertia::render('Storefront/Product', [
             'publicId' => $publicId,
+            'productImages' => $this->images->forProducts([$publicId]),
             'categoryTrail' => $product['categoryTrail'],
             'store' => [
                 'name' => $product['store']['name'],

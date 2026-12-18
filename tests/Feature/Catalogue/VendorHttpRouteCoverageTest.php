@@ -14,7 +14,7 @@ it('requires vendor context before binding every vendor HTTP route', function ()
     );
     $expected = [];
     foreach (['en', 'ar', 'ms'] as $locale) {
-        foreach (['index', 'show'] as $action) {
+        foreach (['index', 'show', 'upload', 'preview', 'remove'] as $action) {
             $expected[] = $locale.'.vendor.products.'.$action;
         }
     }
@@ -27,6 +27,10 @@ it('requires vendor context before binding every vendor HTTP route', function ()
         $bindings = array_search(SubstituteBindings::class, $middleware, true);
         expect($context !== false && $bindings !== false && $context < $bindings)->toBeTrue()
             ->and($route->getControllerClass())->toBe(ProductController::class)
-            ->and($route->methods())->toBe(['GET', 'HEAD']);
+            ->and($route->methods())->toBe(match ($route->getActionMethod()) {
+                'upload' => ['POST'],
+                'remove' => ['DELETE'],
+                default => ['GET', 'HEAD'],
+            });
     }
 });

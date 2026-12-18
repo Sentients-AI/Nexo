@@ -4,6 +4,7 @@ namespace App\Modules\Vendors\Infrastructure;
 
 use App\Modules\Identity\Contracts\ActiveMembershipCheck;
 use App\Modules\Vendors\Contracts\VendorApproval;
+use App\Modules\Vendors\Contracts\VendorProductManagement;
 use App\Modules\Vendors\Contracts\VendorProductReadAccess;
 use App\Modules\Vendors\Infrastructure\Console\AssignFirstOwnerCommand;
 use App\Modules\Vendors\Infrastructure\Console\CreateVendorCommand;
@@ -21,6 +22,7 @@ final class VendorsServiceProvider extends ServiceProvider
     {
         $this->app->bind(ActiveMembershipCheck::class, DatabaseActiveMembershipCheck::class);
         $this->app->bind(VendorApproval::class, DatabaseVendorApproval::class);
+        $this->app->bind(VendorProductManagement::class, DatabaseVendorProductReadAccess::class);
         $this->app->bind(VendorProductReadAccess::class, DatabaseVendorProductReadAccess::class);
     }
 

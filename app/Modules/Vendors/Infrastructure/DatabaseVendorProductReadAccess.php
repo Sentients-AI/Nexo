@@ -7,6 +7,7 @@ namespace App\Modules\Vendors\Infrastructure;
 use App\Modules\Identity\Contracts\UserNotFound;
 use App\Modules\Identity\Contracts\Users;
 use App\Modules\Vendors\Contracts\VendorContext;
+use App\Modules\Vendors\Contracts\VendorProductManagement;
 use App\Modules\Vendors\Contracts\VendorProductReadAccess;
 use App\Modules\Vendors\Domain\MemberStatus;
 use App\Modules\Vendors\Domain\Permission;
@@ -15,9 +16,16 @@ use App\Modules\Vendors\Domain\VendorMember;
 use App\Modules\Vendors\Domain\VendorStatus;
 use Illuminate\Support\Facades\DB;
 
-final readonly class DatabaseVendorProductReadAccess implements VendorProductReadAccess
+final readonly class DatabaseVendorProductReadAccess implements VendorProductManagement, VendorProductReadAccess
 {
     public function __construct(private Users $users) {}
+
+    public function allowsManagement(VendorContext $context, bool $draft): bool
+    {
+        return Permission::ManageProducts->allows($context->role)
+            && $this->allows($context)
+            && ($draft || Vendor::query()->whereKey($context->vendorId)->sharedLock()->value('status') === VendorStatus::Approved);
+    }
 
     public function allows(VendorContext $context): bool
     {

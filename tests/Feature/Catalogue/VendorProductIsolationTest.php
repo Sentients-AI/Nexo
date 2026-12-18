@@ -7,7 +7,10 @@ use App\Modules\Identity\Domain\User;
 use App\Modules\Identity\Filament\StaffUser;
 use App\Modules\Vendors\Application\ResolveVendorContext;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -100,3 +103,74 @@ it('checks vendor state independently of the membership', function (string $stat
     insertProductReader($user, $this->vendorId, 'owner');
     $this->actingAs($user)->get('/vendor/products')->assertStatus($expected);
 })->with([['pending', 200], ['suspended', 403]]);
+
+it('re-encodes uploads and restricts private previews and deletion to the owning vendor', function (string $role): void {
+    $disk = Storage::fake('product-images');
+    $user = User::factory()->create();
+    insertProductReader($user, $this->vendorId, $role);
+    $base = '/ms/vendor/products/'.$this->ownProduct;
+    $other = '/ms/vendor/products/'.$this->otherProduct.'/images';
+    $this->actingAs($user)->post($other, ['image' => UploadedFile::fake()->image('bad.jpg')])->assertNotFound();
+    $this->post($base.'/images', ['image' => UploadedFile::fake()->image('one.jpg', 1800, 900), 'vendor_id' => $this->otherVendorId])->assertRedirect($base);
+    $row = DB::table('product_images')->sole();
+    expect($row->vendor_id)->toBe($this->vendorId)->and($row->width)->toBe(1600)->and($row->height)->toBe(800)
+        ->and(getimagesizefromstring($disk->get($row->path))[2])->toBe(IMAGETYPE_WEBP);
+    $url = $base.'/images/'.$row->path;
+    $this->get($base)->assertInertia(fn (Assert $page) => $page->where('images.0', url($url)));
+    $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+    $this->get($other.'/'.$row->path)->assertNotFound();
+    $this->delete($other.'/'.$row->path)->assertNotFound();
+    $public = '/product-images/'.$this->ownProduct.'/'.$row->path;
+    $this->get($public)->assertNotFound();
+    DB::table('products')->where('id', $row->product_id)->update(['status' => 'active']);
+    DB::table('variants')->insert(['public_id' => (string) Str::ulid(), 'vendor_id' => $this->vendorId,
+        'product_id' => $row->product_id, 'price_minor' => 150, 'sku' => 'PHOTO', 'weight_grams' => 100, 'is_active' => true]);
+    $this->get($public)->assertOk()->assertHeader('Content-Type', 'image/webp');
+    $this->get('/products/'.$this->ownProduct)->assertInertia(fn (Assert $page) => $page->where('productImages.'.$this->ownProduct.'.0', $public));
+    DB::table('products')->where('id', $row->product_id)->update(['blocked_at' => now()]);
+    $this->get($public)->assertNotFound();
+    $this->get($base)->assertInertia(fn (Assert $page) => $page->where('uploadHref', null));
+    $this->delete($url)->assertForbidden();
+    DB::table('products')->where('id', $row->product_id)->update(['blocked_at' => null]);
+    $this->post($base.'/images', ['image' => UploadedFile::fake()->image('two.png')])->assertRedirect($base);
+    $this->delete($url)->assertRedirect($base);
+    expect(DB::table('product_images')->sole()->position)->toBe(1);
+    $this->get($url)->assertNotFound();
+})->with(['owner', 'manager']);
+
+it('rejects invalid images, oversized files and excess gallery entries', function (): void {
+    Storage::fake('product-images');
+    $user = User::factory()->create();
+    insertProductReader($user, $this->vendorId, 'owner');
+    $url = '/vendor/products/'.$this->ownProduct.'/images';
+    $this->actingAs($user);
+    foreach ([UploadedFile::fake()->createWithContent('bad.jpg', 'not an image'), UploadedFile::fake()->image('large.jpg')->size(2049), UploadedFile::fake()->image('wide.jpg', 6001, 10)] as $file) {
+        $this->post($url, ['image' => $file])->assertSessionHasErrors('image');
+    }
+    for ($i = 0; $i < 6; $i++) {
+        $this->post($url, ['image' => UploadedFile::fake()->image('valid.jpg')])->assertSessionDoesntHaveErrors();
+    }
+    $this->post($url, ['image' => UploadedFile::fake()->image('extra.jpg')])->assertSessionHasErrors('image');
+    expect(DB::table('product_images')->count())->toBe(6);
+});
+
+it('denies image changes to non-managers and to vendors without write access', function (string $role, string $status): void {
+    Storage::fake('product-images');
+    $user = User::factory()->create();
+    insertProductReader($user, $this->vendorId, $role);
+    DB::table('vendors')->where('id', $this->vendorId)->update(['status' => $status]);
+    DB::table('products')->where('vendor_id', $this->vendorId)->update(['status' => 'active']);
+    $url = '/ar/vendor/products/'.$this->ownProduct.'/images';
+    $this->actingAs($user)->post($url, ['image' => UploadedFile::fake()->image('valid.jpg')])->assertForbidden();
+    $this->delete($url.'/'.str_repeat('a', 40).'.webp')->assertForbidden();
+    expect(DB::table('product_images')->count())->toBe(0);
+})->with([['support', 'approved'], ['manager', 'suspended'], ['owner', 'pending']]);
+
+it('enforces product image ownership, dimensions and position on raw writes', function (): void {
+    $row = ['product_id' => DB::table('products')->where('public_id', $this->ownProduct)->value('id'),
+        'vendor_id' => $this->vendorId, 'path' => 'one.webp', 'position' => 1, 'width' => 20, 'height' => 20];
+    DB::table('product_images')->insert($row);
+    foreach ([['vendor_id' => $this->otherVendorId, 'position' => 2], ['position' => 7], ['position' => 2, 'width' => 0], ['position' => 1]] as $change) {
+        expect(fn () => DB::table('product_images')->insert($change + ['path' => 'two.webp'] + $row))->toThrow(QueryException::class);
+    }
+});

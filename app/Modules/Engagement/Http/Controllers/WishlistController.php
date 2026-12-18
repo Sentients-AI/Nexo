@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Http\Controllers;
 
+use App\Modules\Catalogue\Contracts\ProductImageUrls;
 use App\Modules\Engagement\Application\CustomerWishlist;
 use App\Modules\Engagement\Application\WishlistAccessDenied;
 use App\Modules\Identity\Contracts\UserNotFound;
@@ -18,7 +19,7 @@ use Inertia\Response;
 
 final readonly class WishlistController
 {
-    public function __construct(private CustomerWishlist $wishlist) {}
+    public function __construct(private ProductImageUrls $images, private CustomerWishlist $wishlist) {}
 
     public function index(Request $request): Response|RedirectResponse
     {
@@ -36,6 +37,7 @@ final readonly class WishlistController
             $returnPage = $cursor === null ? [] : ['before' => $cursor['token']];
 
             return Inertia::render('Storefront/Wishlist', [
+                'productImages' => $this->images->forProducts(array_column(array_filter($page['items'], static fn (array $item): bool => $item['available']), 'public_id')),
                 'items' => array_map(static fn (array $item): array => [
                     'publicId' => $item['public_id'],
                     'title' => $item['title'],

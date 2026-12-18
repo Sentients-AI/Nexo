@@ -8,6 +8,7 @@ use App\Modules\Catalogue\Application\Queries\BuildStorefrontHome;
 use App\Modules\Catalogue\Application\Queries\FindStorefrontCategoryTrail;
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategories;
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategoryProducts;
+use App\Modules\Catalogue\Contracts\ProductImageUrls;
 use App\Modules\Catalogue\Http\StorefrontListingCursor;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +17,7 @@ use Inertia\Response;
 /** @phpstan-type Category array{public_id: string, slug: string, parent_slug: string|null, name: array{en: string, ar: string, ms: string}} */
 final readonly class StorefrontCategoryController
 {
-    public function __construct(private ListStorefrontCategories $categories, private ListStorefrontCategoryProducts $products, private FindStorefrontCategoryTrail $categoryTrail) {}
+    public function __construct(private ProductImageUrls $images, private ListStorefrontCategories $categories, private ListStorefrontCategoryProducts $products, private FindStorefrontCategoryTrail $categoryTrail) {}
 
     public function home(BuildStorefrontHome $home): Response
     {
@@ -54,6 +55,7 @@ final readonly class StorefrontCategoryController
             'title' => $category['name'][$locale] ?? $category['name']['en'],
             'categoryTrail' => $trail,
             'categories' => $this->links($this->categories->handle(), $slug),
+            'productImages' => $this->images->forProducts(array_column($listing['items'], 'public_id')),
             'products' => array_map(static fn (array $product): array => [
                 'title' => $product['title'],
                 'price' => ['amount' => $product['price_minor'], 'currency' => $product['currency']],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalogue\Application\Queries;
 
 use App\Modules\Vendors\Contracts\VendorContext;
+use App\Modules\Vendors\Contracts\VendorProductManagement;
 use App\Modules\Vendors\Contracts\VendorProductReadAccess;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -14,7 +15,7 @@ use stdClass;
 
 final readonly class VendorProducts
 {
-    public function __construct(private VendorProductReadAccess $access) {}
+    public function __construct(private VendorProductReadAccess $access, private VendorProductManagement $management) {}
 
     /** @return Paginator<int, stdClass> */
     public function list(?VendorContext $context, int $page): Paginator
@@ -26,8 +27,16 @@ final readonly class VendorProducts
 
     public function find(?VendorContext $context, string $publicId): ?stdClass
     {
-        return DB::transaction(fn (): ?stdClass => $this->scoped($context)->where('public_id', $publicId)
-            ->sharedLock()->first(['title', 'description', 'brand', 'status']));
+        return DB::transaction(function () use ($context, $publicId): ?stdClass {
+            $product = $this->scoped($context)->where('public_id', $publicId)
+                ->sharedLock()->first(['public_id', 'title', 'description', 'brand', 'status', 'blocked_at']);
+            if ($product !== null && $context !== null) {
+                $product->canManageImages = $product->blocked_at === null && $this->management->allowsManagement($context, $product->status === 'draft');
+                unset($product->blocked_at);
+            }
+
+            return $product;
+        });
     }
 
     private function scoped(?VendorContext $context): Builder

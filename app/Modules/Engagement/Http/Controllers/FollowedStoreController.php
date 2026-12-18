@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Http\Controllers;
 
+use App\Modules\Catalogue\Contracts\ProductImageUrls;
 use App\Modules\Engagement\Application\CustomerStoreFollows;
 use App\Modules\Engagement\Application\FollowedStoreFeed;
 use App\Modules\Engagement\Application\StoreFollowAccessDenied;
@@ -17,7 +18,7 @@ use Inertia\Response;
 
 final readonly class FollowedStoreController
 {
-    public function __construct(private CustomerStoreFollows $follows, private FollowedStoreFeed $feed) {}
+    public function __construct(private ProductImageUrls $images, private CustomerStoreFollows $follows, private FollowedStoreFeed $feed) {}
 
     public function index(Request $request): Response|RedirectResponse
     {
@@ -31,6 +32,7 @@ final readonly class FollowedStoreController
                     'href' => $store['slug'] === null ? null : route($locale.'.storefront.store', ['slug' => $store['slug']]),
                     'token' => StoreFollowToken::encode($customerId, $store['id']),
                 ], $feed['stores']),
+                'productImages' => $this->images->forProducts(array_column($feed['products'], 'public_id')),
                 'products' => array_map(static fn (array $product): array => [
                     'title' => $product['title'],
                     'price' => ['amount' => $product['price_minor'], 'currency' => $product['currency']],

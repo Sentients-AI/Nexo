@@ -6,12 +6,13 @@ namespace App\Modules\Vendors\Domain;
 
 enum Permission: string
 {
+    case ManageProducts = 'vendor.products.manage';
     case ReadProducts = 'vendor.products.read';
 
     public function allows(MemberRole $role): bool
     {
         return match ($this) {
-            self::ReadProducts => $role === MemberRole::Owner || $role === MemberRole::Manager,
+            self::ReadProducts, self::ManageProducts => $role === MemberRole::Owner || $role === MemberRole::Manager,
         };
     }
 }

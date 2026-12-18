@@ -29,6 +29,13 @@ return [
     */
 
     'disks' => [
+        'product-images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/product-images'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
 
         'local' => [
             'driver' => 'local',
