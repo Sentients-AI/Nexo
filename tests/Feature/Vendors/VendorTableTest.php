@@ -186,6 +186,9 @@ it('rolls back and re-runs cleanly', function (): void {
     $wishlist = require database_path('migrations/2026_12_13_000002_create_wishlist_items_table.php');
     $follows = require database_path('migrations/2026_12_14_000000_create_store_follows_table.php');
 
+    $images = require database_path('migrations/2026_12_18_000000_create_product_images_table.php');
+
+    $images->down();
     $follows->down();
     $wishlist->down();
     $variants->down();
@@ -204,8 +207,10 @@ it('rolls back and re-runs cleanly', function (): void {
     $variants->up();
     $wishlist->up();
     $follows->up();
+    $images->up();
     expect(Schema::hasTable('vendors'))->toBeTrue()
         ->and(Schema::hasTable('products'))->toBeTrue()
+        ->and(Schema::hasTable('product_images'))->toBeTrue()
         ->and(Schema::hasTable('variants'))->toBeTrue()
         ->and(Schema::hasTable('wishlist_items'))->toBeTrue()
         ->and(Schema::hasTable('store_follows'))->toBeTrue();
