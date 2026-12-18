@@ -2,7 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
-import ProductArt from '@/storefront/components/ProductArt.vue';
+import ProductPhotos from '@/storefront/components/ProductPhotos.vue';
 import CustomerPage from '@/storefront/components/CustomerPage.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
@@ -31,7 +31,7 @@ const form = useForm({});
         <ul v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <li v-for="item in items" :key="item.publicId" class="flex min-w-0 flex-col items-start overflow-hidden rounded-lg border border-border-subtle bg-surface pb-2">
                 <Link v-if="item.href && item.title" :href="item.href" class="w-full flex-1 hover:text-accent">
-                    <ProductArt :title="item.title" class="aspect-[2/1]" />
+                    <ProductPhotos :title="item.title" :public-id="item.publicId" />
                     <bdi class="block px-4 pt-4 pb-2 text-lg font-semibold break-words">{{ item.title }}</bdi>
                 </Link>
                 <p v-else class="grid min-h-32 w-full flex-1 place-items-center bg-subtle p-4 text-fg-muted">{{ t('wishlist.unavailable') }}</p>

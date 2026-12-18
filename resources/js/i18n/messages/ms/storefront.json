@@ -34,6 +34,9 @@
         "empty": "Tiada produk tersedia daripada kedai ini."
     },
     "product": {
+        "photos": "Foto produk",
+        "overview": "Paparan penuh",
+        "detail": "Paparan dekat",
         "from": "Dari"
     },
     "header": {

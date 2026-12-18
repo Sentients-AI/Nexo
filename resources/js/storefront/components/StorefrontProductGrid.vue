@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from '@/i18n';
-import ProductArt from '@/storefront/components/ProductArt.vue';
+import { productIdFromHref } from './productPhotos';
+import ProductPhotos from '@/storefront/components/ProductPhotos.vue';
 import ArrowIcon from '@/storefront/components/ArrowIcon.vue';
 import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
 import type { Money } from '@/types/money';
@@ -20,7 +21,7 @@ const { t } = useI18n();
     <ul v-if="products.length" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="product in products" :key="product.href">
             <Link :href="product.href" class="group flex h-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface transition-colors hover:border-accent">
-                <ProductArt :title="product.title" class="aspect-[2/1]" />
+                <ProductPhotos :title="product.title" :public-id="productIdFromHref(product.href)" />
                 <div class="flex flex-1 items-center justify-between gap-3 p-5">
                     <div class="min-w-0 space-y-1">
                         <p class="text-xl font-semibold break-words group-hover:text-accent" dir="auto">{{ product.title }}</p>

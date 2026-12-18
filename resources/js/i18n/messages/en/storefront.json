@@ -34,6 +34,9 @@
         "empty": "No products are available from this store."
     },
     "product": {
+        "photos": "Product photos",
+        "overview": "Full view",
+        "detail": "Detail",
         "from": "From"
     },
     "header": {

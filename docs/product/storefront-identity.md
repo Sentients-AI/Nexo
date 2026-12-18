@@ -38,3 +38,15 @@ and add the public slug to the photography set. Use a centred subject that
 survives a wide crop. Unillustrated categories get a geometric motif.
 Test new art at mobile and desktop sizes, including Arabic. The hero image
 mirrors in RTL, so keep lettering and directional details out of it.
+
+## Product photography
+
+The six synthetic demo products use AI-generated studio views and close-ups.
+Add square WebP files under `resources/images/products/<publicId>/` in display
+order, starting with `01.webp` for the cover and `02.webp` for a detail.
+Rebuild the frontend to publish changes. These assets are public, so only
+include images cleared for public display. No vendor upload is involved.
+
+Category, store and wishlist cards load the cover. The product page also
+shows selectable thumbnails when multiple images are available. Products
+without matching files retain the decorative print.

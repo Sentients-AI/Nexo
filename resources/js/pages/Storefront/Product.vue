@@ -2,7 +2,7 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { sessionPath, useI18n, type Locale } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
-import ProductArt from '@/storefront/components/ProductArt.vue';
+import ProductPhotos from '@/storefront/components/ProductPhotos.vue';
 import ArrowIcon from '@/storefront/components/ArrowIcon.vue';
 import MoneyPrice from '@/shared/ui/MoneyPrice.vue';
 import StorefrontBreadcrumbs from '@/storefront/components/StorefrontBreadcrumbs.vue';
@@ -45,7 +45,7 @@ function updateWishlist(publicId: string) {
     <article class="mx-auto w-full max-w-content px-gutter py-section">
         <StorefrontBreadcrumbs :current="product.title" :trail="categoryTrail ?? []" />
         <div class="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-14">
-            <ProductArt :title="product.title" class="aspect-[2/1] rounded-lg sm:aspect-[4/3] lg:aspect-square" />
+            <ProductPhotos :title="product.title" :public-id="publicId" gallery />
             <div class="min-w-0 self-center">
                 <p v-if="product.brand" class="text-sm text-fg-muted" dir="auto">{{ product.brand }}</p>
                 <h1 class="mt-2 font-[family-name:var(--nx-font-display)] text-4xl leading-tight break-words sm:text-5xl" dir="auto">{{ product.title }}</h1>
