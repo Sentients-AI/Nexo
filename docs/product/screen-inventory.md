@@ -7,10 +7,11 @@ Every screen the customer and vendor journeys in [`user-journeys.md`](user-journ
 
 | Screen | Journeys | Layout | Status | Waits for |
 |---|---|---|---|---|
-| Home | CJ-1 | Storefront | Links to the localized category index, up to six active top-level categories and up to six approved stores | Curated collections |
+| Home | CJ-1 | Storefront | Links to the localized category index, up to six active top-level categories, up to six featured approved stores, and the store directory | Curated collections |
 | Category listing with facets | CJ-1 | Storefront | Localized category browsing and paged sellable products | Facets and search await ADR-0019 |
 | Search results | CJ-1 | Storefront | Not started | ADR-0019 |
 | Product | CJ-1, CJ-5 | Storefront | Localized read-only detail linked from category results | Variant options, media and cart |
+| Store directory | CJ-1, CJ-6 | Storefront | Localized list of approved stores, paginated by public slug | — |
 | Store page (vendor storefront, follow) | CJ-1, CJ-6 | Storefront | Approved vendor name and paged sellable products | Store profile, follow |
 | Cart (grouped by vendor) | CJ-1 | Storefront | Not started (header shows a placeholder count) | ADR-0013, ADR-0014 |
 | Sign in and sign out | CJ-1 4a–4d | Storefront | Built for existing non-staff accounts | Staff sign in separately at `/admin/login` with a password and an authenticator code |

@@ -38,6 +38,9 @@ const heroImage = '/images/home/everyday.webp';
                     {{ t('storefront.home.explore') }}
                     <ArrowIcon />
                 </Link>
+                <Link :href="sessionPath(locale, 'stores')" class="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-accent hover:underline">
+                    {{ t('storefront.stores.all') }} <ArrowIcon />
+                </Link>
             </div>
             <img class="still" :src="heroImage" fetchpriority="high" width="1536" height="1024" alt="" />
         </section>

@@ -39,4 +39,12 @@ interface VendorApproval
      * @return list<array{slug: string, name: string}>
      */
     public function listApprovedStores(int $limit): array;
+
+    /**
+     * Lists approved public stores in slug order, starting after the given public slug.
+     *
+     * @param  positive-int  $limit
+     * @return list<array{slug: string, name: string}>
+     */
+    public function browseApprovedStores(int $limit, ?string $after): array;
 }

@@ -3,6 +3,7 @@
 use App\Http\Localization\LocalizedRoutes;
 use App\Modules\Catalogue\Http\Controllers\StorefrontCategoryController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontProductController;
+use App\Modules\Catalogue\Http\Controllers\StorefrontStoresController;
 use App\Modules\Catalogue\Http\Controllers\StorefrontVendorController;
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
 use App\Modules\Engagement\Http\Controllers\FollowedStoreController;
@@ -46,6 +47,7 @@ LocalizedRoutes::group(function () {
     Route::get('/following', [FollowedStoreController::class, 'index'])->name('storefront.following.index');
     Route::post('/following/stores/{slug}', [FollowedStoreController::class, 'store'])->name('storefront.following.store');
     Route::delete('/following/stores', [FollowedStoreController::class, 'destroy'])->name('storefront.following.destroy');
+    Route::get('/stores', StorefrontStoresController::class)->name('storefront.stores');
     Route::get('/stores/{slug}', StorefrontVendorController::class)->name('storefront.store');
     Route::get('/products/{publicId}', StorefrontProductController::class)
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
