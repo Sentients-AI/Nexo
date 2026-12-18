@@ -22,18 +22,19 @@ final class StorefrontListingCursor
     }
 
     /**
-     * @param  'category'|'store'  $page
+     * @param  'category'|'store'|'stores'  $page
      * @return array<string, string>|null
      */
-    public static function languageLinks(string $page, string $slug, ?string $cursor): ?array
+    public static function languageLinks(string $page, ?string $slug, ?string $cursor): ?array
     {
         if ($cursor === null) {
             return null;
         }
 
+        $parameters = $slug === null ? ['after' => $cursor] : ['slug' => $slug, 'after' => $cursor];
         $links = [];
         foreach (Locale::cases() as $locale) {
-            $links[$locale->value] = route($locale->value.'.storefront.'.$page, ['slug' => $slug, 'after' => $cursor], absolute: false);
+            $links[$locale->value] = route($locale->value.'.storefront.'.$page, $parameters, absolute: false);
         }
 
         return $links;

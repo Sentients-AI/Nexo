@@ -26,6 +26,14 @@ describe('Storefront/Home', () => {
         expect(page.get('section a').attributes('href')).toBe('/ar/categories');
     });
 
+    it('links to the localized store directory even without featured stores', async () => {
+        await activateLocale('ar');
+        const page = mount(Home);
+        const directory = page.findAll('a').find((link) => link.attributes('href') === '/ar/stores');
+
+        expect(directory?.text()).toBe('عرض كل المتاجر');
+    });
+
     it('selects local art by slug across locales and keeps new categories usable', async () => {
         await activateLocale('ms');
         const page = mount(Home, { props: { categories: [

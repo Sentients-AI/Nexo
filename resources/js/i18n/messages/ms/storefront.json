@@ -30,6 +30,12 @@
         "first": "Halaman pertama",
         "next": "Halaman seterusnya"
     },
+    "stores": {
+        "title": "Kedai",
+        "all": "Lihat semua kedai",
+        "empty": "Tiada kedai tersedia.",
+        "pagination": "Halaman kedai"
+    },
     "store": {
         "empty": "Tiada produk tersedia daripada kedai ini."
     },
