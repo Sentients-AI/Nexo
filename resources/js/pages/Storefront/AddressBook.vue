@@ -6,7 +6,7 @@ import AppButton from '@/shared/ui/AppButton.vue';
 import FormField from '@/shared/ui/FormField.vue';
 import SelectInput from '@/shared/ui/SelectInput.vue';
 import TextInput from '@/shared/ui/TextInput.vue';
-import AccountNavigation from '@/storefront/components/AccountNavigation.vue';
+import CustomerPage from '@/storefront/components/CustomerPage.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 
 defineOptions({ layout: StorefrontLayout });
@@ -122,17 +122,15 @@ function deleteAddress(id: string) {
 
 <template>
     <Head :title="t('addresses.title')" />
-    <section class="mx-auto flex w-full max-w-content flex-1 flex-col gap-6 px-gutter py-section">
-        <AccountNavigation current="addresses" />
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <h1 class="text-3xl font-semibold tracking-tight">{{ t('addresses.title') }}</h1>
+    <CustomerPage current="addresses" :title="t('addresses.title')">
+        <template #actions>
             <AppButton :disabled="busy" @click="openEditor()">{{ t('addresses.add') }}</AppButton>
-        </div>
+        </template>
 
         <p v-if="status" role="status">{{ status === 'saved' ? t('addresses.saved') : t('addresses.deleted') }}</p>
 
-        <div class="grid items-start gap-6" :class="{ 'lg:grid-cols-2': editing }">
-            <div v-if="editing" class="rounded-md border border-border-subtle bg-surface p-5">
+        <div class="grid items-start gap-6" :class="{ 'xl:grid-cols-2': editing && addresses.length > 0 }">
+            <div v-if="editing" class="w-full max-w-2xl min-w-0 rounded-lg border border-border-subtle bg-surface p-5 sm:p-6">
                 <h2 ref="editorHeading" tabindex="-1" class="mb-4 text-xl font-semibold">
                     {{ editId === null ? t('addresses.add') : t('addresses.edit') }}
                 </h2>
@@ -171,16 +169,16 @@ function deleteAddress(id: string) {
                 </form>
             </div>
 
-            <p v-if="addresses.length === 0" class="rounded-md border border-border-subtle bg-surface p-5 text-sm text-fg-muted">
+            <p v-if="addresses.length === 0 && !editing" class="min-w-0 rounded-lg border border-border-subtle bg-surface p-5 sm:p-6 text-sm text-fg-muted">
                 {{ t('addresses.empty') }}
             </p>
-            <ul v-else class="grid gap-4" :class="{ 'md:grid-cols-2': !editing }">
-                <li v-for="address in addresses" :key="address.id" class="rounded-md border border-border-subtle bg-surface p-5">
+            <ul v-else-if="addresses.length" class="grid gap-4" :class="{ 'md:grid-cols-2': !editing }">
+                <li v-for="address in addresses" :key="address.id" class="min-w-0 rounded-lg border border-border-subtle bg-surface p-5 sm:p-6">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 class="font-semibold"><bdi>{{ address.recipient_name }}</bdi></h2>
-                        <span v-if="address.is_default" class="rounded-md bg-subtle px-2 py-1 text-xs font-medium">{{ t('addresses.default') }}</span>
+                        <h2 class="text-lg font-semibold break-words"><bdi>{{ address.recipient_name }}</bdi></h2>
+                        <span v-if="address.is_default" class="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-on-accent">{{ t('addresses.default') }}</span>
                     </div>
-                    <div class="mt-2 space-y-1 text-sm">
+                    <div class="mt-3 space-y-1 border-b border-border-subtle pb-4 text-sm break-words">
                         <p><bdi>{{ address.line1 }}</bdi></p>
                         <p v-if="address.line2"><bdi>{{ address.line2 }}</bdi></p>
                         <p><bdi dir="ltr">{{ address.postcode }}</bdi> <bdi>{{ address.city }}</bdi></p>
@@ -188,7 +186,7 @@ function deleteAddress(id: string) {
                         <p><bdi dir="ltr">{{ address.phone }}</bdi></p>
                         <p>{{ t(`addresses.zones.${address.zone_code}`) }}</p>
                     </div>
-                    <div v-if="confirmId === address.id" class="mt-4 space-y-2">
+                    <div v-if="confirmId === address.id" class="mt-4 space-y-2 break-words">
                         <p :id="'address-delete-prompt-' + address.id" tabindex="-1">{{ t('addresses.confirmDelete', { name: address.recipient_name }) }}</p>
                         <div class="flex flex-wrap gap-2">
                             <AppButton variant="danger" :loading="removal.processing" :disabled="form.processing" @click="deleteAddress(address.id)">
@@ -204,5 +202,5 @@ function deleteAddress(id: string) {
                 </li>
             </ul>
         </div>
-    </section>
+    </CustomerPage>
 </template>
