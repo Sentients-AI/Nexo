@@ -57,6 +57,15 @@
         "preview_body": "Alamat, penghantaran dan pembayaran akan dipaparkan di sini selepas troli dan pembayaran dibina."
     },
     "basket": {
+        "add": "Tambah ke troli",
+        "variant": "Varian",
+        "sold": "Kehabisan stok",
+        "warning": "Semak kuantiti, harga dan ketersediaan dalam troli.",
+        "accept": "Terima harga baharu",
+        "verify": "Sahkan e-mel anda",
+        "manage": "Urus alamat",
+        "browse": "Teruskan membeli-belah",
+        "available": "Tersedia",
         "cart": "Troli anda",
         "delivery": "Penghantaran",
         "review": "Semakan",

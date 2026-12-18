@@ -58,7 +58,7 @@ const isCategoryIndex = computed(() => page.url.split(/[?#]/, 1)[0] === categori
                         {{ t('account.verify') }}
                     </Link>
                     <LocaleSwitcher compact />
-                    <CartIndicator />
+                    <CartIndicator :count="page.props.cart?.count ?? 0" />
                 </div>
             </div>
         </header>

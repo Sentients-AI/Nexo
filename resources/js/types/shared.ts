@@ -7,6 +7,8 @@ import type { Direction, Locale } from '@/i18n/locales';
 export type { Alternates, Direction, Locale };
 
 export interface SharedProps {
+    cart?: { count: number };
+    choices?: { id: string; sku: string; price: number; max: number }[];
     signedIn: boolean;
     storeFollowToken?: string | null;
     wishlistSaved?: boolean;

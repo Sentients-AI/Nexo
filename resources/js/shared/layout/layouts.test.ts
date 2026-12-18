@@ -161,7 +161,7 @@ describe('StorefrontLayout', () => {
         const cart = (await mountIn(StorefrontLayout, locale)).get('[data-test="cart-indicator"]');
 
         expect(cart.get('.sr-only').text()).toBe(label);
-        expect(cart.find('a').exists()).toBe(false);
+        expect(cart.attributes('href')).toBe(locale === 'en' ? '/cart' : '/'+locale+'/cart');
     });
 });
 

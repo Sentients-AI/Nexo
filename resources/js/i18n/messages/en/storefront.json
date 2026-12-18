@@ -58,6 +58,15 @@
         "preview_body": "Address, shipping and payment will appear here once the cart and payments are built."
     },
     "basket": {
+        "add": "Add to cart",
+        "variant": "Variant",
+        "sold": "Out of stock",
+        "warning": "Check the quantity, price and availability in your cart.",
+        "accept": "Accept new price",
+        "verify": "Verify your email",
+        "manage": "Manage addresses",
+        "browse": "Continue shopping",
+        "available": "Available",
         "cart": "Your cart",
         "delivery": "Delivery",
         "review": "Review",

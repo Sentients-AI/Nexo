@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { sessionPath, useI18n, type Locale } from '@/i18n';
 import AppButton from '@/shared/ui/AppButton.vue';
@@ -27,6 +28,19 @@ defineProps<{
 
 const { locale, t } = useI18n();
 const page = usePage();
+const selected = ref('');
+const choices = computed(() => page.props.choices ?? []);
+const choice = computed(() => choices.value.find(row => row.id === selected.value)
+    ?? choices.value.find(row => row.max > 0) ?? choices.value[0]);
+const cart = useForm({ variant: '', qty: 1, price: 0 });
+
+function add() {
+    if (!choice.value?.max) return;
+    cart.variant = choice.value.id;
+    cart.price = choice.value.price;
+    cart.post(sessionPath(locale.value, 'cart'));
+}
+
 const wishlist = useForm({});
 
 function updateWishlist(publicId: string) {
@@ -53,10 +67,26 @@ function updateWishlist(publicId: string) {
                     {{ store.name }} <ArrowIcon />
                 </Link>
                 <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
-                    <span v-if="product.hasPriceRange" class="text-sm text-fg-muted">{{ t('storefront.product.from') }}</span>
-                    <MoneyPrice :amount="product.price" :compare-at="product.compareAt" size="lg" />
+                    <span v-if="!choice && product.hasPriceRange" class="text-sm text-fg-muted">{{ t('storefront.product.from') }}</span>
+                    <MoneyPrice :amount="choice ? { amount: choice.price, currency: 'MYR' } : product.price" :compare-at="!choice || choice.price === product.price.amount ? product.compareAt : null"  size="lg" />
                 </p>
                 <p v-if="product.description" class="mt-6 max-w-prose break-words whitespace-pre-wrap text-fg" dir="auto">{{ product.description }}</p>
+                <form v-if="choice" class="mt-6 grid gap-4" @submit.prevent="add">
+                    <label class="grid gap-2">{{ t('storefront.basket.variant') }}
+                        <select class="rounded-xl border p-3" :value="choice.id" @change="selected = ($event.target as HTMLSelectElement).value; cart.qty = 1">
+                            <option v-for="row in choices" :key="row.id" :value="row.id">{{ row.sku }} · {{ row.max ? t('storefront.basket.available') + ' ' + row.max : t('storefront.basket.sold') }}</option>
+                        </select>
+                    </label>
+                    <div v-if="choice.max" class="flex flex-wrap items-center gap-4">
+                        <label>{{ t('storefront.basket.quantity') }}
+                            <select v-model.number="cart.qty" class="ms-2 rounded-xl border p-3">
+                                <option v-for="n in choice.max" :key="n" :value="n">{{ n }}</option>
+                            </select>
+                        </label>
+                        <AppButton type="submit" :loading="cart.processing">{{ t('storefront.basket.add') }}</AppButton>
+                    </div>
+                    <Link v-if="page.props.errors?.cart" role="alert" class="underline" :href="sessionPath(locale, 'cart')">{{ t('storefront.basket.warning') }}</Link>
+                </form>
                 <div v-if="publicId" class="mt-6">
                     <form v-if="page.props.signedIn" @submit.prevent="updateWishlist(publicId)">
                         <AppButton type="submit" :loading="wishlist.processing">

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Http\Localization\LocalizedRoutes;
 use App\Modules\Engagement\Contracts\StoreFollowControl;
 use App\Modules\Engagement\Contracts\WishlistControl;
+use App\Modules\Ordering\Contracts\CartSession;
 use App\Shared\Localization\Locale;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -33,6 +34,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'needsVerification' => fn (): bool => $request->user()?->hasVerifiedEmail() === false,
+            'choices' => fn (): array => app(CartSession::class)->choices($request),
+            'cart' => fn (): array => ['count' => app(CartSession::class)->count($request)],
             'signedIn' => fn (): bool => $request->user() !== null,
             'storeFollowToken' => fn (): ?string => $this->storeFollowToken($request),
             'wishlistSaved' => fn (): bool => $this->wishlistSaved($request),

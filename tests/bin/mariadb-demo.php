@@ -78,7 +78,11 @@ rejectedWrite(fn () => DB::table('product_images')->insert(['path' => 'other.web
 
 $variant = ['product_id' => $product, 'public_id' => (string) Str::ulid(), 'sku' => 'BOOK', 'price_minor' => 100, 'weight_grams' => 50];
 rejectedWrite(fn () => DB::table('variants')->insert($variant + ['vendor_id' => $other]), 1452);
-DB::table('variants')->insert($variant + ['vendor_id' => $vendor]);
+$variantId = DB::table('variants')->insertGetId($variant + ['vendor_id' => $vendor]);
+rejectedWrite(fn () => DB::table('stock_levels')->insert(['variant_id' => $variantId, 'vendor_id' => $other]), 1452);
+rejectedWrite(fn () => DB::table('stock_levels')->insert(['variant_id' => $variantId, 'vendor_id' => $vendor, 'reserved' => 1]), 4025);
+$cart = DB::table('carts')->insertGetId(['session_token_hash' => hash('sha256', 'demo')]);
+rejectedWrite(fn () => DB::table('cart_lines')->insert(['cart_id' => $cart, 'variant_id' => $variantId, 'qty' => 21, 'price_minor' => 100]), 4025);
 
 $user = DB::table('users')->insertGetId(['name' => 'Demo', 'email' => 'demo@example.invalid', 'password' => 'disabled']);
 $application = ['user_id' => $user, 'store_name' => 'A', 'description' => 'Demo', 'contact_phone' => '000', 'category_focus' => 'Books'];

@@ -13,6 +13,7 @@ use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
+use App\Modules\Ordering\Http\CartController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
@@ -22,6 +23,10 @@ Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
 // Storefront: registered for every locale (/, /ms, /ar) and named
 // "{locale}.storefront.*".
 LocalizedRoutes::group(function () {
+    Route::get('/cart', [CartController::class, 'show'])->name('cart');
+    Route::get('/checkout', [CartController::class, 'show'])->name('checkout');
+    Route::post('/cart', [CartController::class, 'change'])->name('cart.add');
+    Route::match(['PATCH', 'DELETE'], '/cart/{line}', [CartController::class, 'change'])->whereNumber('line')->name('cart.change');
     Route::get('/register', [AccountController::class, 'registrationForm'])->name('register');
     Route::post('/register', [AccountController::class, 'register'])->name('register.store');
     Route::get('/verify-email', [AccountController::class, 'notice'])->name('verify');

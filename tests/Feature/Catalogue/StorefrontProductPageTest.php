@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Domain\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -80,3 +83,42 @@ it('renders a localized 404 for products that cannot be displayed', function (st
     $this->get('/ar/products/'.$id)->assertNotFound()
         ->assertInertia(fn (Assert $page) => $page->component('Errors/ErrorPage')->where('locale', 'ar')->missing('product'));
 })->with(['missing', 'draft', 'blocked', 'suspended', 'inactive']);
+
+it('checks variant availability, owner, and price again at checkout', function (): void {
+    $product = storefrontPageProduct('visible', true);
+    $v = DB::table('variants')->where('sku', 'NOTE-1')->first();
+    $stock = ['variant_id' => $v->id, 'vendor_id' => $v->vendor_id, 'on_hand' => 5, 'reserved' => 2];
+    DB::table('stock_levels')->insert($stock);
+    $this->get('/products/'.$product)->assertInertia(fn (Assert $p) => $p->where('choices.0.max', 3)->has('choices', 2));
+    $data = ['variant' => $v->public_id, 'qty' => 2, 'price' => 1500];
+    $this->post('/cart', $data)->assertRedirect('/cart');
+    $this->post('/cart', $data)->assertSessionHasErrors('cart');
+    $id = DB::table('cart_lines')->value('id');
+    $this->get('/checkout')->assertInertia(fn (Assert $p) => $p->where('subtotal', 3000)->where('cart.count', 2));
+    DB::table('variants')->where('id', $v->id)->update(['price_minor' => 1600]);
+    $this->get('/checkout')->assertRedirect('/cart');
+    $this->patch('/cart/'.$id, ['qty' => 2, 'price' => 1600])->assertRedirect('/cart');
+    $this->get('/checkout')->assertInertia(fn (Assert $p) => $p->where('subtotal', 3200));
+    DB::table('stock_levels')->update(['reserved' => 4]);
+    $this->get('/checkout')->assertRedirect('/cart');
+    $this->flushSession();
+    $this->delete('/cart/'.$id)->assertNotFound();
+    expect(DB::table('cart_lines')->count())->toBe(1);
+    expect(fn () => DB::table('cart_lines')->update(['qty' => 21]))->toThrow(QueryException::class);
+    expect(fn () => DB::table('stock_levels')->update(['reserved' => 6]))->toThrow(QueryException::class);
+});
+
+it('merges a session cart into a saved customer cart once and caps to available stock', function (): void {
+    storefrontPageProduct();
+    $v = DB::table('variants')->first();
+    DB::table('stock_levels')->insert(['variant_id' => $v->id, 'vendor_id' => $v->vendor_id, 'on_hand' => 3]);
+    $user = User::factory()->create();
+    $cart = DB::table('carts')->insertGetId(['user_id' => $user->id]);
+    DB::table('cart_lines')->insert(['cart_id' => $cart, 'variant_id' => $v->id, 'qty' => 2, 'price_minor' => 1500]);
+    $this->post('/cart', ['variant' => $v->public_id, 'qty' => 2, 'price' => 1500])->assertRedirect('/cart');
+    Auth::login($user);
+    $this->get('/checkout')->assertInertia(fn (Assert $p) => $p->where('cart.count', 3)->where('subtotal', 4500));
+    expect(DB::table('carts')->where('status', 'merged')->count())->toBe(1);
+    $this->delete('/cart/'.DB::table('cart_lines')->where('cart_id', $cart)->value('id'))->assertRedirect('/cart');
+    $this->get('/checkout')->assertRedirect('/cart');
+});

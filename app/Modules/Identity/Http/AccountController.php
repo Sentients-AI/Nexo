@@ -64,7 +64,7 @@ final class AccountController
         }
         $user->notify(AccountLink::verification($user));
 
-        return $this->go('verify');
+        return $this->go(($return['account'] ?? null) === 'checkout' ? 'checkout' : 'verify');
     }
 
     public function notice(Request $request): Response|RedirectResponse

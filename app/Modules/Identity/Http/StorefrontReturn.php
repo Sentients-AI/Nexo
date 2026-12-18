@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 final class StorefrontReturn
 {
     private const array ACCOUNT_ROUTES = [
+        'checkout' => 'checkout',
         'profile' => 'profile.edit',
         'addresses' => 'addresses.index',
         'wishlist' => 'storefront.wishlist.index',

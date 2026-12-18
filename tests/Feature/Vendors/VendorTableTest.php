@@ -188,6 +188,8 @@ it('rolls back and re-runs cleanly', function (): void {
 
     $images = require database_path('migrations/2026_12_18_000000_create_product_images_table.php');
 
+    $cart = require database_path('migrations/2026_12_19_000000_create_cart_and_stock_tables.php');
+    $cart->down();
     $images->down();
     $follows->down();
     $wishlist->down();
@@ -208,6 +210,7 @@ it('rolls back and re-runs cleanly', function (): void {
     $wishlist->up();
     $follows->up();
     $images->up();
+    $cart->up();
     expect(Schema::hasTable('vendors'))->toBeTrue()
         ->and(Schema::hasTable('products'))->toBeTrue()
         ->and(Schema::hasTable('product_images'))->toBeTrue()
