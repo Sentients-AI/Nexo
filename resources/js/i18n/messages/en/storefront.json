@@ -30,6 +30,12 @@
         "first": "First page",
         "next": "Next page"
     },
+    "stores": {
+        "title": "Stores",
+        "all": "View all stores",
+        "empty": "No stores are available.",
+        "pagination": "Store pages"
+    },
     "store": {
         "empty": "No products are available from this store."
     },

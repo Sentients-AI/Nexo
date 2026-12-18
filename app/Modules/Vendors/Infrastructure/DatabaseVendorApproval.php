@@ -55,6 +55,18 @@ final class DatabaseVendorApproval implements VendorApproval
             ->values()->all();
     }
 
+    public function browseApprovedStores(int $limit, ?string $after): array
+    {
+        $stores = $this->approved()->orderBy('slug')->limit($limit);
+        if ($after !== null) {
+            $stores->where('slug', '>', $after);
+        }
+
+        return $stores->get(['slug', 'name'])
+            ->map(static fn (Vendor $vendor): array => ['slug' => $vendor->slug, 'name' => $vendor->name])
+            ->values()->all();
+    }
+
     /** @return Builder<Vendor> */
     private function approved(): Builder
     {
