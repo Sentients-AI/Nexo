@@ -27,7 +27,38 @@ const lines = ref([
 const active = computed(() => lines.value.filter(line => line.count > 0));
 const quote = computed(() => props.quotes[lines.value.map(line => line.count).join('-') + '-' + service.value]);
 const money = (amount: number) => formatMoney({ amount, currency: 'MYR' });
-const label = (key: string) => t('storefront.basket.' + key);
+const labels = computed<Record<string, string>>(() => ({
+    cart: t('storefront.basket.cart'),
+    delivery: t('storefront.basket.delivery'),
+    review: t('storefront.basket.review'),
+    notice: t('storefront.basket.notice'),
+    book: t('storefront.basket.book'),
+    mug: t('storefront.basket.mug'),
+    quantity: t('storefront.basket.quantity'),
+    remove: t('storefront.basket.remove'),
+    empty: t('storefront.basket.empty'),
+    restore: t('storefront.basket.restore'),
+    summary: t('storefront.basket.summary'),
+    items: t('storefront.basket.items'),
+    shipping: t('storefront.basket.shipping'),
+    total: t('storefront.basket.total'),
+    next: t('storefront.basket.next'),
+    address: t('storefront.basket.address'),
+    method: t('storefront.basket.method'),
+    standard: t('storefront.basket.standard'),
+    express: t('storefront.basket.express'),
+    check: t('storefront.basket.check'),
+    back: t('storefront.basket.back'),
+    edit: t('storefront.basket.edit'),
+    payment: t('storefront.basket.payment'),
+    card: t('storefront.basket.card'),
+    finish: t('storefront.basket.finish'),
+    done: t('storefront.basket.done'),
+    restart: t('storefront.basket.restart'),
+    home: t('storefront.basket.home'),
+    office: t('storefront.basket.office'),
+}));
+const label = (key: string) => labels.value[key] ?? key;
 
 async function go(to: Step) {
     step.value = to;
