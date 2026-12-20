@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Ordering\Http;
+
+use App\Modules\Ordering\Application\DemoCheckout;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class DemoController
+{
+    private function customer(Request $request): int
+    {
+        abort_unless(DemoCheckout::enabled(), 404);
+        $user = $request->user('web');
+        abort_if($request->user('staff') || ! $user?->hasVerifiedEmail() || $user->getAttribute('platform_role') !== null, 403);
+
+        return (int) $user->getAuthIdentifier();
+    }
+
+    public function place(Request $request, DemoCheckout $service): JsonResponse
+    {
+        $user = $this->customer($request);
+        $data = $request->validate(['address' => 'required|integer|min:1', 'key' => 'required|uuid', 'token' => 'required|string|size:64']);
+        $id = $service->place($user, (int) $data['address'], $data['key'], $data['token']);
+
+        return response()->json(['id' => $id]);
+    }
+
+    public function pay(Request $request, string $order, DemoCheckout $service): JsonResponse
+    {
+        $user = $this->customer($request);
+        $data = $request->validate(['attempt' => 'required|uuid', 'scenario' => 'required|in:approve,decline,offline,wait,fail,cancel']);
+        $service->pay($user, $order, $data['attempt'], $data['scenario']);
+
+        return response()->json(['id' => $order]);
+    }
+
+    public function orders(Request $request): Response
+    {
+        $user = $this->customer($request);
+        $orders = DB::table('demo_orders')->where('user_id', $user)->latest()->orderByDesc('id')->paginate(10, ['id', 'status', 'total', 'address', 'expires_at', 'created_at']);
+        foreach ($orders as $order) {
+            $order->attempt = (string) Str::uuid();
+            $order->expires_at = Carbon::parse($order->expires_at)->toIso8601String();
+            $order->stores = DB::table('demo_vendor_orders')->where('order_id', $order->id)->pluck('snapshot')->map(static fn (string $json) => json_decode($json, true, 512, JSON_THROW_ON_ERROR));
+        }
+
+        return Inertia::render('Storefront/Orders', ['orders' => $orders->items(), 'previous' => $orders->previousPageUrl(), 'next' => $orders->nextPageUrl()]);
+    }
+}

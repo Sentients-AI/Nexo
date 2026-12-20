@@ -14,6 +14,7 @@ use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
 use App\Modules\Ordering\Http\CartController;
+use App\Modules\Ordering\Http\DemoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
@@ -25,6 +26,9 @@ Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
 LocalizedRoutes::group(function () {
     Route::get('/cart', [CartController::class, 'show'])->name('cart');
     Route::get('/checkout', [CartController::class, 'show'])->name('checkout');
+    Route::post('/checkout', [DemoController::class, 'place'])->middleware('throttle:30,1')->name('checkout.place');
+    Route::get('/orders', [DemoController::class, 'orders'])->name('orders');
+    Route::post('/orders/{order}/payment', [DemoController::class, 'pay'])->whereUuid('order')->middleware('throttle:30,1')->name('orders.pay');
     Route::post('/cart', [CartController::class, 'change'])->name('cart.add');
     Route::match(['PATCH', 'DELETE'], '/cart/{line}', [CartController::class, 'change'])->whereNumber('line')->name('cart.change');
     Route::get('/register', [AccountController::class, 'registrationForm'])->name('register');

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { submitDemo, type StoreQuote } from './demo';
+import { computed, ref } from 'vue';
 import { sessionPath, useI18n } from '@/i18n';
 import ProductPhotos from '@/storefront/components/ProductPhotos.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
@@ -26,6 +27,8 @@ const props = defineProps<{
     ready: boolean;
     subtotal: number;
     groups: Record<string, Line[]>;
+    checkoutKey?: string | null;
+    quotes?: Record<string, { token: string; ready: boolean; total: number; stores: StoreQuote[] }>;
     addresses: { id: string; label: string }[];
 }>();
 const page = usePage();
@@ -33,6 +36,22 @@ const { locale, t, formatMoney } = useI18n();
 const address = ref(props.addresses[0]?.id);
 const busy = ref(false);
 const money = (amount: number) => formatMoney({ amount, currency: 'MYR' });
+
+const quote = computed(() => address.value ? props.quotes?.[address.value] : undefined);
+const failed = ref(false);
+async function place() {
+    if (busy.value || !quote.value?.ready || !props.checkoutKey) return;
+    busy.value = true;
+    try {
+        const id = await submitDemo(sessionPath(locale.value, 'checkout'), {
+            address: address.value, key: props.checkoutKey, token: quote.value.token,
+        });
+        window.location.assign(sessionPath(locale.value, 'orders') + '#' + id);
+    } catch {
+        failed.value = true;
+        busy.value = false;
+    }
+}
 
 function update(line: Line, qty: number) {
     if (busy.value) return;
@@ -51,7 +70,8 @@ function update(line: Line, qty: number) {
             {{ t(checkout ? 'storefront.basket.review' : 'storefront.basket.cart') }}
         </h1>
         <p v-if="!Object.keys(groups).length" class="mb-6 text-xl">{{ t('storefront.basket.empty') }}</p>
-        <div v-else class="mb-8 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
+        <Link v-if="checkoutKey && !Object.keys(groups).length && page.props.signedIn && !page.props.needsVerification" class="me-4 underline" :href="sessionPath(locale, 'orders')">{{ t('demo.orders') }}</Link>
+        <div v-if="Object.keys(groups).length" class="mb-8 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
             <div class="grid min-w-0 gap-8">
                 <section v-for="(lines, store) in groups" :key="store">
                     <h2 class="mb-3 text-xl font-semibold" dir="auto">{{ lines[0]?.shop ?? t('storefront.basket.sold') }}</h2>
@@ -98,7 +118,25 @@ function update(line: Line, qty: number) {
                 <p v-if="!ready || page.props.errors?.cart" role="alert">{{ t('storefront.basket.warning') }}</p>
                 <Link v-if="checkout" class="underline" :href="sessionPath(locale, 'cart')">{{ t('storefront.basket.back') }}</Link>
                 <Link v-else-if="ready && !busy" class="rounded-full bg-accent px-5 py-3 text-center font-semibold text-on-accent" :href="sessionPath(locale, 'checkout')">{{ t('storefront.basket.check') }}</Link>
-                <p class="text-sm text-fg-muted">{{ t('storefront.basket.notice') }}</p>
+                <template v-if="checkoutKey">
+                    <p class="text-sm text-fg-muted">{{ t('demo.notice') }}</p>
+                    <template v-if="checkout && quote">
+                        <h3 class="font-semibold">{{ t('storefront.basket.shipping') }}</h3>
+                        <div v-for="store in quote.stores" :key="store.shop" class="flex justify-between gap-3">
+                            <span>{{ store.shop }}</span>
+                            <bdi>{{ store.fee === null ? t('demo.missing') : money(store.fee) }}</bdi>
+                        </div>
+                        <template v-if="quote.ready">
+                            <div class="flex justify-between border-t pt-4 text-xl font-semibold">
+                                {{ t('storefront.basket.total') }} <bdi>{{ money(quote.total) }}</bdi>
+                            </div>
+                            <a v-if="failed" :href="sessionPath(locale, 'checkout')" role="alert" class="underline">{{ t('demo.refresh') }}</a>
+                            <button v-else class="rounded-full bg-accent px-4 py-3 font-semibold text-on-accent disabled:opacity-50" :disabled="busy" @click="place">{{ t('demo.place') }}</button>
+                        </template>
+                    </template>
+                    <Link v-if="page.props.signedIn && !page.props.needsVerification" class="underline" :href="sessionPath(locale, 'orders')">{{ t('demo.orders') }}</Link>
+                </template>
+                <p v-else class="text-sm text-fg-muted">{{ t('storefront.basket.notice') }}</p>
             </aside>
         </div>
         <Link class="underline" :href="sessionPath(locale, 'categories')">{{ t('storefront.basket.browse') }}</Link>

@@ -6,9 +6,11 @@ namespace App\Modules\Ordering\Http;
 
 use App\Modules\Catalogue\Contracts\ProductImageUrls;
 use App\Modules\Identity\Contracts\CheckoutAddresses;
+use App\Modules\Ordering\Application\DemoCheckout;
 use App\Modules\Ordering\Application\ShoppingCart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,7 +26,7 @@ final readonly class CartController
         return $user?->getAuthIdentifier();
     }
 
-    public function show(Request $request, ProductImageUrls $images, CheckoutAddresses $addresses): Response|RedirectResponse
+    public function show(Request $request, ProductImageUrls $images, CheckoutAddresses $addresses, DemoCheckout $demo): Response|RedirectResponse
     {
         $user = $this->customer($request);
         $checkout = $request->routeIs('*.checkout');
@@ -45,9 +47,18 @@ final readonly class CartController
             $request->session()->put('registrationShoppingReturn', ['customer' => $user, 'account' => 'checkout']);
         }
 
+        $targets = $checkout && $verified ? $addresses->forCustomer($user) : [];
+        $quotes = [];
+        if (DemoCheckout::enabled() && $verified) {
+            foreach ($targets as $target) {
+                $quote = $demo->quote($user, (int) $target['id']);
+                $quotes[$target['id']] = ['stores' => array_values($quote['vendors']), 'total' => $quote['total'], 'ready' => $quote['ready'], 'token' => $quote['token']];
+            }
+        }
+
         return Inertia::render('Storefront/Cart', [
             ...$summary, 'checkout' => $checkout, 'productImages' => $images->forProducts($ids),
-            'addresses' => $checkout && $verified ? $addresses->forCustomer($user) : [],
+            'addresses' => $targets, 'quotes' => $quotes, 'checkoutKey' => DemoCheckout::enabled() ? (string) Str::uuid() : null,
         ]);
     }
 

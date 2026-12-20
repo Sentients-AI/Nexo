@@ -9,47 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function storefrontPageProduct(string $visibility = 'visible', bool $multiplePrices = false): string
-{
-    $vendor = DB::table('vendors')->insertGetId([
-        'slug' => 'books', 'name' => 'Books', 'status' => $visibility === 'suspended' ? 'suspended' : 'approved',
-    ]);
-    $category = DB::table('categories')->insertGetId([
-        'public_id' => (string) Str::ulid(),
-        'slug' => 'books',
-        'name' => json_encode(['en' => 'Books', 'ar' => 'كتب', 'ms' => 'Buku'], JSON_THROW_ON_ERROR),
-        'is_active' => true,
-    ]);
-    $publicId = (string) Str::ulid();
-    $product = DB::table('products')->insertGetId([
-        'public_id' => $publicId,
-        'vendor_id' => $vendor,
-        'category_id' => $category,
-        'slug' => 'notebook',
-        'title' => 'Notebook',
-        'description' => 'Lined pages',
-        'brand' => 'Example Stationery',
-        'status' => $visibility === 'draft' ? 'draft' : 'active',
-        'blocked_at' => $visibility === 'blocked' ? now() : null,
-    ]);
-
-    $variants = $multiplePrices ? [[1900, true], [1500, true], [900, false]] : [[1500, $visibility !== 'inactive']];
-    foreach ($variants as $index => [$price, $active]) {
-        DB::table('variants')->insert([
-            'public_id' => (string) Str::ulid(),
-            'product_id' => $product,
-            'vendor_id' => $vendor,
-            'sku' => 'NOTE-'.$index,
-            'price_minor' => $price,
-            'compare_at_minor' => 2500,
-            'weight_grams' => 100,
-            'is_active' => $active,
-            'option_signature' => (string) $index,
-        ]);
-    }
-
-    return $publicId;
-}
+require_once __DIR__.'/../../Support/DemoProduct.php';
 
 it('renders a public product in the selected storefront locale', function (string $prefix, string $locale, string $direction): void {
     $id = storefrontPageProduct();
@@ -122,3 +82,41 @@ it('merges a session cart into a saved customer cart once and caps to available 
     $this->delete('/cart/'.DB::table('cart_lines')->where('cart_id', $cart)->value('id'))->assertRedirect('/cart');
     $this->get('/checkout')->assertRedirect('/cart');
 });
+
+it('places once, validates shipping and settles holds exactly once', function (string $outcome, int $remaining): void {
+    config(['cart.simulator' => true]);
+    storefrontPageProduct();
+    $v = DB::table('variants')->first();
+    DB::table('stock_levels')->insert(['variant_id' => $v->id, 'vendor_id' => $v->vendor_id, 'on_hand' => 5]);
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $address = DB::table('addresses')->insertGetId(['recipient_name' => 'Demo', 'phone' => '+60123456789', 'line1' => '10 Jalan Contoh', 'city' => 'Kangar', 'postcode' => '01000', 'state' => 'perlis', 'user_id' => $user->id, 'zone_code' => 'peninsular', 'is_default' => true]);
+    $this->post('/cart', ['variant' => $v->public_id, 'price' => 1500, 'qty' => 2])->assertRedirect('/cart');
+    $this->get('/checkout')->assertInertia(fn (Assert $p) => $p->where("quotes.$address.ready", false));
+    DB::table('demo_rates')->insert(['vendor_id' => $v->vendor_id, 'zone' => 'peninsular', 'fee' => 800]);
+    $page = $this->get('/checkout')->assertOk()->viewData('page');
+    $quote = $page['props']['quotes'][$address];
+    expect($quote['total'])->toBe(3800);
+    $data = ['key' => $page['props']['checkoutKey'], 'token' => $quote['token'], 'address' => $address];
+    $this->postJson('/checkout', ['token' => str_repeat('a', 64)] + $data)->assertStatus(409);
+    $id = $this->postJson('/checkout', $data)->assertOk()->json('id');
+    $this->postJson('/checkout', $data)->assertJson(['id' => $id]);
+    expect(DB::table('stock_levels')->value('reserved'))->toBe(2);
+    $url = "/orders/$id/payment";
+    $this->actingAs(User::factory()->create())->postJson($url, ['attempt' => (string) Str::uuid(), 'scenario' => 'approve'])->assertNotFound();
+    $this->actingAs($user)->postJson($url, ['attempt' => (string) Str::uuid(), 'scenario' => 'decline'])->assertOk();
+    $payment = ['attempt' => (string) Str::uuid(), 'scenario' => $outcome];
+    $this->postJson($url, $payment)->assertOk();
+    $this->postJson($url, $payment)->assertOk();
+    if ($outcome === 'wait') {
+        $this->travel(16)->minutes();
+        $this->artisan('demo:expire')->assertSuccessful();
+        expect(DB::table('stock_levels')->value('reserved'))->toBe(2);
+        $this->travel(15)->minutes();
+        $this->artisan('demo:expire')->assertSuccessful();
+    }
+    expect(DB::table('stock_levels')->value('reserved'))->toBe(0)
+        ->and(DB::table('stock_levels')->value('on_hand'))->toBe($remaining)
+        ->and(DB::table('demo_movements')->count())->toBe(2);
+    $this->get('/orders')->assertOk();
+})->with([['approve', 3], ['cancel', 5], ['wait', 5], ['fail', 5]]);

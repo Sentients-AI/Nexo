@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalogue\Contracts;
 
 use App\Modules\Catalogue\Application\Queries\SellableProductRows;
+use App\Modules\Vendors\Contracts\CheckoutVendor;
 use App\Modules\Vendors\Contracts\VendorApproval;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -24,6 +25,14 @@ final readonly class CartVariants
         return array_values(DB::table('variants')->where('product_id', $product->id)->where('vendor_id', $product->vendor_id)->where('is_active', true)->orderBy('price_minor')->orderBy('id')->get()->all());
     }
 
+    public function lock(int $id): void
+    {
+        $row = DB::table('variants')->where('id', $id)->lockForUpdate()->first();
+        abort_unless($row !== null, 409);
+        app(CheckoutVendor::class)->lock($row->vendor_id);
+        DB::table('products')->where('id', $row->product_id)->lockForUpdate()->first();
+    }
+
     public function find(int|string $key): ?stdClass
     {
         $row = DB::table('variants')->where(is_int($key) ? 'id' : 'public_id', $key)->where('is_active', true)->first();
@@ -36,6 +45,6 @@ final readonly class CartVariants
             return null;
         }
 
-        return (object) ['id' => $row->id, 'variant' => $row->public_id, 'sku' => $row->sku, 'price' => $row->price_minor, 'product' => $product->public_id, 'title' => $product->title, 'shop' => $store['name'], 'slug' => $store['slug']];
+        return (object) ['vendor' => $row->vendor_id, 'id' => $row->id, 'variant' => $row->public_id, 'sku' => $row->sku, 'price' => $row->price_minor, 'product' => $product->public_id, 'title' => $product->title, 'shop' => $store['name'], 'slug' => $store['slug']];
     }
 }

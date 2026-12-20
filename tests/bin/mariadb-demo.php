@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalogue\Application\Queries\ListStorefrontCategories;
+use App\Modules\Inventory\Contracts\DemoHolds;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -88,3 +89,21 @@ $user = DB::table('users')->insertGetId(['name' => 'Demo', 'email' => 'demo@exam
 $application = ['user_id' => $user, 'store_name' => 'A', 'description' => 'Demo', 'contact_phone' => '000', 'category_focus' => 'Books'];
 DB::table('vendor_applications')->insert($application + ['public_id' => (string) Str::ulid()]);
 rejectedWrite(fn () => DB::table('vendor_applications')->insert($application + ['public_id' => (string) Str::ulid()]), 1062);
+
+DB::table('stock_levels')->insert(['variant_id' => $variantId, 'vendor_id' => $vendor, 'on_hand' => 1]);
+$order = ['id' => (string) Str::uuid(), 'user_id' => $user, 'checkout_key' => (string) Str::uuid(), 'total' => 900, 'status' => 'pending', 'address' => 'Demo', 'expires_at' => now()->addMinutes(15)];
+DB::table('demo_orders')->insert($order);
+rejectedWrite(fn () => DB::table('demo_orders')->insert(['id' => (string) Str::uuid()] + $order), 1062);
+rejectedWrite(fn () => DB::table('demo_holds')->insert(['order_id' => $order['id'], 'variant_id' => $variantId, 'qty' => 0, 'status' => 'active']), 4025);
+$holds = new DemoHolds;
+DB::beginTransaction();
+$holds->reserve($order['id'], $variantId, 1);
+verifyDemo(DB::table('stock_levels')->value('reserved') === 1, 'Reserve failed');
+DB::rollBack();
+verifyDemo(DB::table('stock_levels')->value('reserved') === 0, 'Reservation rollback failed');
+DB::transaction(function () use ($holds, $order, $variantId): void {
+    $holds->reserve($order['id'], $variantId, 1);
+    $holds->finish($order['id'], true);
+    $holds->finish($order['id'], true);
+});
+verifyDemo(DB::table('stock_levels')->value('on_hand') === 0 && DB::table('demo_movements')->count() === 2, 'Duplicate movement');

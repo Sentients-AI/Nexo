@@ -1,3 +1,3 @@
 <?php
 
-return ['limit' => 20];
+return ['simulator' => env('DEMO_CHECKOUT', false), 'limit' => 20];
