@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 use Tests\Concurrency\Harness\Concurrently;
 use Tests\Concurrency\Scenarios\ReserveLastUnit;
 
-require_once __DIR__.'/../Support/DemoProduct.php';
+require_once __DIR__.'/../Feature/Catalogue/DemoProduct.php';
 
 it('reserves the last unit for exactly one competing order', function (): void {
     storefrontPageProduct();

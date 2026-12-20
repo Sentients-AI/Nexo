@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-require_once __DIR__.'/../../Support/DemoProduct.php';
+require_once __DIR__.'/DemoProduct.php';
 
 it('renders a public product in the selected storefront locale', function (string $prefix, string $locale, string $direction): void {
     $id = storefrontPageProduct();
