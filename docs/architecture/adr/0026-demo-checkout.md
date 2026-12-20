@@ -1,7 +1,7 @@
 # ADR-0026: Simulate checkout in the isolated demo
 
 - **Number:** 0026
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-21)
 - **Date:** 2026-12-19
 - **Decision owner:** Project owner
 - **Supersedes / relates to:** ADR-0004 and ADR-0025

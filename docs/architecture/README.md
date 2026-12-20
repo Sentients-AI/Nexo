@@ -49,6 +49,6 @@ The template is [`adr/ADR-TEMPLATE.md`](adr/ADR-TEMPLATE.md) (ADR-0006). Propose
 | [0023](adr/0023-transactional-audit-record.md) | Append-only audit log, written in the change's transaction by explicit orchestrators | Accepted (owner, 2026-11-24; not yet implemented) |
 | [0024](adr/0024-membership-lock-ownership-and-transaction-boundaries.md) | Membership lock ownership and transaction boundaries | Accepted (owner, 2026-11-26) |
 | [0025](adr/0025-mariadb-demo.md) | Allow MariaDB 11.4 for the isolated demo | Accepted (owner, 2026-12-16) |
-| [0026](adr/0026-demo-checkout.md) | Simulate checkout in the isolated demo | Proposed |
+| [0026](adr/0026-demo-checkout.md) | Simulate checkout in the isolated demo | Accepted (owner, 2026-12-21) |
 
 Engineering standards that do **not** shape a domain, data-isolation, money, runtime-dependency or deployment boundary live in [`../engineering/`](../engineering/), not in an ADR.
