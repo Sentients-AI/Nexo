@@ -20,5 +20,11 @@
     "cancel": "Batalkan pesanan",
     "until": "Ditempah sehingga",
     "previous": "Sebelumnya",
-    "next": "Seterusnya"
+    "next": "Seterusnya",
+    "empty": "Belum ada pesanan",
+    "emptyHelp": "Pesanan dan resit anda akan dipaparkan di sini selepas daftar keluar.",
+    "order": "Pesanan",
+    "receipt": "Lihat resit",
+    "details": "Butiran pesanan",
+    "scenarios": "Uji hasil pembayaran lain"
 }

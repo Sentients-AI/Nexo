@@ -2,7 +2,7 @@
 import AccountNavigation from './AccountNavigation.vue';
 
 defineProps<{
-    current: 'profile' | 'addresses' | 'wishlist' | 'following';
+    current: 'profile' | 'addresses' | 'wishlist' | 'following' | 'orders';
     title: string;
 }>();
 </script>

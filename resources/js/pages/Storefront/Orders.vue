@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { sessionPath, useI18n } from '@/i18n';
+import CustomerPage from '@/storefront/components/CustomerPage.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import { submitDemo, type StoreQuote } from './demo';
 
@@ -12,12 +13,16 @@ interface Order {
     attempt: string;
     total: number;
     address: string;
+    created_at: string;
     expires_at: string;
     stores: StoreQuote[];
 }
 defineProps<{ orders: Order[]; previous: string | null; next: string | null }>();
 const { locale, t, formatMoney } = useI18n();
 const money = (amount: number) => formatMoney({ amount, currency: 'MYR' });
+const date = (iso: string) => new Date(iso).toLocaleString(locale.value, {
+    dateStyle: 'medium', timeStyle: 'short',
+});
 const busy = ref(false);
 const error = ref('');
 const labels: Record<string, () => string> = {
@@ -36,7 +41,7 @@ const labels: Record<string, () => string> = {
     fail: () => t('demo.fail'),
     cancel: () => t('demo.cancel'),
 };
-const scenarios = ['approve', 'decline', 'offline', 'wait', 'fail', 'cancel'];
+const scenarios = ['decline', 'offline', 'wait', 'fail'];
 async function pay(order: Order, scenario: string) {
     if (busy.value) return;
     busy.value = true;
@@ -54,36 +59,62 @@ async function pay(order: Order, scenario: string) {
 
 <template>
     <Head :title="t('demo.orders')" />
-    <main class="mx-auto max-w-4xl space-y-6 px-gutter py-section">
-        <h1 class="font-[family-name:var(--nx-font-display)] text-4xl">{{ t('demo.orders') }}</h1>
-        <p class="text-fg-muted">{{ t('demo.notice') }}</p>
-        <article v-for="order in orders" :id="order.id" :key="order.id" class="space-y-5 rounded-3xl border border-current/15 p-5 sm:p-8">
-            <header class="flex flex-wrap justify-between gap-3">
-                <h2 class="text-xl font-semibold" role="status">{{ labels[order.status]?.() }}</h2>
-                <bdi class="font-mono text-sm">{{ order.id }}</bdi>
-            </header>
-            <p dir="auto">{{ order.address }}</p>
-            <section v-for="store in order.stores" :key="store.shop" class="space-y-2 border-t border-current/15 pt-4">
-                <h3 class="flex justify-between font-semibold">{{ store.shop }} <bdi>{{ money(store.goods) }}</bdi></h3>
-                <p v-for="line in store.lines" :key="line.sku">{{ line.title }} · {{ line.sku }} · {{ line.qty }} × {{ money(line.price) }}</p>
-                <p class="flex justify-between text-fg-muted">{{ t('storefront.basket.shipping') }} <bdi>{{ money(store.fee ?? 0) }}</bdi></p>
-            </section>
-            <p class="flex justify-between text-xl font-semibold">{{ t('storefront.basket.total') }} <bdi>{{ money(order.total) }}</bdi></p>
-            <template v-if="['pending', 'processing', 'declined', 'unavailable'].includes(order.status)">
-                <p>{{ t('demo.until') }} <time :datetime="order.expires_at">{{ new Date(order.expires_at).toLocaleString(locale) }}</time></p>
-                <div class="flex flex-wrap gap-3">
-                    <button v-for="scenario in order.status === 'processing' ? ['cancel'] : scenarios" :key="scenario"
-                        :disabled="busy" class="rounded-full border px-4 py-3 font-semibold disabled:opacity-50"
-                        :class="{ 'bg-accent text-on-accent': scenario === 'approve' }"
-                        @click="pay(order, scenario)">{{ labels[scenario]?.() }}</button>
+    <CustomerPage current="orders" :title="t('demo.orders')">
+        <template #actions>
+            <Link class="font-semibold text-accent underline" :href="sessionPath(locale, 'categories')">{{ t('storefront.basket.browse') }}</Link>
+        </template>
+        <p class="text-sm text-fg-muted">{{ t('demo.notice') }}</p>
+        <div v-if="!orders.length" class="rounded-3xl border border-border-subtle bg-surface px-6 py-16 text-center">
+            <svg class="mx-auto mb-5 size-14 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <path d="M3 6l9-4 9 4v12l-9 4-9-4Z M3 6l9 4 9-4M12 10v12M8 4l9 4" stroke-linejoin="round" />
+            </svg>
+            <h2 class="text-2xl font-semibold">{{ t('demo.empty') }}</h2>
+            <p class="mt-2 text-fg-muted">{{ t('demo.emptyHelp') }}</p>
+        </div>
+        <article v-for="order in orders" :id="order.id" :key="order.id" class="scroll-mt-6 rounded-3xl border border-border-subtle bg-surface p-5 sm:p-8">
+            <header class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-sm text-fg-muted"><time :datetime="order.created_at">{{ date(order.created_at) }}</time></p>
+                    <h2 class="mt-1 text-xl font-semibold">{{ t('demo.order') }} <bdi>#{{ order.id.slice(0, 8).toUpperCase() }}</bdi></h2>
                 </div>
+                <span class="rounded-full bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">{{ labels[order.status]?.() }}</span>
+            </header>
+            <details class="my-5 border-y border-border-subtle py-4" :open="['pending', 'declined', 'unavailable', 'processing'].includes(order.status)">
+                <summary class="cursor-pointer font-semibold">{{ t(order.status === 'paid' ? 'demo.receipt' : 'demo.details') }}</summary>
+                <p class="mt-4 font-mono text-xs break-all text-fg-muted"><bdi>{{ order.id }}</bdi></p>
+                <section v-for="store in order.stores" :key="store.shop" class="mt-5 space-y-3">
+                    <h3 class="flex justify-between gap-3 font-semibold"><bdi>{{ store.shop }}</bdi> <bdi>{{ money(store.goods) }}</bdi></h3>
+                    <div v-for="line in store.lines" :key="line.sku" class="flex flex-wrap justify-between gap-2">
+                        <div class="min-w-0 break-words">
+                            <p dir="auto">{{ line.title }}</p>
+                            <bdi class="text-sm text-fg-muted">{{ line.sku }}</bdi>
+                        </div>
+                        <bdi>{{ line.qty }} × {{ money(line.price) }}</bdi>
+                    </div>
+                    <p class="flex justify-between gap-3 text-sm text-fg-muted">{{ t('storefront.basket.shipping') }} <bdi>{{ money(store.fee ?? 0) }}</bdi></p>
+                </section>
+                <h3 class="mt-6 font-semibold">{{ t('storefront.basket.address') }}</h3>
+                <p class="mt-1 break-words text-fg-muted" dir="auto">{{ order.address }}</p>
+            </details>
+            <p class="flex justify-between gap-4 text-xl font-semibold">{{ t('storefront.basket.total') }} <bdi>{{ money(order.total) }}</bdi></p>
+            <section v-if="['pending', 'processing', 'declined', 'unavailable'].includes(order.status)" class="mt-6 space-y-4">
+                <p class="text-sm text-fg-muted">{{ t('demo.until') }} <time :datetime="order.expires_at">{{ date(order.expires_at) }}</time></p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button v-if="order.status !== 'processing'" :disabled="busy" class="rounded-full bg-accent px-6 py-3 font-semibold text-on-accent disabled:opacity-50" @click="pay(order, 'approve')">{{ t('demo.approve') }}</button>
+                    <button :disabled="busy" class="px-3 py-3 underline" @click="pay(order, 'cancel')">{{ t('demo.cancel') }}</button>
+                </div>
+                <details v-if="order.status !== 'processing'">
+                    <summary class="cursor-pointer text-sm font-semibold">{{ t('demo.scenarios') }}</summary>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button v-for="scenario in scenarios" :key="scenario" :disabled="busy" class="rounded-full border border-border-subtle px-4 py-3 text-sm" @click="pay(order, scenario)">{{ labels[scenario]?.() }}</button>
+                    </div>
+                </details>
                 <a v-if="error === order.id" role="alert" class="underline" href="">{{ t('demo.refresh') }}</a>
-            </template>
+            </section>
         </article>
-        <nav class="flex gap-5 underline">
+        <nav v-if="previous || next" class="flex gap-5 underline">
             <Link v-if="previous" :href="previous">{{ t('demo.previous') }}</Link>
             <Link v-if="next" :href="next">{{ t('demo.next') }}</Link>
-            <Link :href="sessionPath(locale, 'categories')">{{ t('storefront.basket.browse') }}</Link>
         </nav>
-    </main>
+    </CustomerPage>
 </template>

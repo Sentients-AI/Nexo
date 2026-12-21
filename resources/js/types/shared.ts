@@ -9,6 +9,7 @@ export type { Alternates, Direction, Locale };
 export interface SharedProps {
     cart?: { count: number };
     choices?: { id: string; sku: string; price: number; max: number }[];
+    canViewOrders?: boolean;
     signedIn: boolean;
     storeFollowToken?: string | null;
     wishlistSaved?: boolean;

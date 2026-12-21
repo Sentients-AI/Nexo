@@ -118,5 +118,11 @@ it('places once, validates shipping and settles holds exactly once', function (s
     expect(DB::table('stock_levels')->value('reserved'))->toBe(0)
         ->and(DB::table('stock_levels')->value('on_hand'))->toBe($remaining)
         ->and(DB::table('demo_movements')->count())->toBe(2);
-    $this->get('/orders')->assertOk();
+    $this->get('/orders')->assertOk()->assertInertia(fn (Assert $p) => $p
+        ->where('canViewOrders', true)
+        ->where('orders.0.id', $id)
+        ->has('orders.0.created_at'));
+    $this->actingAs(User::factory()->create())->get('/orders')->assertInertia(fn (Assert $p) => $p->has('orders', 0));
+    config(['cart.simulator' => false]);
+    $this->get('/cart')->assertInertia(fn (Assert $p) => $p->where('canViewOrders', false));
 })->with([['approve', 3], ['cancel', 5], ['wait', 5], ['fail', 5]]);

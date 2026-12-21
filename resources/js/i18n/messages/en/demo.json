@@ -20,5 +20,11 @@
     "cancel": "Cancel order",
     "until": "Reserved until",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "empty": "No orders yet",
+    "emptyHelp": "Your orders and receipts will appear here after checkout.",
+    "order": "Order",
+    "receipt": "View receipt",
+    "details": "Order details",
+    "scenarios": "Test other payment outcomes"
 }

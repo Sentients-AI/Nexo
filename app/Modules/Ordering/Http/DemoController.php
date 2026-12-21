@@ -47,6 +47,7 @@ final class DemoController
         $user = $this->customer($request);
         $orders = DB::table('demo_orders')->where('user_id', $user)->latest()->orderByDesc('id')->paginate(10, ['id', 'status', 'total', 'address', 'expires_at', 'created_at']);
         foreach ($orders as $order) {
+            $order->created_at = Carbon::parse($order->created_at)->toIso8601String();
             $order->attempt = (string) Str::uuid();
             $order->expires_at = Carbon::parse($order->expires_at)->toIso8601String();
             $order->stores = DB::table('demo_vendor_orders')->where('order_id', $order->id)->pluck('snapshot')->map(static fn (string $json) => json_decode($json, true, 512, JSON_THROW_ON_ERROR));

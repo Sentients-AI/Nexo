@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordering\Contracts;
 
+use App\Modules\Ordering\Application\DemoCheckout;
 use App\Modules\Ordering\Application\ShoppingCart;
 use Illuminate\Http\Request;
 
@@ -24,6 +25,16 @@ final readonly class CartSession
     public function choices(Request $request): array
     {
         return $request->routeIs('*.storefront.product') ? $this->cart->choices((string) $request->route('publicId')) : [];
+    }
+
+    public function canViewOrders(Request $request): bool
+    {
+        $user = $request->user('web');
+
+        return DemoCheckout::enabled()
+            && ! $request->user('staff')
+            && $user?->hasVerifiedEmail() === true
+            && $user->getAttribute('platform_role') === null;
     }
 
     public function count(Request $request): int

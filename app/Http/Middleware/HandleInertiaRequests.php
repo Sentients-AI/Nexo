@@ -35,6 +35,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'needsVerification' => fn (): bool => $request->user()?->hasVerifiedEmail() === false,
             'choices' => fn (): array => app(CartSession::class)->choices($request),
+            'canViewOrders' => fn (): bool => app(CartSession::class)->canViewOrders($request),
             'cart' => fn (): array => ['count' => app(CartSession::class)->count($request)],
             'signedIn' => fn (): bool => $request->user() !== null,
             'storeFollowToken' => fn (): ?string => $this->storeFollowToken($request),
