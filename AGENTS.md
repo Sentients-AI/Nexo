@@ -6,6 +6,15 @@ Inertia and TypeScript (ADR-0008). One owner maintains it.
 
 ## Before you start
 
+- Read [PROGRESS.md](PROGRESS.md) first for project status and owner holds.
+  After fetching main, review commits since its checkpoint and inspect only
+  relevant code and decisions unless the task requires a broader review.
+  This note does not override accepted ADRs or the checks below.
+- When finishing a task or feature, update PROGRESS.md in the same change.
+  Record the completed scope, remaining work and any blockers. Keep branch
+  work separate from verified main until integration is confirmed. Reconcile
+  the checkpoint on the next update without creating a bookkeeping loop.
+
 - Check the toolchain with `php -v`, `composer -V` and `node -v`. If one is
   missing, report it to the owner. Install tools and packages only with the
   owner's approval; Laravel Boost is not used.
