@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `eba06f2` (demo fulfilment).
-Start here. Check later commits with `git log --oneline eba06f2..origin/main`.
+Last reviewed against `origin/main` at `f6ad0f9` (project progress).
+Start here. Check later commits with `git log --oneline f6ad0f9..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -9,9 +9,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
-- **Open maintenance** — Vite 8.3.7. Main locks 8.3.6. The local
-  `codex/vite-8.3.7` lockfile edit is incomplete. Repair it before installing,
-  verify only Vite changed, run checks, push and verify CI.
+- **Awaiting integration** — `codex/vite-8.3.7` updates only Vite in the lockfile.
+  Main locks 8.3.6. Local install, build, typecheck, 298 tests and production
+  audit passed. Five moderate development dependency findings remain.
 - **Remaining fulfilment work** — shipping configuration and tracking timelines outside the isolated demo.
 
 ## Implemented on main
