@@ -37,7 +37,7 @@ export function homePath(locale: Locale): string {
     return locale === FALLBACK_LOCALE ? '/' : `/${locale}`;
 }
 
-export function sessionPath(locale: Locale, action: 'orders' | 'cart' | 'checkout' | 'login' | 'logout' | 'register' | 'verify-email' | 'forgot-password' | 'reset-password' | 'profile' | 'addresses' | 'following' | 'wishlist' | 'categories' | 'stores'): string {
+export function sessionPath(locale: Locale, action: 'vendor' | 'vendor/orders' | 'vendor/products' | 'orders' | 'cart' | 'checkout' | 'login' | 'logout' | 'register' | 'verify-email' | 'forgot-password' | 'reset-password' | 'profile' | 'addresses' | 'following' | 'wishlist' | 'categories' | 'stores'): string {
     return locale === FALLBACK_LOCALE ? '/' + action : '/' + locale + '/' + action;
 }
 

@@ -1,0 +1,17 @@
+{
+    "ready": "Awaiting fulfilment",
+    "pending": "Awaiting payment",
+    "cancelled": "Cancelled",
+    "time": "Malaysia time · All-time counts",
+    "status": "Status",
+    "all": "All statuses",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply filters",
+    "reset": "Reset",
+    "invalid": "Check the date range and status.",
+    "latest": "Recent orders",
+    "results": "Order list",
+    "view": "View all orders",
+    "empty": "No matching orders."
+}

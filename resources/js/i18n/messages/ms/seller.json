@@ -1,0 +1,17 @@
+{
+    "ready": "Menunggu pemenuhan",
+    "pending": "Menunggu bayaran",
+    "cancelled": "Dibatalkan",
+    "time": "Waktu Malaysia · Jumlah sepanjang masa",
+    "status": "Status",
+    "all": "Semua status",
+    "from": "Dari",
+    "to": "Hingga",
+    "apply": "Tapis",
+    "reset": "Tetapkan semula",
+    "invalid": "Semak julat tarikh dan status.",
+    "latest": "Pesanan terkini",
+    "results": "Senarai pesanan",
+    "view": "Lihat semua pesanan",
+    "empty": "Tiada pesanan sepadan."
+}

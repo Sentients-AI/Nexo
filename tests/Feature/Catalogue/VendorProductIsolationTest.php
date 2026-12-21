@@ -174,3 +174,42 @@ it('enforces product image ownership, dimensions and position on raw writes', fu
         expect(fn () => DB::table('product_images')->insert($change + ['path' => 'two.webp'] + $row))->toThrow(QueryException::class);
     }
 });
+
+it('scopes the dashboard, shipping data and filters to the current membership', function (string $role, bool $shipping): void {
+    config(['cart.simulator' => true]);
+    $viewer = User::factory()->create();
+    $buyer = User::factory()->create();
+    $member = insertProductReader($viewer, $this->vendorId, $role);
+    $id = (string) Str::uuid();
+    DB::table('demo_orders')->insert([
+        'id' => $id, 'user_id' => $buyer->id, 'checkout_key' => (string) Str::uuid(),
+        'address' => 'Demo street', 'status' => 'paid', 'total' => 9900,
+        'created_at' => '2026-12-20 18:30:00', 'expires_at' => '2026-12-20 18:45:00',
+    ]);
+    foreach ([$this->vendorId, $this->otherVendorId] as $vendor) {
+        DB::table('demo_vendor_orders')->insert([
+            'vendor_id' => $vendor, 'order_id' => $id, 'status' => 'awaiting_fulfilment',
+            'snapshot' => json_encode(['goods' => $vendor === $this->vendorId ? 1000 : 7300,
+                'fee' => 800, 'lines' => [['sku' => $vendor === $this->vendorId ? 'OWN' : 'OTHER']]], JSON_THROW_ON_ERROR),
+        ]);
+    }
+    $this->actingAs($viewer)->get('/vendor?vendor_id='.$this->otherVendorId)
+        ->assertOk()->assertInertia(fn (Assert $p) => $p->component('Vendor/Orders')
+        ->where('dashboard', true)->where('counts.awaiting_fulfilment', 1)
+        ->has('orders', 1)->where('orders.0.total', 1800)->where('orders.0.address', null)
+        ->where('orders.0.lines.0.sku', 'OWN')->missing('orders.0.order_id'));
+    $this->get('/ms/vendor/orders?from=2026-12-21&to=2026-12-21&status=awaiting_fulfilment')
+        ->assertInertia(fn (Assert $p) => $p->has('orders', 1)
+            ->where('orders.0.address', $shipping ? 'Demo street' : null));
+    $this->get('/ar/vendor/orders?status=cancelled')->assertInertia(fn (Assert $p) => $p->has('orders', 0));
+    $this->get('/vendor/orders?to=2026-12-20')->assertInertia(fn (Assert $p) => $p->has('orders', 0));
+    DB::table('vendor_members')->where('id', $member)->update(['status' => 'deactivated', 'deactivated_at' => now()]);
+    $this->get('/vendor/orders')->assertForbidden();
+})->with([['manager', true], ['fulfilment', true], ['support', false], ['finance', false]]);
+
+it('does not expose the demo order list outside the simulator', function (): void {
+    $viewer = User::factory()->create();
+    insertProductReader($viewer, $this->vendorId, 'owner');
+    $this->get('/vendor/orders')->assertRedirect('/login');
+    $this->actingAs($viewer)->get('/vendor/orders')->assertNotFound();
+});

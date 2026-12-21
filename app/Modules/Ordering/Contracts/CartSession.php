@@ -27,6 +27,11 @@ final readonly class CartSession
         return $request->routeIs('*.storefront.product') ? $this->cart->choices((string) $request->route('publicId')) : [];
     }
 
+    public function ordersEnabled(): bool
+    {
+        return DemoCheckout::enabled();
+    }
+
     public function canViewOrders(Request $request): bool
     {
         $user = $request->user('web');

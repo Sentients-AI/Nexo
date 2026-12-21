@@ -15,6 +15,7 @@ use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
 use App\Modules\Ordering\Http\CartController;
 use App\Modules\Ordering\Http\DemoController;
+use App\Modules\Ordering\Http\VendorOrdersController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
@@ -67,6 +68,8 @@ LocalizedRoutes::group(function () {
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
         ->name('storefront.product');
     Route::middleware('vendor.context')->prefix('vendor')->name('vendor.')->group(function (): void {
+        Route::get('/', VendorOrdersController::class)->name('dashboard');
+        Route::get('/orders', VendorOrdersController::class)->name('orders.index');
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/{vendorProduct}', [ProductController::class, 'show'])
             ->where('vendorProduct', '[0-7][0-9A-HJKMNP-TV-Z]{25}')

@@ -1,12 +1,8 @@
 <script setup lang="ts">
-// Vendor dashboard frame, static for now: no auth, no vendor context and no
-// routes behind the menu yet (those wait on ADR-0011, M6). Menu items with
-// no page are shown as "coming soon" text rather than links that 404.
-//
 // Sidebar on wide screens, a scrolling row under the header on narrow ones.
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { useI18n } from '@/i18n';
+import { sessionPath, useI18n } from '@/i18n';
 import LocaleSwitcher from '@/shared/layout/LocaleSwitcher.vue';
 import SkipLink from '@/shared/layout/SkipLink.vue';
 import ToastRegion from '@/shared/ui/ToastRegion.vue';
@@ -16,9 +12,16 @@ interface MenuItem {
     href?: string;
 }
 
-const props = withDefaults(defineProps<{ current?: MenuItem['key'] }>(), { current: 'dashboard' });
+const props = withDefaults(defineProps<{ current?: MenuItem['key']; products?: boolean }>(), { current: 'dashboard' });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const page = usePage();
+function destination(key: MenuItem['key']) {
+    if (key === 'products' && (props.products || props.current === 'products')) return sessionPath(locale.value, 'vendor/products');
+    if (!page?.props?.vendorOrdersEnabled && props.current !== 'orders' && !props.products) return;
+    if (key === 'dashboard') return sessionPath(locale.value, 'vendor');
+    if (key === 'orders') return sessionPath(locale.value, 'vendor/orders');
+}
 
 // VJ-1…VJ-7. An item gets an href when its page exists.
 const MENU: readonly MenuItem[] = [
@@ -32,7 +35,7 @@ const MENU: readonly MenuItem[] = [
 ];
 
 const items = computed(() =>
-    MENU.map((item) => ({ ...item, label: t(`vendor.nav.${item.key}`), isCurrent: item.key === props.current })),
+    MENU.map((item) => ({ ...item, href: destination(item.key), label: t(`vendor.nav.${item.key}`), isCurrent: item.key === props.current })),
 );
 </script>
 
@@ -42,7 +45,7 @@ const items = computed(() =>
 
         <header class="border-b border-border-subtle bg-surface">
             <div class="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-gutter py-2">
-                <span class="text-base font-semibold tracking-tight text-fg">Nexo</span>
+                <Link :href="sessionPath(locale, 'categories')" class="text-base font-semibold tracking-tight text-fg">Nexo</Link>
                 <span class="text-sm text-fg-muted">{{ t('vendor.layout.title') }}</span>
 
                 <div class="ms-auto">
