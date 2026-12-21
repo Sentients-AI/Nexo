@@ -35,7 +35,7 @@ it('requires vendor context before binding every vendor HTTP route', function ()
         [$controller, $action, $methods] = $expected[$route->getName()];
         expect($context !== false && $bindings !== false && $context < $bindings)->toBeTrue()
             ->and($route->getControllerClass())->toBe($controller)
-            ->and($route->getActionMethod())->toBe($action)
+            ->and($route->getAction('uses'))->toBe($controller.'@'.$action)
             ->and($route->methods())->toBe($methods);
     }
 });
