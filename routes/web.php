@@ -29,6 +29,7 @@ LocalizedRoutes::group(function () {
     Route::get('/checkout', [CartController::class, 'show'])->name('checkout');
     Route::post('/checkout', [DemoController::class, 'place'])->middleware('throttle:30,1')->name('checkout.place');
     Route::get('/orders', [DemoController::class, 'orders'])->name('orders');
+    Route::post('/orders/delivery', [DemoController::class, 'delivery'])->middleware('throttle:30,1')->name('orders.delivery');
     Route::post('/orders/{order}/payment', [DemoController::class, 'pay'])->whereUuid('order')->middleware('throttle:30,1')->name('orders.pay');
     Route::post('/cart', [CartController::class, 'change'])->name('cart.add');
     Route::match(['PATCH', 'DELETE'], '/cart/{line}', [CartController::class, 'change'])->whereNumber('line')->name('cart.change');

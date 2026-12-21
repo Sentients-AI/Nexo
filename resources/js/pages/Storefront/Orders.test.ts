@@ -40,3 +40,23 @@ it('links an empty Arabic account back to shopping', async () => {
     expect(page.find('a[href="/ar/categories"]').exists()).toBe(true);
     expect(page.find('article').exists()).toBe(false);
 });
+
+it('opens shipped receipts and lets the customer back out before confirming', async () => {
+    await activateLocale('en');
+    const store = { ...order.stores[0]!, status: 'shipped', deliveryToken: 'sample' };
+    const page = mount(Orders, { props: { ...props, orders: [{ ...order, stores: [store] }] } });
+    expect(page.get('details').attributes('open')).toBeDefined();
+    await page.get('button').trigger('click');
+    expect(page.text()).toContain('Has this shipment arrived?');
+    await page.findAll('button')[1]!.trigger('click');
+    expect(page.get('button').text()).toBe('Confirm delivery');
+});
+
+it('displays the confirmation source and time without another action', async () => {
+    await activateLocale('en');
+    const store = { ...order.stores[0]!, status: 'delivered', delivery: { actor: 'system' as const, time: order.created_at } };
+    const page = mount(Orders, { props: { ...props, orders: [{ ...order, stores: [store] }] } });
+    expect(page.get('section[role=status]').text()).toContain('Automatically confirmed');
+    expect(page.get('section[role=status] time').attributes('datetime')).toBe(order.created_at);
+    expect(page.find('button').exists()).toBe(false);
+});

@@ -120,3 +120,9 @@ DB::transaction(function () use ($key, $holds, $vendor, $order): void {
 });
 rejectedWrite(fn () => DB::table('demo_refunds')->insert($key + ['amount' => 900]), 1062);
 verifyDemo(DB::table('stock_levels')->value('on_hand') === 1, 'Missing stock return');
+
+$delivery = $key + ['actor' => 'system', 'confirmed_at' => now()];
+rejectedWrite(fn () => DB::table('demo_deliveries')->insert(['vendor_id' => $other] + $delivery), 1452);
+rejectedWrite(fn () => DB::table('demo_deliveries')->insert(['actor' => 'buyer'] + $delivery), 4025);
+DB::table('demo_deliveries')->insert($delivery);
+rejectedWrite(fn () => DB::table('demo_deliveries')->insert($delivery), 1062);
