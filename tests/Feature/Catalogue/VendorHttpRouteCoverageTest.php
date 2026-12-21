@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
+use App\Modules\Ordering\Http\VendorOrdersController;
 use App\Modules\Vendors\Http\Middleware\RequireVendorContext;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Router;
@@ -14,23 +15,27 @@ it('requires vendor context before binding every vendor HTTP route', function ()
     );
     $expected = [];
     foreach (['en', 'ar', 'ms'] as $locale) {
+        $expected[$locale.'.vendor.dashboard'] = [VendorOrdersController::class, '__invoke', ['GET', 'HEAD']];
+        $expected[$locale.'.vendor.orders.index'] = [VendorOrdersController::class, '__invoke', ['GET', 'HEAD']];
         foreach (['index', 'show', 'upload', 'preview', 'remove'] as $action) {
-            $expected[] = $locale.'.vendor.products.'.$action;
+            $expected[$locale.'.vendor.products.'.$action] = [ProductController::class, $action, match ($action) {
+                'upload' => ['POST'],
+                'remove' => ['DELETE'],
+                default => ['GET', 'HEAD'],
+            }];
         }
     }
-    expect($routes->map(fn ($route) => $route->getName())->sort()->values()->all())->toBe(collect($expected)->sort()->values()->all())
+    expect($routes->map(fn ($route) => $route->getName())->sort()->values()->all())->toBe(collect($expected)->keys()->sort()->values()->all())
         ->and($router->getBindingCallback('vendorProduct'))->not->toBeNull();
 
     foreach ($routes as $route) {
         $middleware = $router->gatherRouteMiddleware($route);
         $context = array_search(RequireVendorContext::class, $middleware, true);
         $bindings = array_search(SubstituteBindings::class, $middleware, true);
+        [$controller, $action, $methods] = $expected[$route->getName()];
         expect($context !== false && $bindings !== false && $context < $bindings)->toBeTrue()
-            ->and($route->getControllerClass())->toBe(ProductController::class)
-            ->and($route->methods())->toBe(match ($route->getActionMethod()) {
-                'upload' => ['POST'],
-                'remove' => ['DELETE'],
-                default => ['GET', 'HEAD'],
-            });
+            ->and($route->getControllerClass())->toBe($controller)
+            ->and($route->getActionMethod())->toBe($action)
+            ->and($route->methods())->toBe($methods);
     }
 });
