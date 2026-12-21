@@ -107,3 +107,16 @@ DB::transaction(function () use ($holds, $order, $variantId): void {
     $holds->finish($order['id'], true);
 });
 verifyDemo(DB::table('stock_levels')->value('on_hand') === 0 && DB::table('demo_movements')->count() === 2, 'Duplicate movement');
+
+$key = ['order_id' => $order['id'], 'vendor_id' => $vendor];
+DB::table('demo_vendor_orders')->insert($key + ['snapshot' => '{}', 'status' => 'awaiting_fulfilment']);
+$event = $key + ['user_id' => $user, 'previous' => 'awaiting_fulfilment', 'status' => 'cancelled', 'reason' => 'Demo'];
+rejectedWrite(fn () => DB::table('demo_fulfilment_events')->insert(['vendor_id' => $other] + $event), 1452);
+DB::table('demo_fulfilment_events')->insert($event);
+rejectedWrite(fn () => DB::table('demo_fulfilment_events')->insert($event), 1062);
+DB::transaction(function () use ($key, $holds, $vendor, $order): void {
+    $holds->restoreStore($order['id'], $vendor);
+    DB::table('demo_refunds')->insert($key + ['amount' => 900]);
+});
+rejectedWrite(fn () => DB::table('demo_refunds')->insert($key + ['amount' => 900]), 1062);
+verifyDemo(DB::table('stock_levels')->value('on_hand') === 1, 'Missing stock return');

@@ -1,0 +1,15 @@
+{
+    "processing": "Processing",
+    "shipped": "Shipped",
+    "tracking": "Tracking number",
+    "refunded": "Simulated refund",
+    "reason": "Cancellation reason visible to the customer",
+    "refund": "Refund including shipping",
+    "carrier": "Carrier",
+    "confirm": "Confirm cancellation",
+    "ship": "Mark as shipped",
+    "start": "Start processing",
+    "keep": "Keep order",
+    "cancel": "Cancel store order",
+    "error": "Refresh to review the latest order before retrying."
+}

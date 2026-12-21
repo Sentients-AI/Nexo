@@ -1,0 +1,15 @@
+{
+    "processing": "Sedang diproses",
+    "shipped": "Telah dihantar",
+    "tracking": "Nombor penjejakan",
+    "refunded": "Bayaran balik simulasi",
+    "reason": "Sebab pembatalan yang boleh dilihat pelanggan",
+    "refund": "Bayaran balik termasuk penghantaran",
+    "carrier": "Kurier",
+    "confirm": "Sahkan pembatalan",
+    "ship": "Tandakan sebagai dihantar",
+    "start": "Mula memproses",
+    "keep": "Kekalkan pesanan",
+    "cancel": "Batalkan pesanan kedai",
+    "error": "Muat semula untuk menyemak pesanan sebelum mencuba lagi."
+}

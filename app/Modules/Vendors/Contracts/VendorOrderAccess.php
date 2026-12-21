@@ -17,7 +17,7 @@ final readonly class VendorOrderAccess
 {
     public function __construct(private Users $users) {}
 
-    /** @return array{name:string,products:bool,fulfil:bool} */
+    /** @return array{name:string,products:bool,fulfil:bool,cancel:bool} */
     public function authorize(VendorContext $context): array
     {
         abort_if(DB::transactionLevel() === 0 || ! Permission::ViewOrders->allows($context->role), 403);
@@ -38,6 +38,7 @@ final readonly class VendorOrderAccess
         return [
             'name' => $vendor->name,
             'products' => $vendor->status === VendorStatus::Approved && Permission::ReadProducts->allows($context->role),
+            'cancel' => Permission::CancelOrders->allows($context->role),
             'fulfil' => Permission::FulfilOrders->allows($context->role),
         ];
     }

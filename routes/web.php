@@ -69,6 +69,7 @@ LocalizedRoutes::group(function () {
         ->name('storefront.product');
     Route::middleware('vendor.context')->prefix('vendor')->name('vendor.')->group(function (): void {
         Route::get('/', VendorOrdersController::class)->name('dashboard');
+        Route::post('/orders', [VendorOrdersController::class, 'transition'])->middleware('throttle:30,1')->name('orders.transition');
         Route::get('/orders', VendorOrdersController::class)->name('orders.index');
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/{vendorProduct}', [ProductController::class, 'show'])

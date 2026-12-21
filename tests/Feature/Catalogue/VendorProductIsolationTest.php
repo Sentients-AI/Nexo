@@ -213,3 +213,47 @@ it('does not expose the demo order list outside the simulator', function (): voi
     $this->get('/vendor/orders')->assertRedirect('/login');
     $this->actingAs($viewer)->get('/vendor/orders')->assertNotFound();
 });
+
+it('ships and refunds independently with one stock return and a customer-visible history', function (): void {
+    config(['cart.simulator' => true]);
+    $customer = User::factory()->create();
+    $manager = User::factory()->create();
+    $worker = User::factory()->create();
+    $other = User::factory()->create();
+    insertProductReader($manager, $this->vendorId, 'manager');
+    insertProductReader($worker, $this->vendorId, 'fulfilment');
+    insertProductReader($other, $this->otherVendorId, 'owner');
+    $id = (string) Str::uuid();
+    DB::table('demo_orders')->insert(['id' => $id, 'user_id' => $customer->id, 'checkout_key' => (string) Str::uuid(), 'address' => 'Demo street', 'status' => 'paid', 'total' => 3600, 'expires_at' => now()]);
+    foreach ([$this->vendorId, $this->otherVendorId] as $vendor) {
+        $variant = DB::table('variants')->insertGetId(['vendor_id' => $vendor, 'product_id' => DB::table('products')->where('vendor_id', $vendor)->value('id'), 'public_id' => (string) Str::ulid(), 'sku' => 'SKU-'.$vendor, 'price_minor' => 1000, 'weight_grams' => 50]);
+        DB::table('stock_levels')->insert(['variant_id' => $variant, 'vendor_id' => $vendor, 'on_hand' => 2]);
+        DB::table('demo_holds')->insert(['order_id' => $id, 'variant_id' => $variant, 'qty' => 1, 'status' => 'consumed']);
+        DB::table('demo_vendor_orders')->insert(['order_id' => $id, 'vendor_id' => $vendor, 'status' => 'awaiting_fulfilment', 'snapshot' => json_encode(['goods' => 1000, 'fee' => 800, 'lines' => []], JSON_THROW_ON_ERROR)]);
+    }
+    $url = '/vendor/orders';
+    $token = fn (User $user) => $this->actingAs($user)->get($url)->assertOk()->viewData('page')['props']['orders'][0]['token'];
+    $first = $token($manager);
+    $cancel = ['token' => $first, 'status' => 'cancelled', 'reason' => 'Damaged stock'];
+    $this->actingAs($other)->postJson($url, $cancel)->assertNotFound();
+    $this->actingAs($worker)->postJson($url, $cancel)->assertForbidden();
+    $this->actingAs($manager)->postJson($url, ['token' => $first, 'status' => 'cancelled'])->assertUnprocessable();
+    $this->postJson($url, $cancel)->assertOk();
+    $this->postJson($url, $cancel)->assertStatus(409);
+    $second = $token($other);
+    $ship = ['status' => 'shipped', 'carrier' => 'Demo Post', 'tracking' => 'T123'];
+    $this->postJson($url, ['token' => $second] + $ship)->assertStatus(409);
+    $this->postJson($url, ['token' => $second, 'status' => 'processing'])->assertOk();
+    $processing = $token($other);
+    $this->postJson($url, ['token' => $processing, 'status' => 'shipped'])->assertUnprocessable();
+    $this->postJson($url, ['token' => $processing] + $ship)->assertOk();
+    $this->postJson($url, ['token' => $processing] + $cancel)->assertStatus(409);
+    expect(DB::table('demo_refunds')->count())->toBe(1)
+        ->and(DB::table('demo_refunds')->value('amount'))->toBe(1800)
+        ->and(DB::table('stock_levels')->where('vendor_id', $this->vendorId)->value('on_hand'))->toBe(3)
+        ->and(DB::table('stock_levels')->where('vendor_id', $this->otherVendorId)->value('on_hand'))->toBe(2)
+        ->and(DB::table('demo_fulfilment_events')->count())->toBe(3);
+    $this->actingAs($customer)->get('/orders')->assertInertia(fn (Assert $p) => $p->where('orders.0.status', 'paid')
+        ->where('orders.0.stores', fn ($stores) => collect($stores)->firstWhere('status', 'shipped')['events'][1]['tracking'] === 'T123'
+            && collect($stores)->firstWhere('status', 'cancelled')['refund'] === 1800));
+});

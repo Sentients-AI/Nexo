@@ -53,3 +53,31 @@ it('shows localized empty results and clear filters in Arabic', async () => {
     expect(page.get('form a').attributes('href')).toBe('/ar/vendor/orders');
     expect(page.text()).not.toContain('seller.empty');
 });
+
+it('requires both shipping fields and hides cancellation from fulfilment staff', async () => {
+    await activateLocale('en');
+    const page = mount(Orders, { props: { ...props, dashboard: false,
+        orders: [{ ...props.orders[0]!, token: 'sample', status: 'processing', canCancel: false }],
+    } });
+    const form = page.get('details form');
+    expect(form.findAll('button')).toHaveLength(1);
+    expect(form.get('button').attributes('disabled')).toBeDefined();
+    const [carrier, tracking] = form.findAll('input');
+    await carrier!.setValue('Demo Post');
+    expect(form.get('button').attributes('disabled')).toBeDefined();
+    await tracking!.setValue('12345');
+    expect(form.get('button').attributes('disabled')).toBeUndefined();
+});
+
+it('shows the store refund and requires a reason before confirming cancellation', async () => {
+    await activateLocale('en');
+    const page = mount(Orders, { props: { ...props, dashboard: false,
+        orders: [{ ...props.orders[0]!, token: 'sample', canCancel: true }],
+    } });
+    const form = page.get('details form');
+    await form.get('button[type=button]').trigger('click');
+    expect(form.text()).toContain('RM 26.00');
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeDefined();
+    await form.get('textarea').setValue('Damaged');
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeUndefined();
+});

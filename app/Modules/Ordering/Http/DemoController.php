@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Ordering\Http;
 
 use App\Modules\Ordering\Application\DemoCheckout;
+use App\Modules\Ordering\Application\DemoFulfilment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -42,7 +43,7 @@ final class DemoController
         return response()->json(['id' => $order]);
     }
 
-    public function orders(Request $request): Response
+    public function orders(Request $request, DemoFulfilment $fulfilment): Response
     {
         $user = $this->customer($request);
         $orders = DB::table('demo_orders')->where('user_id', $user)->latest()->orderByDesc('id')->paginate(10, ['id', 'status', 'total', 'address', 'expires_at', 'created_at']);
@@ -50,7 +51,11 @@ final class DemoController
             $order->created_at = Carbon::parse($order->created_at)->toIso8601String();
             $order->attempt = (string) Str::uuid();
             $order->expires_at = Carbon::parse($order->expires_at)->toIso8601String();
-            $order->stores = DB::table('demo_vendor_orders')->where('order_id', $order->id)->pluck('snapshot')->map(static fn (string $json) => json_decode($json, true, 512, JSON_THROW_ON_ERROR));
+            $order->stores = DB::table('demo_vendor_orders')->where('order_id', $order->id)->get()->map(static fn ($store) => [
+                ...json_decode($store->snapshot, true, 512, JSON_THROW_ON_ERROR),
+                'status' => $store->status,
+                ...$fulfilment->details($order->id, $store->vendor_id),
+            ]);
         }
 
         return Inertia::render('Storefront/Orders', ['orders' => $orders->items(), 'previous' => $orders->previousPageUrl(), 'next' => $orders->nextPageUrl()]);

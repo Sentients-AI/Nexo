@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { sessionPath, useI18n } from '@/i18n';
+import StoreProgress, { type Progress } from '@/shared/ui/StoreProgress.vue';
 import CustomerPage from '@/storefront/components/CustomerPage.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
 import { submitDemo, type StoreQuote } from './demo';
@@ -15,7 +16,7 @@ interface Order {
     address: string;
     created_at: string;
     expires_at: string;
-    stores: StoreQuote[];
+    stores: (StoreQuote & Progress)[];
 }
 defineProps<{ orders: Order[]; previous: string | null; next: string | null }>();
 const { locale, t, formatMoney } = useI18n();
@@ -84,7 +85,8 @@ async function pay(order: Order, scenario: string) {
                 <p class="mt-4 font-mono text-xs break-all text-fg-muted"><bdi>{{ order.id }}</bdi></p>
                 <section v-for="store in order.stores" :key="store.shop" class="mt-5 space-y-3">
                     <h3 class="flex justify-between gap-3 font-semibold"><bdi>{{ store.shop }}</bdi> <bdi>{{ money(store.goods) }}</bdi></h3>
-                    <div v-for="line in store.lines" :key="line.sku" class="flex flex-wrap justify-between gap-2">
+                    <StoreProgress :progress="store" />
+                    <div v-for="line in store.lines"  :key="line.sku" class="flex flex-wrap justify-between gap-2">
                         <div class="min-w-0 break-words">
                             <p dir="auto">{{ line.title }}</p>
                             <bdi class="text-sm text-fg-muted">{{ line.sku }}</bdi>

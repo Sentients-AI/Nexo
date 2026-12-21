@@ -9,6 +9,11 @@ use Illuminate\Support\Str;
 
 final class DemoProvider
 {
+    public function refundStore(string $order, int $vendor, int $amount): void
+    {
+        DB::table('demo_refunds')->insert(['order_id' => $order, 'vendor_id' => $vendor, 'amount' => $amount]);
+    }
+
     public function simulate(string $order, string $attempt, int $amount, string $scenario): string
     {
         $event = ['order' => $order, 'attempt' => $attempt, 'amount' => $amount, 'currency' => 'MYR', 'event' => (string) Str::uuid(), 'result' => match ($scenario) {

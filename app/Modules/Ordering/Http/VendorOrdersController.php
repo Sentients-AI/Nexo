@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Ordering\Http;
 
 use App\Modules\Ordering\Application\DemoCheckout;
+use App\Modules\Ordering\Application\DemoFulfilment;
+use App\Modules\Ordering\Domain\Fulfilment;
 use App\Modules\Vendors\Contracts\VendorContext;
 use App\Modules\Vendors\Contracts\VendorOrderAccess;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +18,25 @@ use Inertia\Response;
 
 final class VendorOrdersController
 {
+    public function __construct(private readonly DemoFulfilment $fulfilment) {}
+
+    public function transition(Request $request): JsonResponse
+    {
+        abort_unless(DemoCheckout::enabled(), 404);
+        $context = $request->attributes->get(VendorContext::class);
+        abort_unless($context instanceof VendorContext, 403);
+        $data = $request->validate([
+            'token' => 'required|string|max:2048',
+            'status' => 'required|in:processing,shipped,cancelled',
+            'carrier' => 'required_if:status,shipped|nullable|string|max:80',
+            'tracking' => 'required_if:status,shipped|nullable|string|max:100',
+            'reason' => 'required_if:status,cancelled|nullable|string|max:500',
+        ]);
+        $this->fulfilment->apply($context, $data['token'], Fulfilment::from($data['status']), $data['carrier'] ?? null, $data['tracking'] ?? null, $data['reason'] ?? null);
+
+        return response()->json(['updated' => true]);
+    }
+
     public function __invoke(Request $request, VendorOrderAccess $access): Response
     {
         abort_unless(DemoCheckout::enabled(), 404);
@@ -22,7 +44,7 @@ final class VendorOrdersController
         abort_unless($context instanceof VendorContext, 403);
         $dashboard = $request->routeIs('*.vendor.dashboard');
         $filters = $dashboard ? [] : $request->validate([
-            'status' => 'nullable|in:pending_payment,awaiting_fulfilment,cancelled',
+            'status' => 'nullable|in:pending_payment,awaiting_fulfilment,processing,shipped,cancelled',
             'from' => 'nullable|date_format:Y-m-d',
             'to' => 'nullable|date_format:Y-m-d'.($request->filled('from') ? '|after_or_equal:from' : ''),
             'page' => 'nullable|integer|min:1|max:100000',
@@ -59,7 +81,11 @@ final class VendorOrdersController
                     'reference' => strtoupper(substr(hash_hmac('sha256', $context->vendorId.':'.$row->order_id, config('app.key')), 0, 12)),
                     'placed' => Carbon::parse($row->created_at)->toIso8601String(),
                     'status' => $row->status,
-                    'address' => $row->status === 'awaiting_fulfilment' ? ($row->address ?? null) : null,
+                    ...$this->fulfilment->details($row->order_id, $context->vendorId),
+                    'token' => ! $dashboard && $store['fulfil'] && in_array($row->status, ['awaiting_fulfilment', 'processing'], true)
+                        ? $this->fulfilment->token($context->vendorId, $row->order_id, $row->status) : null,
+                    'canCancel' => $store['cancel'],
+                    'address' => in_array($row->status, ['awaiting_fulfilment', 'processing'], true) ? ($row->address ?? null) : null,
                     'lines' => $snapshot['lines'],
                     'goods' => $snapshot['goods'],
                     'shipping' => $snapshot['fee'],

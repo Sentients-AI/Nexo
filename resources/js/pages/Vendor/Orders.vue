@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
+import FulfilmentActions from '@/vendor/components/FulfilmentActions.vue';
+import StoreProgress, { type Progress } from '@/shared/ui/StoreProgress.vue';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 
-type Status = 'awaiting_fulfilment' | 'pending_payment' | 'cancelled';
-interface Order {
+type Status = 'awaiting_fulfilment' | 'pending_payment' | 'processing' | 'shipped' | 'cancelled';
+interface Order extends Progress {
+    token?: string | null;
+    canCancel?: boolean;
     reference: string;
     status: Status;
     placed: string;
@@ -26,8 +30,10 @@ const props = defineProps<{
     next: string | null;
 }>();
 const { t, locale, formatMoney, formatNumber } = useI18n();
-const statuses: Status[] = ['awaiting_fulfilment', 'pending_payment', 'cancelled'];
+const statuses: Status[] = ['awaiting_fulfilment', 'processing', 'shipped', 'pending_payment', 'cancelled'];
 const labels = {
+    processing: () => t('fulfil.processing'),
+    shipped: () => t('fulfil.shipped'),
     awaiting_fulfilment: () => t('seller.ready'),
     pending_payment: () => t('seller.pending'),
     cancelled: () => t('seller.cancelled'),
@@ -53,7 +59,7 @@ function filter() {
                 </div>
                 <span class="text-sm text-fg-muted">{{ t('seller.time') }}</span>
             </header>
-            <div class="grid gap-3 sm:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 <Link v-for="status in statuses" :key="status" :href="sessionPath(locale, 'vendor/orders') + '?status=' + status"
                     class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5 sm:flex-col sm:items-start"
                     :class="(dashboard && status === 'awaiting_fulfilment') || filters.status === status
@@ -115,6 +121,10 @@ function filter() {
                             <p class="flex justify-between gap-3">{{ t('storefront.basket.shipping') }} <bdi>{{ money(order.shipping) }}</bdi></p>
                             <p class="flex justify-between gap-3 border-t border-border-subtle pt-2 font-semibold">{{ t('storefront.basket.total') }} <bdi>{{ money(order.total) }}</bdi></p>
                         </div>
+                    </div>
+                    <div v-if="order.events?.length || order.token" class="space-y-4 px-5 pb-5">
+                        <StoreProgress :progress="order" />
+                        <FulfilmentActions v-if="order.token" :key="order.status" :token="order.token" :processing="order.status === 'processing'" :can-cancel="!!order.canCancel" :total="order.total" />
                     </div>
                 </details>
             </section>

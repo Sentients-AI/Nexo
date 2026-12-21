@@ -22,6 +22,18 @@ final class DemoHolds
         DB::table('demo_movements')->insert(['order_id' => $order, 'variant_id' => $variant, 'action' => $action, 'reserved_delta' => $reserved, 'on_hand_delta' => $goods]);
     }
 
+    public function restoreStore(string $order, int $vendor): void
+    {
+        $holds = DB::table('demo_holds as h')->join('stock_levels as s', 's.variant_id', '=', 'h.variant_id')
+            ->where('s.vendor_id', $vendor)->where('h.order_id', $order)->where('h.status', 'consumed')
+            ->orderBy('h.variant_id')->lockForUpdate()->get(['h.variant_id', 'h.qty']);
+        abort_if($holds->isEmpty(), 409);
+        foreach ($holds as $hold) {
+            $this->move($order, $hold->variant_id, 'restock', 0, $hold->qty);
+            DB::table('demo_holds')->where('order_id', $order)->where('variant_id', $hold->variant_id)->update(['status' => 'restocked']);
+        }
+    }
+
     public function finish(string $order, bool $paid): void
     {
         $holds = DB::table('demo_holds')->where('order_id', $order)->where('status', 'active');
