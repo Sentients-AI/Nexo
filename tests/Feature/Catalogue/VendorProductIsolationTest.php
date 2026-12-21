@@ -257,3 +257,54 @@ it('ships and refunds independently with one stock return and a customer-visible
         ->where('orders.0.stores', fn ($stores) => collect($stores)->firstWhere('status', 'shipped')['events'][1]['tracking'] === 'T123'
             && collect($stores)->firstWhere('status', 'cancelled')['refund'] === 1800));
 });
+
+it('preserves the first delivery confirmation and leaves sibling shipments unchanged', function (string $actor): void {
+    config(['cart.simulator' => true]);
+    $this->freezeTime();
+    $customer = User::factory()->create();
+    $seller = User::factory()->create();
+    $support = User::factory()->create();
+    $other = User::factory()->create();
+    insertProductReader($seller, $this->vendorId, 'fulfilment');
+    insertProductReader($support, $this->vendorId, 'support');
+    insertProductReader($other, $this->otherVendorId, 'manager');
+    $id = (string) Str::uuid();
+    DB::table('demo_orders')->insert(['id' => $id, 'user_id' => $customer->id, 'checkout_key' => (string) Str::uuid(), 'address' => 'Demo street', 'status' => 'paid', 'total' => 3600, 'expires_at' => now()]);
+    foreach ([$this->vendorId, $this->otherVendorId] as $vendor) {
+        $key = ['order_id' => $id, 'vendor_id' => $vendor];
+        DB::table('demo_vendor_orders')->insert($key + ['status' => 'shipped', 'snapshot' => json_encode(['shop' => "Shop $vendor", 'goods' => 1000, 'fee' => 800, 'lines' => []], JSON_THROW_ON_ERROR)]);
+        DB::table('demo_fulfilment_events')->insert($key + ['previous' => 'processing', 'status' => 'shipped', 'user_id' => $seller->id, 'carrier' => 'Demo', 'tracking' => 'T123', 'created_at' => $vendor === $this->vendorId ? now()->subDays(10)->addSecond() : now()]);
+    }
+    $url = '/vendor/orders';
+    $shop = $this->actingAs($seller)->get($url)->assertOk()->viewData('page')['props']['orders'][0];
+    $stores = $this->actingAs($customer)->get('/orders')->assertOk()->viewData('page')['props']['orders'][0]->stores;
+    $buyer = ['token' => collect($stores)->firstWhere('shop', "Shop $this->vendorId")['deliveryToken']];
+    $delivery = ['token' => $shop['deliveryToken'], 'status' => 'delivered'];
+    $this->actingAs($other)->postJson('/orders/delivery', $buyer)->assertNotFound();
+    $this->postJson($url, $delivery)->assertNotFound();
+    $this->actingAs($support)->postJson($url, $delivery)->assertForbidden();
+    $this->artisan('demo:expire')->assertSuccessful();
+    expect(DB::table('demo_deliveries')->count())->toBe(0);
+    if ($actor === 'buyer') {
+        $this->actingAs($customer)->postJson('/orders/delivery', $buyer)->assertOk();
+    }
+    if ($actor === 'vendor') {
+        $this->actingAs($seller)->postJson($url, $delivery)->assertOk();
+    }
+    $this->travel(1)->seconds();
+    $this->artisan('demo:expire')->assertSuccessful();
+    $record = DB::table('demo_deliveries')->sole();
+    expect($record->actor)->toBe($actor)->and($record->vendor_id)->toBe($this->vendorId)
+        ->and($record->user_id)->toBe(match ($actor) {
+            'buyer' => $customer->id,'vendor' => $seller->id,default => null
+        });
+    $this->travel(1)->minutes();
+    $this->actingAs($seller)->postJson($url, $delivery)->assertOk();
+    $this->actingAs($customer)->postJson('/orders/delivery', $buyer)->assertOk();
+    expect(DB::table('demo_deliveries')->sole())->toEqual($record)
+        ->and(DB::table('demo_vendor_orders')->where('vendor_id', $this->otherVendorId)->value('status'))->toBe('shipped')
+        ->and(DB::table('demo_orders')->value('status'))->toBe('paid')
+        ->and(DB::table('demo_movements')->count())->toBe(0)
+        ->and(DB::table('demo_refunds')->count())->toBe(0);
+    $this->actingAs($seller)->get($url)->assertInertia(fn (Assert $p) => $p->where('orders.0.delivery.actor', $actor)->has('orders.0.delivery.time')->missing('orders.0.deliveryToken'));
+})->with(['buyer', 'vendor', 'system']);

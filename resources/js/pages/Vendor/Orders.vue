@@ -5,7 +5,7 @@ import FulfilmentActions from '@/vendor/components/FulfilmentActions.vue';
 import StoreProgress, { type Progress } from '@/shared/ui/StoreProgress.vue';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 
-type Status = 'awaiting_fulfilment' | 'pending_payment' | 'processing' | 'shipped' | 'cancelled';
+type Status = 'awaiting_fulfilment' | 'pending_payment' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
 interface Order extends Progress {
     token?: string | null;
     canCancel?: boolean;
@@ -30,9 +30,10 @@ const props = defineProps<{
     next: string | null;
 }>();
 const { t, locale, formatMoney, formatNumber } = useI18n();
-const statuses: Status[] = ['awaiting_fulfilment', 'processing', 'shipped', 'pending_payment', 'cancelled'];
+const statuses: Status[] = ['awaiting_fulfilment', 'processing', 'shipped', 'delivered', 'pending_payment', 'cancelled'];
 const labels = {
     processing: () => t('fulfil.processing'),
+    delivered: () => t('delivery.delivered'),
     shipped: () => t('fulfil.shipped'),
     awaiting_fulfilment: () => t('seller.ready'),
     pending_payment: () => t('seller.pending'),
@@ -59,7 +60,7 @@ function filter() {
                 </div>
                 <span class="text-sm text-fg-muted">{{ t('seller.time') }}</span>
             </header>
-            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                 <Link v-for="status in statuses" :key="status" :href="sessionPath(locale, 'vendor/orders') + '?status=' + status"
                     class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5 sm:flex-col sm:items-start"
                     :class="(dashboard && status === 'awaiting_fulfilment') || filters.status === status
@@ -123,7 +124,7 @@ function filter() {
                         </div>
                     </div>
                     <div v-if="order.events?.length || order.token" class="space-y-4 px-5 pb-5">
-                        <StoreProgress :progress="order" />
+                        <StoreProgress :progress="order" vendor />
                         <FulfilmentActions v-if="order.token" :key="order.status" :token="order.token" :processing="order.status === 'processing'" :can-cancel="!!order.canCancel" :total="order.total" />
                     </div>
                 </details>

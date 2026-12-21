@@ -25,6 +25,7 @@ final readonly class DemoFulfilment
     public function apply(VendorContext $context, string $token, Fulfilment $next, ?string $carrier, ?string $tracking, ?string $reason): void
     {
         abort_unless(DemoCheckout::enabled(), 404);
+        abort_if($next === Fulfilment::Delivered, 409);
         try {
             $parts = explode('|', Crypt::decryptString($token));
         } catch (DecryptException) {

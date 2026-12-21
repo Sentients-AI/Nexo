@@ -1,0 +1,12 @@
+{
+    "confirm": "Confirm delivery",
+    "question": "Has this shipment arrived?",
+    "yes": "Yes, confirm",
+    "back": "Go back",
+    "delivered": "Delivered",
+    "buyer": "Confirmed by customer",
+    "vendor": "Confirmed by store",
+    "system": "Automatically confirmed",
+    "error": "Refresh to check the latest delivery status.",
+    "automatic": "Unconfirmed shipments are marked delivered after 10 days."
+}

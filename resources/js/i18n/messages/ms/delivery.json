@@ -1,0 +1,12 @@
+{
+    "confirm": "Sahkan penghantaran",
+    "question": "Adakah penghantaran ini sudah tiba?",
+    "yes": "Ya, sahkan",
+    "back": "Kembali",
+    "delivered": "Telah diterima",
+    "buyer": "Disahkan oleh pelanggan",
+    "vendor": "Disahkan oleh kedai",
+    "system": "Disahkan secara automatik",
+    "error": "Muat semula untuk menyemak status penghantaran terkini.",
+    "automatic": "Penghantaran yang belum disahkan ditandakan sebagai diterima selepas 10 hari."
+}

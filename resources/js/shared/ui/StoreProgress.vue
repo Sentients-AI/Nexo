@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { useI18n } from '@/i18n';
+import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { sessionPath, useI18n } from '@/i18n';
 
 export interface Progress {
     status?: string;
+    deliveryToken?: string;
+    delivery?: { actor: 'buyer' | 'vendor' | 'system'; time: string };
     refund?: number | null;
     events?: {
         status: 'processing' | 'shipped' | 'cancelled';
@@ -11,8 +15,40 @@ export interface Progress {
         reason: string | null;
     }[];
 }
-defineProps<{ progress: Progress }>();
-const { t, formatMoney } = useI18n();
+const props = defineProps<{ progress: Progress; vendor?: boolean }>();
+const { t, formatMoney, locale } = useI18n();
+const verifying = ref(false);
+const busy = ref(false);
+const failed = ref(false);
+const actors = {
+    buyer: () => t('delivery.buyer'),
+    vendor: () => t('delivery.vendor'),
+    system: () => t('delivery.system'),
+};
+
+async function confirmDelivery() {
+    if (busy.value || !props.progress.deliveryToken || !verifying.value) return;
+    busy.value = true;
+    const token = document.cookie.split('; ').find(item => item.startsWith('XSRF-TOKEN='));
+    try {
+        const path = props.vendor ? sessionPath(locale.value, 'vendor/orders') : sessionPath(locale.value, 'orders') + '/delivery';
+        const response = await fetch(path, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-XSRF-TOKEN': decodeURIComponent(token?.slice('XSRF-TOKEN='.length) ?? ''),
+            },
+            body: JSON.stringify({ token: props.progress.deliveryToken, status: 'delivered' }),
+        });
+        if (!response.ok || !(await response.json()).updated) throw new Error('Delivery confirmation failed');
+        router.reload();
+    } catch {
+        failed.value = true;
+        busy.value = false;
+    }
+}
+
 const labels = {
     processing: () => t('fulfil.processing'),
     shipped: () => t('fulfil.shipped'),
@@ -30,4 +66,18 @@ const labels = {
         </li>
     </ol>
     <p v-if="progress.refund" class="font-semibold text-accent">{{ t('fulfil.refunded') }} <bdi>{{ formatMoney({ amount: progress.refund, currency: 'MYR' }) }}</bdi></p>
+    <section v-if="progress.delivery" role="status" class="rounded-xl bg-accent/10 p-4 text-sm">
+        <p class="font-semibold">{{ t('delivery.delivered') }}</p>
+        <p>{{ actors[progress.delivery.actor]() }} · <time :datetime="progress.delivery.time">{{ new Date(progress.delivery.time).toLocaleString(locale) }}</time></p>
+    </section>
+    <div v-else-if="progress.deliveryToken" class="space-y-3 rounded-xl border border-border-subtle p-4">
+        <p class="text-sm text-fg-muted">{{ t('delivery.automatic') }}</p>
+        <a v-if="failed" href="" role="alert" class="underline">{{ t('delivery.error') }}</a>
+        <button v-else-if="!verifying" type="button" class="rounded-full bg-accent px-5 py-3 font-semibold text-on-accent" @click="verifying = true">{{ t('delivery.confirm') }}</button>
+        <div v-else class="flex flex-wrap items-center gap-4">
+            <p class="font-semibold">{{ t('delivery.question') }}</p>
+            <button type="button" :disabled="busy" class="rounded-full bg-accent px-5 py-3 font-semibold text-on-accent" @click="confirmDelivery">{{ t('delivery.yes') }}</button>
+            <button type="button" :disabled="busy" class="underline" @click="verifying = false">{{ t('delivery.back') }}</button>
+        </div>
+    </div>
 </template>

@@ -80,7 +80,7 @@ async function pay(order: Order, scenario: string) {
                 </div>
                 <span class="rounded-full bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">{{ labels[order.status]?.() }}</span>
             </header>
-            <details class="my-5 border-y border-border-subtle py-4" :open="['pending', 'declined', 'unavailable', 'processing'].includes(order.status)">
+            <details class="my-5 border-y border-border-subtle py-4" :open="order.stores.some(store => store.deliveryToken) || ['pending', 'declined', 'unavailable', 'processing'].includes(order.status)">
                 <summary class="cursor-pointer font-semibold">{{ t(order.status === 'paid' ? 'demo.receipt' : 'demo.details') }}</summary>
                 <p class="mt-4 font-mono text-xs break-all text-fg-muted"><bdi>{{ order.id }}</bdi></p>
                 <section v-for="store in order.stores" :key="store.shop" class="mt-5 space-y-3">
