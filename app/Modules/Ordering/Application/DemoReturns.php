@@ -122,7 +122,7 @@ final readonly class DemoReturns
             } else {
                 $fields += ['decided_by' => $actor->userId, 'rejection' => $next === ReturnState::Rejected ? $data['reason'] : null];
             }
-            $query->where('id',$row->id)->update($fields);
+            $query->where('id', $row->id)->update($fields);
         }, 3);
     }
 }
