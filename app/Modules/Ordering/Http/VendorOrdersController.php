@@ -119,7 +119,7 @@ final class VendorOrdersController
                     'status' => $row->status,
                     ...($dashboard ? [] : $this->returns->present($row->order_id, $context->vendorId, $row->status, $snapshot, $store)),
                     ...$this->delivery->presentation($row->order_id, $context->vendorId, $row->status, 'vendor', ! $dashboard && $store['fulfil']),
-                    ...$this->fulfilment->details($row->order_id, $context->vendorId),
+                    ...$this->fulfilment->details($row->order_id, $context->vendorId, $row->status),
                     'token' => ! $dashboard && $store['fulfil'] && in_array($row->status, ['awaiting_fulfilment', 'processing'], true)
                         ? $this->fulfilment->token($context->vendorId, $row->order_id, $row->status) : null,
                     'canCancel' => $store['cancel'],

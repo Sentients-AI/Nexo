@@ -10,6 +10,7 @@ use App\Modules\Payments\Contracts\DemoProvider;
 use App\Modules\Vendors\Contracts\VendorContext;
 use App\Modules\Vendors\Contracts\VendorOrderAccess;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -64,12 +65,31 @@ final readonly class DemoFulfilment
     }
 
     /** @return array<string,mixed> */
-    public function details(string $order, int $vendor): array
+    public function details(string $order, int $vendor, string $status): array
     {
         $scope = ['order_id' => $order, 'vendor_id' => $vendor];
 
+        $events = DB::table('demo_fulfilment_events')->where($scope)->orderBy('id')
+            ->get(['status', 'carrier', 'tracking', 'reason', 'created_at']);
+        $timeline = [];
+        $autoConfirmAt = null;
+        foreach ($events as $event) {
+            $time = Carbon::parse($event->created_at);
+            $timeline[] = [
+                'status' => $event->status,
+                'carrier' => $event->carrier,
+                'tracking' => $event->tracking,
+                'reason' => $event->reason,
+                'time' => $time->toIso8601String(),
+            ];
+            if ($event->status === Fulfilment::Shipped->value && $status === Fulfilment::Shipped->value) {
+                $autoConfirmAt = $time->addDays(DemoDelivery::CONFIRM_AFTER_DAYS)->toIso8601String();
+            }
+        }
+
         return [
-            'events' => DB::table('demo_fulfilment_events')->where($scope)->orderBy('id')->get(['status', 'carrier', 'tracking', 'reason']),
+            'events' => $timeline,
+            'autoConfirmAt' => $autoConfirmAt,
             'refund' => DB::table('demo_refunds')->where($scope)->value('amount'),
         ];
     }
