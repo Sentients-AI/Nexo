@@ -61,7 +61,8 @@ final class VendorOrdersController
         abort_unless($context instanceof VendorContext, 403);
         $dashboard = $request->routeIs('*.vendor.dashboard');
         $filters = $dashboard ? [] : $request->validate([
-            'status' => 'nullable|in:pending_payment,awaiting_fulfilment,processing,shipped,delivered,cancelled',
+            'returns' => 'nullable|string|in:requested,approved',
+            'status' => 'nullable|prohibits:returns|in:pending_payment,awaiting_fulfilment,processing,shipped,delivered,cancelled',
             'from' => 'nullable|date_format:Y-m-d',
             'to' => 'nullable|date_format:Y-m-d'.($request->filled('from') ? '|after_or_equal:from' : ''),
             'page' => 'nullable|integer|min:1|max:100000',
@@ -72,6 +73,24 @@ final class VendorOrdersController
             $store = $access->authorize($context);
             $query = DB::table('demo_vendor_orders as v')->where('v.vendor_id', $context->vendorId);
             $counts = (clone $query)->groupBy('v.status')->selectRaw('v.status, COUNT(*) AS quantity')->pluck('quantity', 'status');
+            $queues = array_filter(['requested' => $store['decide'], 'approved' => $store['receive']]);
+            $queue = $filters['returns'] ?? null;
+            abort_if($queue !== null && ! isset($queues[$queue]), 403);
+
+            $returns = DB::table('demo_returns')->where('vendor_id', $context->vendorId);
+            $totals = (clone $returns)->whereIn('status', array_keys($queues))
+                ->groupBy('status')->selectRaw('status, COUNT(DISTINCT order_id) AS quantity')
+                ->pluck('quantity', 'status');
+            $returnCounts = array_fill_keys(array_keys($queues), 0);
+            foreach ($totals as $state => $quantity) {
+                $returnCounts[$state] = (int) $quantity;
+            }
+            if ($queue !== null) {
+                $waiting = $returns->where('status', $queue)->groupBy('order_id')
+                    ->selectRaw('order_id, MIN(updated_at) AS waiting_since');
+                $query->joinSub($waiting, 'waiting', 'waiting.order_id', '=', 'v.order_id')
+                    ->orderBy('waiting.waiting_since');
+            }
             $query->join('demo_orders as g', 'g.id', '=', 'v.order_id')
                 ->orderByDesc('g.created_at')->orderByDesc('v.order_id');
             if (! empty($filters['status'])) {
@@ -114,7 +133,7 @@ final class VendorOrdersController
 
             return [
                 'shop' => $store['name'], 'canViewProducts' => $store['products'],
-                'dashboard' => $dashboard, 'counts' => $counts, 'orders' => $orders, 'filters' => $filters,
+                'dashboard' => $dashboard, 'counts' => $counts, 'returnCounts' => $returnCounts, 'orders' => $orders, 'filters' => $filters,
                 'previous' => $rows->previousPageUrl(), 'next' => $rows->nextPageUrl(),
             ];
         }, 3);

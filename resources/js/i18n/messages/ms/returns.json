@@ -14,5 +14,8 @@
     "qty": "Kuantiti",
     "reason": "Sebab pemulangan",
     "request": "Mohon pemulangan",
-    "error": "Semak kuantiti dan sebab atau muat semula untuk status terkini."
+    "error": "Semak kuantiti dan sebab atau muat semula untuk status terkini.",
+    "orders": "Pesanan dengan pemulangan",
+    "reviewQueue": "Menunggu keputusan",
+    "receiptQueue": "Menunggu penerimaan"
 }

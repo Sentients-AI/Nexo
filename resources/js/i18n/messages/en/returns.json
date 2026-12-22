@@ -14,5 +14,8 @@
     "qty": "Quantity",
     "reason": "Reason for return",
     "request": "Request return",
-    "error": "Check quantities and reasons or refresh for the latest status."
+    "error": "Check quantities and reasons or refresh for the latest status.",
+    "orders": "Orders with returns",
+    "reviewQueue": "Awaiting decision",
+    "receiptQueue": "Awaiting receipt"
 }

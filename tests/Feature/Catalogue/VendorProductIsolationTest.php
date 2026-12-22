@@ -367,3 +367,36 @@ it('limits demo returns to delivered units and credits only received goods once'
     $this->postJson($url, ['qty' => 1] + $request)->assertConflict();
     expect($buyer()['token'])->toBeNull();
 });
+
+it('queues each store order once by oldest outstanding return and checks the queue permission', function (): void {
+    config(['cart.simulator' => true]);
+    $seller = User::factory()->create();
+    $buyer = User::factory()->create();
+    $support = User::factory()->create();
+    insertProductReader($seller, $this->vendorId, 'manager');
+    insertProductReader($support, $this->vendorId, 'support');
+    foreach ([1, 2] as $number) {
+        $id = (string) Str::uuid();
+        DB::table('demo_orders')->insert(['id' => $id, 'user_id' => $buyer->id, 'checkout_key' => (string) Str::uuid(), 'address' => 'Demo', 'status' => 'paid', 'total' => 6000, 'expires_at' => now()]);
+        foreach ([$this->vendorId, $this->otherVendorId] as $vendor) {
+            $key = ['order_id' => $id, 'vendor_id' => $vendor];
+            $line = ['title' => "Book $number", 'sku' => 'Book', 'qty' => 3, 'price' => 1000];
+            $snapshot = ['shop' => 'Books', 'goods' => 3000, 'fee' => 0, 'lines' => [$line]];
+            DB::table('demo_vendor_orders')->insert($key + ['status' => 'delivered', 'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR)]);
+            DB::table('demo_deliveries')->insert($key + ['actor' => 'system', 'confirmed_at' => now()->subDays(4)]);
+            $request = $key + ['line_no' => 0, 'qty' => 1, 'reason' => 'Damaged', 'updated_at' => now()->subDays($number)];
+            DB::table('demo_returns')->insert($request + ['status' => $vendor === $this->vendorId ? 'requested' : 'approved']);
+            if ($vendor === $this->vendorId && $number === 1) {
+                DB::table('demo_returns')->insert($request + ['status' => 'requested']);
+            }
+        }
+    }
+    $this->actingAs($seller)->get('/vendor')->assertInertia(fn (Assert $p) => $p
+        ->where('returnCounts.requested', 2)->where('returnCounts.approved', 0));
+    $this->get('/vendor/orders?returns=requested')->assertInertia(fn (Assert $p) => $p
+        ->has('orders', 2)->where('orders.0.lines.0.title', 'Book 2')->where('filters.returns', 'requested'));
+    $this->get('/vendor/orders?returns=approved')->assertInertia(fn (Assert $p) => $p->has('orders', 0));
+    $this->actingAs($support)->get('/vendor/orders?returns=approved')->assertForbidden();
+    $this->get('/ms/vendor/orders?returns=requested')->assertInertia(fn (Assert $p) => $p->missing('returnCounts.approved'));
+    $this->getJson('/vendor/orders?returns=unknown')->assertUnprocessable();
+});

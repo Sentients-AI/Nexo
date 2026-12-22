@@ -81,3 +81,20 @@ it('shows the store refund and requires a reason before confirming cancellation'
     await form.get('textarea').setValue('Damaged');
     expect(form.get('button[type=submit]').attributes('disabled')).toBeUndefined();
 });
+
+it('links only to permitted return queues with localized counts', async () => {
+    await activateLocale('ms');
+    const page = mount(Orders, { props: { ...props, returnCounts: { requested: 2 } } });
+    expect(page.get('a[href="/ms/vendor/orders?returns=requested"]').text()).toContain('Menunggu keputusan');
+    expect(page.get('a[href="/ms/vendor/orders?returns=requested"]').text()).toContain('2');
+    expect(page.find('a[href*="returns=approved"]').exists()).toBe(false);
+});
+
+it('opens orders in the selected queue and keeps date filters available', async () => {
+    await activateLocale('en');
+    const page = mount(Orders, { props: { ...props, dashboard: false, returnCounts: { approved: 1 }, filters: { returns: 'approved' } } });
+    expect(page.get('a[aria-current="page"][href*="returns=approved"]').text()).toContain('Awaiting receipt');
+    expect(page.get('details').attributes('open')).toBeDefined();
+    expect(page.find('form select').exists()).toBe(false);
+    expect(page.findAll('input[type=date]')).toHaveLength(2);
+});

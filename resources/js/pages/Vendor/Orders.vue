@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
 import FulfilmentActions from '@/vendor/components/FulfilmentActions.vue';
@@ -6,6 +7,7 @@ import StoreProgress, { type Progress } from '@/shared/ui/StoreProgress.vue';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 
 type Status = 'awaiting_fulfilment' | 'pending_payment' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+type Queue = 'requested' | 'approved';
 interface Order extends Progress {
     token?: string | null;
     canCancel?: boolean;
@@ -25,7 +27,8 @@ const props = defineProps<{
     canViewProducts: boolean;
     orders: Order[];
     counts: Partial<Record<Status, number>>;
-    filters: { status?: Status; from?: string; to?: string };
+    returnCounts?: Partial<Record<Queue, number>>;
+    filters: { returns?: Queue; status?: Status; from?: string; to?: string };
     previous: string | null;
     next: string | null;
 }>();
@@ -43,7 +46,8 @@ const money = (amount: number) => formatMoney({ amount, currency: 'MYR' });
 const placed = (iso: string) => new Date(iso).toLocaleString(locale.value, {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kuala_Lumpur',
 });
-const form = useForm({ status: props.filters.status ?? '', from: props.filters.from ?? '', to: props.filters.to ?? '' });
+const queues = computed(() => (['requested', 'approved'] as const).filter(key => props.returnCounts?.[key] !== undefined));
+const form = useForm({ returns: props.filters.returns ?? '', status: props.filters.status ?? '', from: props.filters.from ?? '', to: props.filters.to ?? '' });
 function filter() {
     form.get(sessionPath(locale.value, 'vendor/orders'), { preserveState: 'errors' });
 }
@@ -69,8 +73,19 @@ function filter() {
                     <span class="text-3xl font-semibold tabular-nums">{{ formatNumber(counts[status] ?? 0) }}</span>
                 </Link>
             </div>
+            <section v-if="queues.length" class="flex flex-wrap items-center gap-3" aria-labelledby="return-orders">
+                <h2 id="return-orders" class="me-2 font-semibold">{{ t('returns.orders') }}</h2>
+                <Link v-for="queue in queues" :key="queue"
+                    :href="sessionPath(locale, 'vendor/orders') + '?returns=' + queue"
+                    :aria-current="filters.returns === queue ? 'page' : undefined"
+                    class="flex min-h-11 items-center gap-3 rounded-full border px-4 text-sm font-medium"
+                    :class="filters.returns === queue ? 'border-accent bg-accent text-on-accent' : 'border-border-subtle bg-surface hover:border-accent'">
+                    {{ queue === 'requested' ? t('returns.reviewQueue') : t('returns.receiptQueue') }}
+                    <span class="font-semibold tabular-nums">{{ formatNumber(returnCounts?.[queue] ?? 0) }}</span>
+                </Link>
+            </section>
             <form v-if="!dashboard" class="flex flex-wrap items-end gap-3 rounded-2xl border border-border-subtle bg-surface p-4" @submit.prevent="filter">
-                <label class="grid grow gap-1 text-sm">{{ t('seller.status') }}
+                <label v-if="!filters.returns" class="grid grow gap-1 text-sm">{{ t('seller.status') }}
                     <select v-model="form.status" class="min-h-11 rounded-lg border border-border-subtle bg-surface px-3">
                         <option value="">{{ t('seller.all') }}</option>
                         <option v-for="status in statuses" :key="status" :value="status">{{ labels[status]() }}</option>
@@ -92,7 +107,7 @@ function filter() {
                     <Link v-if="dashboard" class="font-semibold text-accent underline" :href="sessionPath(locale, 'vendor/orders')">{{ t('seller.view') }}</Link>
                 </div>
                 <p v-if="!orders.length" class="px-5 py-12 text-center text-fg-muted">{{ t('seller.empty') }}</p>
-                <details v-for="order in orders" :key="order.reference" class="border-t border-border-subtle">
+                <details v-for="order in orders" :open="!!filters.returns" :key="order.reference" class="border-t border-border-subtle">
                     <summary class="cursor-pointer p-5 hover:bg-subtle">
                         <span class="inline-flex w-[92%] flex-wrap items-center justify-between gap-3 align-middle">
                             <span class="grid gap-1">
@@ -124,7 +139,7 @@ function filter() {
                         </div>
                     </div>
                     <div v-if="order.events?.length || order.token || order.delivery" class="space-y-4 px-5 pb-5">
-                        <StoreProgress :progress="order" vendor />
+                        <StoreProgress :progress="order" vendor :show-returns="!!filters.returns" />
                         <FulfilmentActions v-if="order.token" :key="order.status" :token="order.token" :processing="order.status === 'processing'" :can-cancel="!!order.canCancel" :total="order.total" />
                     </div>
                 </details>

@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `5470e33` (demo delivery).
-Start here. Check later commits with `git log --oneline 5470e33..origin/main`.
+Last reviewed against `origin/main` at `9de0c76` (demo returns).
+Start here. Check later commits with `git log --oneline 9de0c76..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,9 +10,8 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/demo-returns` adds seven-day line returns, vendor
-  decisions, partial receipts, resellable stock credits and simulated goods
-  refunds. Check branch CI before integration. The migration is not deployed.
+- **Branch work** — `codex/vendor-return-queue` groups orders awaiting a
+  return decision or receipt by store and permission. Check CI before integration.
 - **Remaining fulfilment work** — shipping configuration and tracking timelines outside the isolated demo.
 
 ## Implemented on main
@@ -39,6 +38,8 @@ Checked items describe the working slice only. See below for remaining scope.
   stock restoration and customer receipt updates (`eba06f2`).
 - [x] Demo delivery — buyer or seller confirmation per shipment and a ten-day
   fallback (`5470e33`). The demo host runs `demo:expire` every five minutes.
+- [x] Demo returns — seven-day requests, vendor decisions, partial receipts,
+  resellable stock credits and simulated goods refunds deployed (`9de0c76`).
 
 ADR-0026 limits simulated checkout to the isolated demo and guarded tests.
 It does not process cards, post ledger entries or send external mail.
@@ -53,7 +54,7 @@ It does not process cards, post ledger entries or send external mail.
   tracking timelines and per-vendor cancellations.
 - [ ] Complete non-demo checkout, inline registration, Stripe test-mode
   payment, 3-D Secure, webhooks and retry handling.
-- [ ] Add line returns, partial refunds, arbitration and dispute holds.
+- [ ] Add non-demo line returns, partial refunds, arbitration and dispute holds.
 - [ ] Implement double-entry accounting, commissions, balances, statements,
   weekly simulated payouts and reconciliation.
 - [ ] Add coupons, automatic discounts, loyalty points and referrals.
