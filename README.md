@@ -1,44 +1,40 @@
 # Nexo
 
-**Nexo** is a multi-vendor marketplace. Many independent vendors sell through
-one storefront; a customer fills one cart across vendors and pays once. The
-platform splits that payment into one order per vendor, keeps a commission, and
-accounts for every sen it owes each vendor in a double-entry ledger.
+Nexo is a multi-vendor marketplace where shoppers can browse independent
+stores and add products from several vendors to one cart. Prices are in
+Malaysian ringgit (MYR). The storefront supports English (`/`), Malay
+(`/ms`) and Arabic (`/ar`) with right-to-left layouts.
 
-The storefront is the easy part. Nexo is built around the parts that usually go
-wrong: one payment split across vendors, a refund that touches exactly one
-vendor's line, the last unit sold once under concurrent checkouts, and a vendor
-team that can never see another vendor's data. Each of those is a written
-decision ([`docs/architecture/adr/`](docs/architecture/adr/)), an invariant with
-a named proof ([`INVARIANTS.md`](docs/architecture/INVARIANTS.md)), and a test
-that runs on MySQL. The product itself is in
-[`docs/product/product-requirements.md`](docs/product/product-requirements.md).
+**Development status** — Shoppers can review checkout locally. Placing an
+order and simulating payment require the isolated demo or guarded tests.
+Stripe test-mode payments, commissions and double-entry accounting are
+[planned for v1](docs/product/product-requirements.md).
 
-Prices are in MYR. The storefront and vendor dashboard ship in English, Malay
-and Arabic, right to left included (ADR-0007).
+## Explore the app
 
-> **Status:** the frontend foundation (M1–M5) and the platform baseline are
-> merged: a modular monolith with enforced boundaries (ADR-0010), every database
-> test on MySQL behind a test database guard with a process-based concurrency
-> harness (ADR-0009), and Redis contracts proven on Valkey in CI (ADR-0022). The
-> Vendors and Identity modules exist: vendor registration and lifecycle,
-> memberships and ownership, and an append-only audit log written in the same
-> transaction as the change (ADR-0011, ADR-0023, ADR-0024). Catalogue, checkout
-> and payments are not built yet. In v1, payments run in Stripe test mode and
-> vendor payouts are simulated (ADR-0016, ADR-0021).
-
-## What exists today
-
-| Milestone | What it added |
+| Area | What you can do |
 |---|---|
-| M1 | Vue 3 + Inertia 3 + TypeScript (strict) shell; the Node CI job |
-| M2 | Design tokens as plain CSS custom properties, mapped into Tailwind 4 |
-| M3 | Locale URLs (`/`, `/ms`, `/ar`), en/ms/ar translations, RTL, `hreflang`, `Intl` formatting in MYT |
-| M4 | Accessible component kit (`resources/js/shared/ui/`), axe-tested |
-| M5 | Storefront, checkout and vendor layouts with a language switcher; translated error pages; security headers with a nonce-based CSP |
+| Storefront | Browse categories at `/categories`, find vendors at `/stores` and open product galleries. |
+| Account | Register at `/register`, verify your email, manage addresses, save products to `/wishlist` and revisit followed stores at `/following`. |
+| Cart | Change quantities or remove items at `/cart`, then review the cart at `/checkout`. Signing in merges a guest cart with the customer’s saved cart. |
+| Vendor dashboard | With vendor access, visit `/vendor/products` to manage photos or `/vendor/orders` to search your store’s orders. |
 
-Every UI string ships in English, Malay and Arabic (Arabic is right to left).
-Storefront and vendor code are kept apart (dependency rule F1).
+### Isolated demo
+
+At checkout, a verified customer gets a shipping quote for each vendor.
+The demo holds stock and simulates payment. Each store can ship independently
+or refund before shipment. Customers can view receipts at `/orders`, confirm
+delivery and request a return within seven days of delivery. Vendors can
+review requests, record partial receipts and credit resellable stock.
+
+The demo uses synthetic data and MariaDB 11.4. It never charges cards or posts
+ledger entries. See the [demo database decision](docs/architecture/adr/0025-mariadb-demo.md),
+[checkout rules](docs/architecture/adr/0026-demo-checkout.md) and
+[return rules](docs/architecture/adr/0029-demo-returns.md).
+
+See [project progress](PROGRESS.md) for remaining v1 work and the
+[architecture index](docs/architecture/README.md) for module boundaries
+and accepted decisions.
 
 ## Stack
 
@@ -48,7 +44,7 @@ Storefront and vendor code are kept apart (dependency rule F1).
 | Framework | Laravel 13, Inertia 3, Vue 3 |
 | Styling | Tailwind CSS 4 over design tokens (`resources/css/tokens.css`) |
 | Build | Vite 8 |
-| Database  | MySQL 8.4 everywhere, including tests (ADR-0009); MySQL 8.0 tolerated locally |
+| Database  | MySQL 8.4 for development and tests (ADR-0009), MariaDB 11.4 for the isolated demo and compatibility checks (ADR-0025) |
 | Tests     | Pest 5 (PHP), Vitest + Vue Test Utils + axe-core (frontend) |
 | Formatting | Laravel Pint |
 | Static analysis | PHPStan + Larastan (level 6), `vue-tsc` |
@@ -60,7 +56,7 @@ Storefront and vendor code are kept apart (dependency rule F1).
   `pdo_mysql`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`,
   `bcmath`, `fileinfo`)
 - [Composer](https://getcomposer.org/) 2
-- MySQL 8.4 (8.0 tolerated locally), for the development database `nexo` and the test database `nexo_testing`
+- MySQL 8.4, for the development database `nexo` and the test database `nexo_testing`
 - Node.js **24** (`^24.15`, see `.nvmrc`) and npm. `engine-strict` is on, so
   `npm ci` fails on any other Node version.
 
@@ -100,24 +96,30 @@ environment, and against a cached configuration. See
 
 ```sh
 npm ci
-npm run build      # or: npm run dev
+npm run build
 ```
 
-The PHP feature tests render `@vite`, so run `npm run build` once before
-`composer test`.
-
-### One-shot
+### Run locally
 
 ```sh
-composer setup     # install, .env, key:generate, migrate, npm install, npm build
+php artisan serve
 ```
+
+Open the URL printed by Artisan. A fresh migration creates the schema
+without sample stores or products. The default seeder creates a test user
+only. Keep the demo seeders out of the local MySQL setup.
+
+For frontend development, run `npm run dev` in a second terminal.
 
 ## Running the quality gate
 
-Run all of these before integrating a change — together they are exactly what
-CI enforces. `main` accepts a commit only when **both** CI jobs passed on it.
+Run these checks in order before integration. The PHP feature tests render
+`@vite` and need the built assets. Both required CI jobs must pass on the
+exact commit going to `main`.
 
 ```sh
+npm ci
+npm run build
 composer check          # validate, audit, Pint, PHPStan, Pest
 npm run typecheck       # vue-tsc
 npm test                # Vitest: components, axe, translations, F1 and F4 rules
@@ -133,15 +135,7 @@ composer analyse       # PHPStan + Larastan
 composer test          # Pest
 ```
 
-Local development server:
-
-```sh
-composer dev           # server + queue + logs + vite
-# or
-php artisan serve
-```
-
-### Local-only pages
+## Local-only pages
 
 With `APP_ENV=local`, a development bar at the top of every page links to:
 
