@@ -11,5 +11,7 @@
     "start": "Mula memproses",
     "keep": "Kekalkan pesanan",
     "cancel": "Batalkan pesanan kedai",
-    "error": "Muat semula untuk menyemak pesanan sebelum mencuba lagi."
+    "error": "Muat semula untuk menyemak pesanan sebelum mencuba lagi.",
+    "timeline": "Sejarah penghantaran · Waktu Malaysia",
+    "autoAfter": "Penghantaran akan disahkan secara automatik jika belum disahkan selepas"
 }

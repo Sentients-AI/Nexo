@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class DemoDelivery
 {
+    public const int CONFIRM_AFTER_DAYS = 10;
+
     public function __construct(private CheckoutAddresses $customers, private VendorOrderAccess $access) {}
 
     /** @return array<string,mixed> */
@@ -70,7 +72,7 @@ final readonly class DemoDelivery
         abort_unless(Fulfilment::tryFrom($row->status)?->permits(Fulfilment::Delivered) === true, 409);
         $shipment = DB::table('demo_fulfilment_events')->where($scope)->where('status', 'shipped')->first();
         abort_if($shipment === null, 409);
-        if ($side === 'system' && Carbon::parse($shipment->created_at)->addDays(10)->isFuture()) {
+        if ($side === 'system' && Carbon::parse($shipment->created_at)->addDays(self::CONFIRM_AFTER_DAYS)->isFuture()) {
             return;
         }
         DB::table('demo_deliveries')->insert($scope + ['actor' => $side, 'user_id' => $user, 'confirmed_at' => now()]);
@@ -82,7 +84,7 @@ final readonly class DemoDelivery
         abort_unless(DemoCheckout::enabled(), 404);
         $due = DB::table('demo_fulfilment_events as e')->join('demo_vendor_orders as v', function ($join): void {
             $join->on('e.vendor_id', '=', 'v.vendor_id')->on('e.order_id', '=', 'v.order_id');
-        })->where('v.status', 'shipped')->where('e.status', 'shipped')->where('e.created_at', '<=', now()->subDays(10))
+        })->where('v.status', 'shipped')->where('e.status', 'shipped')->where('e.created_at', '<=', now()->subDays(self::CONFIRM_AFTER_DAYS))
             ->orderBy('e.id')->limit(250)->get(['e.order_id', 'e.vendor_id']);
         foreach ($due as $row) {
             DB::transaction(function () use ($row): void {

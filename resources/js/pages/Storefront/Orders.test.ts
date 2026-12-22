@@ -95,3 +95,25 @@ it('expands filtered receipts and totals refunds across stores without changing 
     expect(page.get('dl').text()).toContain('RM 8.00');
     expect(page.get('dl').text()).toContain('RM 15.00');
 });
+
+it('shows shipment events in Malaysia time and replaces the automatic deadline on delivery', async () => {
+    await activateLocale('en');
+    const shipped = '2026-12-21T18:15:00+00:00';
+    const deadline = '2026-12-31T18:15:00+00:00';
+    const store = {
+        ...order.stores[0]!, status: 'shipped', autoConfirmAt: deadline,
+        events: [
+            { status: 'processing' as const, time: order.created_at, carrier: null, tracking: null, reason: null },
+            { status: 'shipped' as const, time: shipped, carrier: 'Demo Post', tracking: 'T123', reason: null },
+        ],
+    };
+    const page = mount(Orders, { props: { ...props, orders: [{ ...order, stores: [store] }] } });
+    expect(page.findAll('article ol time').map(time => time.attributes('datetime'))).toEqual([order.created_at, shipped]);
+    expect(page.get('time[datetime="' + shipped + '"]').text()).toContain('22');
+    expect(page.get('article ol').text()).toContain('T123');
+    expect(page.find('time[datetime="' + deadline + '"]').exists()).toBe(true);
+    const delivery = { actor: 'buyer' as const, time: '2026-12-23T02:00:00Z' };
+    await page.setProps({ orders: [{ ...order, stores: [{ ...store, status: 'delivered', delivery }] }] });
+    expect(page.find('time[datetime="' + deadline + '"]').exists()).toBe(false);
+    expect(page.get('section[role=status] time').attributes('datetime')).toBe(delivery.time);
+});
