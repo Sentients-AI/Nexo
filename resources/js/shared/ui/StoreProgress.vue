@@ -3,7 +3,11 @@ import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { sessionPath, useI18n } from '@/i18n';
 
+import ReturnLineForm, { type ReturnLine } from './ReturnLineForm.vue';
+
 export interface Progress {
+    returnLines?: ReturnLine[];
+    returnDeadline?: string;
     status?: string;
     deliveryToken?: string;
     delivery?: { actor: 'buyer' | 'vendor' | 'system'; time: string };
@@ -80,4 +84,9 @@ const labels = {
             <button type="button" :disabled="busy" class="underline" @click="verifying = false">{{ t('delivery.back') }}</button>
         </div>
     </div>
+    <details v-if="progress.returnLines?.some(line => line.token || line.history.length)" class="space-y-3">
+        <summary class="cursor-pointer font-semibold text-accent">{{ t('returns.title') }}</summary>
+        <p v-if="!vendor && progress.returnDeadline" class="text-sm">{{ t('returns.until') }} <time :datetime="progress.returnDeadline">{{ new Date(progress.returnDeadline).toLocaleString(locale, { timeZone: 'Asia/Kuala_Lumpur' }) }}</time></p>
+        <ReturnLineForm v-for="line in progress.returnLines" :key="line.sku" :line="line" :vendor="!!vendor" />
+    </details>
 </template>

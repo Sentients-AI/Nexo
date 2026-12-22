@@ -9,6 +9,14 @@ use Illuminate\Support\Str;
 
 final class DemoProvider
 {
+    public function refundGoods(string $order, int $vendor, int $amount, int $cap): void
+    {
+        $scope = ['order_id' => $order, 'vendor_id' => $vendor];
+        $total = (int) DB::table('demo_refunds')->where($scope)->lockForUpdate()->value('amount') + $amount;
+        abort_if($amount < 0 || $total > $cap, 409);
+        DB::table('demo_refunds')->updateOrInsert($scope, ['amount' => $total]);
+    }
+
     public function refundStore(string $order, int $vendor, int $amount): void
     {
         DB::table('demo_refunds')->insert(['order_id' => $order, 'vendor_id' => $vendor, 'amount' => $amount]);

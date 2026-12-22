@@ -1,0 +1,18 @@
+{
+    "title": "Demo returns",
+    "until": "Request by",
+    "requested": "Awaiting store review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "closed": "Simulated refund",
+    "received": "Received",
+    "resellable": "Resellable",
+    "approve": "Approve",
+    "explain": "Reason for rejection",
+    "reject": "Reject",
+    "receive": "Confirm receipt and simulate refund",
+    "qty": "Quantity",
+    "reason": "Reason for return",
+    "request": "Request return",
+    "error": "Check quantities and reasons or refresh for the latest status."
+}

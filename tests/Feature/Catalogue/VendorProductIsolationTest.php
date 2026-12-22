@@ -308,3 +308,62 @@ it('preserves the first delivery confirmation and leaves sibling shipments uncha
         ->and(DB::table('demo_refunds')->count())->toBe(0);
     $this->actingAs($seller)->get($url)->assertInertia(fn (Assert $p) => $p->where('orders.0.delivery.actor', $actor)->has('orders.0.delivery.time')->missing('orders.0.deliveryToken'));
 })->with(['buyer', 'vendor', 'system']);
+
+it('limits demo returns to delivered units and credits only received goods once', function (): void {
+    config(['cart.simulator' => true]);
+    $this->travelTo(now()->startOfSecond());
+    $customer = User::factory()->create();
+    $worker = User::factory()->create();
+    $support = User::factory()->create();
+    $other = User::factory()->create();
+    $vendor = $this->vendorId;
+    insertProductReader($worker, $vendor, 'fulfilment');
+    insertProductReader($support, $vendor, 'support');
+    insertProductReader($other, $this->otherVendorId, 'manager');
+    $id = (string) Str::uuid();
+    $key = ['order_id' => $id, 'vendor_id' => $vendor];
+    DB::table('demo_orders')->insert(['id' => $id, 'user_id' => $customer->id, 'checkout_key' => (string) Str::uuid(), 'address' => 'Demo street', 'status' => 'paid', 'total' => 3800, 'expires_at' => now()]);
+    $variant = DB::table('variants')->insertGetId(['vendor_id' => $vendor, 'product_id' => DB::table('products')->where('vendor_id', $vendor)->value('id'), 'public_id' => (string) Str::ulid(), 'sku' => 'SKU-'.$vendor, 'price_minor' => 1500, 'weight_grams' => 50]);
+    DB::table('stock_levels')->insert(['variant_id' => $variant, 'vendor_id' => $vendor, 'on_hand' => 2]);
+    DB::table('demo_holds')->insert(['order_id' => $id, 'variant_id' => $variant, 'qty' => 3, 'status' => 'consumed']);
+    $line = ['qty' => 3, 'price' => 1000, 'title' => 'Book', 'sku' => 'SKU-'.$vendor, 'variant' => 'Red'];
+    DB::table('demo_vendor_orders')->insert($key + ['status' => 'delivered', 'snapshot' => json_encode(['shop' => 'Book Shop', 'goods' => 3000, 'fee' => 800, 'lines' => [$line]], JSON_THROW_ON_ERROR)]);
+    DB::table('demo_deliveries')->insert($key + ['actor' => 'buyer', 'user_id' => $customer->id, 'confirmed_at' => now()->subDays(7)]);
+    $request = ['qty' => 3, 'reason' => 'Damaged', 'status' => 'requested'];
+    expect(fn () => DB::table('demo_returns')->insert(['vendor_id' => $this->otherVendorId, 'line_no' => 0] + $key + $request))->toThrow(QueryException::class);
+    expect(fn () => DB::table('demo_returns')->insert(['qty' => 0] + $key + $request + ['line_no' => 0]))->toThrow(QueryException::class);
+    $buyer = fn () => $this->actingAs($customer)->get('/orders')->assertOk()->viewData('page')['props']['orders'][0]->stores->first()['returnLines'][0];
+    $history = fn (User $user) => $this->actingAs($user)->get('/vendor/orders')->assertOk()->viewData('page')['props']['orders'][0]['returnLines'][0]['history'];
+    $url = '/orders/returns';
+    $seller = '/vendor/orders/returns';
+    $request['token'] = $buyer()['token'];
+    $this->actingAs($other)->postJson($url, $request)->assertNotFound();
+    $this->actingAs($customer)->postJson($url, ['qty' => 4] + $request)->assertUnprocessable();
+    $this->postJson($url, $request)->assertOk();
+    $this->postJson($url, $request)->assertConflict();
+    $decision = ['token' => $history($support)[0]['token'], 'status' => 'approved'];
+    $this->actingAs($other)->postJson($seller, $decision)->assertNotFound();
+    $this->actingAs($worker)->postJson($seller, $decision)->assertForbidden();
+    $this->actingAs($support)->postJson($seller, ['status' => 'rejected'] + $decision)->assertUnprocessable();
+    $this->postJson($seller, ['status' => 'rejected', 'reason' => 'Missing details'] + $decision)->assertOk();
+    $request['token'] = $buyer()['token'];
+    $this->postJson($url, $request)->assertOk();
+    $decision['token'] = $history($support)[1]['token'];
+    $this->postJson($seller, $decision)->assertOk();
+    $this->postJson($seller, $decision)->assertConflict();
+    $receipt = ['token' => $history($worker)[1]['token'], 'status' => 'closed', 'received' => 2, 'resellable' => 1, 'amount' => 99999];
+    $this->actingAs($support)->postJson($seller, $receipt)->assertForbidden();
+    $this->actingAs($worker)->postJson($seller, ['resellable' => 3] + $receipt)->assertUnprocessable();
+    $this->postJson($seller, ['received' => 4] + $receipt)->assertUnprocessable();
+    $this->postJson($seller, $receipt)->assertOk();
+    $this->postJson($seller, $receipt)->assertConflict();
+    expect(DB::table('demo_refunds')->sole()->amount)->toBe(2000)
+        ->and(DB::table('stock_levels')->where('variant_id', $variant)->value('on_hand'))->toBe(3)
+        ->and(DB::table('demo_movements')->sole()->on_hand_delta)->toBe(1)
+        ->and($buyer()['remaining'])->toBe(1);
+    $request['token'] = $buyer()['token'];
+    $this->postJson($url, $request)->assertUnprocessable();
+    $this->travel(1)->seconds();
+    $this->postJson($url, ['qty' => 1] + $request)->assertConflict();
+    expect($buyer()['token'])->toBeNull();
+});

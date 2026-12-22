@@ -22,6 +22,16 @@ final class DemoHolds
         DB::table('demo_movements')->insert(['order_id' => $order, 'variant_id' => $variant, 'action' => $action, 'reserved_delta' => $reserved, 'on_hand_delta' => $goods]);
     }
 
+    public function returnUnits(string $order, int $vendor, int $index, int $purchased, int $units, int $sequence): void
+    {
+        // DemoCheckout snapshots each store's lines in ascending variant ID order.
+        $hold = DB::table('demo_holds as h')->join('stock_levels as s', 's.variant_id', '=', 'h.variant_id')
+            ->where('h.order_id', $order)->where('s.vendor_id', $vendor)->where('h.status', 'consumed')
+            ->orderBy('h.variant_id')->offset($index)->lockForUpdate()->first(['h.qty', 'h.variant_id']);
+        abort_if(! $hold || $hold->qty !== $purchased || $units < 1 || $units > $purchased, 409);
+        $this->move($order, $hold->variant_id, 'return-'.$sequence, 0, $units);
+    }
+
     public function restoreStore(string $order, int $vendor): void
     {
         $holds = DB::table('demo_holds as h')->join('stock_levels as s', 's.variant_id', '=', 'h.variant_id')

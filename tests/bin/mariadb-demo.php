@@ -126,3 +126,8 @@ rejectedWrite(fn () => DB::table('demo_deliveries')->insert(['vendor_id' => $oth
 rejectedWrite(fn () => DB::table('demo_deliveries')->insert(['actor' => 'buyer'] + $delivery), 4025);
 DB::table('demo_deliveries')->insert($delivery);
 rejectedWrite(fn () => DB::table('demo_deliveries')->insert($delivery), 1062);
+
+$returnRow = $key + ['line_no' => 0, 'qty' => 1, 'status' => 'requested', 'reason' => 'Demo'];
+rejectedWrite(fn () => DB::table('demo_returns')->insert(['vendor_id' => $other] + $returnRow), 1452);
+rejectedWrite(fn () => DB::table('demo_returns')->insert(['qty' => 0] + $returnRow), 4025);
+DB::table('demo_returns')->insert($returnRow);

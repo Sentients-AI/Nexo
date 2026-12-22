@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `f6ad0f9` (project progress).
-Start here. Check later commits with `git log --oneline f6ad0f9..origin/main`.
+Last reviewed against `origin/main` at `5470e33` (demo delivery).
+Start here. Check later commits with `git log --oneline 5470e33..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,9 +10,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Demo delivery** — `codex/demo-delivery-v2` adds buyer and seller confirmation
-  per shipment with a ten-day fallback. Deployment requires the delivery
-  migration and the scheduled `demo:expire` command.
+- **Branch work** — `codex/demo-returns` adds seven-day line returns, vendor
+  decisions, partial receipts, resellable stock credits and simulated goods
+  refunds. Check branch CI before integration. The migration is not deployed.
 - **Remaining fulfilment work** — shipping configuration and tracking timelines outside the isolated demo.
 
 ## Implemented on main
@@ -37,6 +37,8 @@ Checked items describe the working slice only. See below for remaining scope.
 - [x] Customer orders — order history and expandable demo receipts (`b68b424`).
 - [x] Demo fulfilment — per-store shipments and pre-shipment refunds with
   stock restoration and customer receipt updates (`eba06f2`).
+- [x] Demo delivery — buyer or seller confirmation per shipment and a ten-day
+  fallback (`5470e33`). The demo host runs `demo:expire` every five minutes.
 
 ADR-0026 limits simulated checkout to the isolated demo and guarded tests.
 It does not process cards, post ledger entries or send external mail.

@@ -1,0 +1,18 @@
+{
+    "title": "Pemulangan demo",
+    "until": "Mohon sebelum",
+    "requested": "Menunggu semakan kedai",
+    "approved": "Diluluskan",
+    "rejected": "Ditolak",
+    "closed": "Simulasi bayaran balik",
+    "received": "Diterima",
+    "resellable": "Boleh dijual semula",
+    "approve": "Luluskan",
+    "explain": "Sebab penolakan",
+    "reject": "Tolak",
+    "receive": "Sahkan penerimaan dan simulasikan bayaran balik",
+    "qty": "Kuantiti",
+    "reason": "Sebab pemulangan",
+    "request": "Mohon pemulangan",
+    "error": "Semak kuantiti dan sebab atau muat semula untuk status terkini."
+}

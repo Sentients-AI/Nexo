@@ -60,3 +60,17 @@ it('displays the confirmation source and time without another action', async () 
     expect(page.get('section[role=status] time').attributes('datetime')).toBe(order.created_at);
     expect(page.find('button').exists()).toBe(false);
 });
+
+it('offers a bounded return for a delivered line and shows the goods refund', async () => {
+    await activateLocale('en');
+    const line = { sku: 'Tea', title: 'Green tea', remaining: 2, token: 'request', history: [{
+        status: 'closed' as const, qty: 1, received: 1, resellable: 0, reason: 'Damaged', rejection: null, amount: 500, token: null,
+    }] };
+    const store = { ...order.stores[0]!, status: 'delivered', returnLines: [line], returnDeadline: order.created_at };
+    const page = mount(Orders, { props: { ...props, orders: [{ ...order, stores: [store] }] } });
+    expect(page.text()).toContain('Simulated refund');
+    expect(page.text()).toContain('RM 5.00');
+    expect(page.get('input[name=qty]').attributes('max')).toBe('2');
+    expect(page.get('input[name=reason]').attributes('required')).toBeDefined();
+    expect(page.text()).toContain('Request return');
+});

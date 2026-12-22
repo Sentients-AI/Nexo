@@ -192,6 +192,8 @@ it('rolls back and re-runs cleanly', function (): void {
     $demo = require database_path('migrations/2026_12_21_000000_demo_checkout.php');
     $fulfilment = require database_path('migrations/2026_12_21_000001_demo_fulfilment.php');
     $delivery = require database_path('migrations/2026_12_21_000002_demo_deliveries.php');
+    $returns = require database_path('migrations/2026_12_22_000000_demo_returns.php');
+    $returns->down();
     $delivery->down();
     $fulfilment->down();
     $demo->down();
@@ -220,6 +222,7 @@ it('rolls back and re-runs cleanly', function (): void {
     $demo->up();
     $fulfilment->up();
     $delivery->up();
+    $returns->up();
     expect(Schema::hasTable('vendors'))->toBeTrue()
         ->and(Schema::hasTable('products'))->toBeTrue()
         ->and(Schema::hasTable('product_images'))->toBeTrue()

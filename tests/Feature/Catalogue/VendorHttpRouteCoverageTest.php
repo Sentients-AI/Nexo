@@ -17,6 +17,7 @@ it('requires vendor context before binding every vendor HTTP route', function ()
     foreach (['en', 'ar', 'ms'] as $locale) {
         $expected[$locale.'.vendor.dashboard'] = [VendorOrdersController::class, '__invoke', ['GET', 'HEAD']];
         $expected[$locale.'.vendor.orders.transition'] = [VendorOrdersController::class, 'transition', ['POST']];
+        $expected[$locale.'.vendor.orders.returns'] = [VendorOrdersController::class, 'handleReturn', ['POST']];
         $expected[$locale.'.vendor.orders.index'] = [VendorOrdersController::class, '__invoke', ['GET', 'HEAD']];
         foreach (['index', 'show', 'upload', 'preview', 'remove'] as $action) {
             $expected[$locale.'.vendor.products.'.$action] = [ProductController::class, $action, match ($action) {

@@ -7,6 +7,7 @@ namespace App\Modules\Ordering\Http;
 use App\Modules\Ordering\Application\DemoCheckout;
 use App\Modules\Ordering\Application\DemoDelivery;
 use App\Modules\Ordering\Application\DemoFulfilment;
+use App\Modules\Ordering\Application\DemoReturns;
 use App\Modules\Ordering\Domain\Fulfilment;
 use App\Modules\Vendors\Contracts\VendorContext;
 use App\Modules\Vendors\Contracts\VendorOrderAccess;
@@ -19,7 +20,17 @@ use Inertia\Response;
 
 final class VendorOrdersController
 {
-    public function __construct(private readonly DemoFulfilment $fulfilment, private readonly DemoDelivery $delivery) {}
+    public function __construct(private readonly DemoFulfilment $fulfilment, private readonly DemoReturns $returns, private readonly DemoDelivery $delivery) {}
+
+    public function handleReturn(Request $request, DemoReturns $returns): JsonResponse
+    {
+        abort_unless(DemoCheckout::enabled(), 404);
+        $context = $request->attributes->get(VendorContext::class);
+        abort_unless($context instanceof VendorContext, 403);
+        $returns->apply($context, $request->validate(['token' => 'required|string|max:2048', 'status' => 'required|in:approved,rejected,closed', 'reason' => 'required_if:status,rejected|nullable|string|max:500', 'received' => 'required_if:status,closed|integer|min:1|max:20', 'resellable' => 'required_if:status,closed|integer|min:0|max:20']));
+
+        return response()->json(['updated' => true]);
+    }
 
     public function transition(Request $request): JsonResponse
     {
@@ -87,6 +98,7 @@ final class VendorOrdersController
                     'reference' => strtoupper(substr(hash_hmac('sha256', $context->vendorId.':'.$row->order_id, config('app.key')), 0, 12)),
                     'placed' => Carbon::parse($row->created_at)->toIso8601String(),
                     'status' => $row->status,
+                    ...($dashboard ? [] : $this->returns->present($row->order_id, $context->vendorId, $row->status, $snapshot, $store)),
                     ...$this->delivery->presentation($row->order_id, $context->vendorId, $row->status, 'vendor', ! $dashboard && $store['fulfil']),
                     ...$this->fulfilment->details($row->order_id, $context->vendorId),
                     'token' => ! $dashboard && $store['fulfil'] && in_array($row->status, ['awaiting_fulfilment', 'processing'], true)

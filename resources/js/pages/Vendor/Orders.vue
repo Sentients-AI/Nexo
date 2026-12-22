@@ -123,7 +123,7 @@ function filter() {
                             <p class="flex justify-between gap-3 border-t border-border-subtle pt-2 font-semibold">{{ t('storefront.basket.total') }} <bdi>{{ money(order.total) }}</bdi></p>
                         </div>
                     </div>
-                    <div v-if="order.events?.length || order.token" class="space-y-4 px-5 pb-5">
+                    <div v-if="order.events?.length || order.token || order.delivery" class="space-y-4 px-5 pb-5">
                         <StoreProgress :progress="order" vendor />
                         <FulfilmentActions v-if="order.token" :key="order.status" :token="order.token" :processing="order.status === 'processing'" :can-cancel="!!order.canCancel" :total="order.total" />
                     </div>
