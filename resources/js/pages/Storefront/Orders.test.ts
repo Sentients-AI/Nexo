@@ -74,3 +74,24 @@ it('offers a bounded return for a delivered line and shows the goods refund', as
     expect(page.get('input[name=reason]').attributes('required')).toBeDefined();
     expect(page.text()).toContain('Request return');
 });
+
+it('links to localized return filters and distinguishes empty returns from empty orders', async () => {
+    await activateLocale('ms');
+    const page = mount(Orders, { props: { ...props, orders: [], returnFilter: 'open' } });
+    expect(page.get('a[aria-current="true"]').attributes('href')).toBe('/ms/orders?returns=open');
+    expect(page.find('a[href="/ms/orders?returns=resolved"]').exists()).toBe(true);
+    expect(page.text()).toContain('Tiada pemulangan aktif');
+});
+
+it('expands filtered receipts and totals refunds across stores without changing the original amount', async () => {
+    await activateLocale('en');
+    const line = { title: 'Book', sku: 'B', remaining: 0, token: null, history: [{
+        status: 'closed' as const, qty: 1, received: 1, resellable: 1, amount: 500, token: null, reason: 'Damaged', rejection: null,
+    }] };
+    const stores = [{ ...order.stores[0]!, refund: 500, returnLines: [line] }, { ...order.stores[0]!, shop: 'Other', refund: 300 }];
+    const page = mount(Orders, { props: { ...props, returnFilter: 'resolved', orders: [{ ...order, stores }] } });
+    expect(page.findAll('article details[open]')).toHaveLength(2);
+    expect(page.get('article').text()).toContain('RM 23.00');
+    expect(page.get('dl').text()).toContain('RM 8.00');
+    expect(page.get('dl').text()).toContain('RM 15.00');
+});

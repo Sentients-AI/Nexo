@@ -8,6 +8,7 @@ use App\Modules\Ordering\Application\DemoCheckout;
 use App\Modules\Ordering\Application\DemoDelivery;
 use App\Modules\Ordering\Application\DemoFulfilment;
 use App\Modules\Ordering\Application\DemoReturns;
+use App\Modules\Ordering\Domain\ReturnState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -65,7 +66,23 @@ final class DemoController
     public function orders(Request $request, DemoReturns $returns, DemoFulfilment $fulfilment, DemoDelivery $delivery): Response
     {
         $user = $this->customer($request);
-        $orders = DB::table('demo_orders')->where('user_id', $user)->latest()->orderByDesc('id')->paginate(10, ['id', 'status', 'total', 'address', 'expires_at', 'created_at']);
+        $filters = $request->validate([
+            'returns' => 'nullable|string|in:open,resolved',
+            'page' => 'nullable|integer|min:1|max:100000',
+        ]);
+        $filter = $filters['returns'] ?? null;
+        $query = DB::table('demo_orders')->where('user_id', $user);
+        if ($filter !== null) {
+            $states = $filter === 'open'
+                ? [ReturnState::Requested->value, ReturnState::Approved->value]
+                : [ReturnState::Rejected->value, ReturnState::Closed->value];
+            $query->whereExists(DB::table('demo_returns')->select('order_id')
+                ->whereColumn('demo_returns.order_id', 'demo_orders.id')
+                ->whereIn('status', $states));
+        }
+        $orders = $query->latest()->orderByDesc('id')
+            ->paginate(10, ['id', 'status', 'total', 'address', 'expires_at', 'created_at'])
+            ->appends(['returns' => $filter]);
         foreach ($orders as $order) {
             $order->created_at = Carbon::parse($order->created_at)->toIso8601String();
             $order->attempt = (string) Str::uuid();
@@ -79,6 +96,6 @@ final class DemoController
             ]);
         }
 
-        return Inertia::render('Storefront/Orders', ['orders' => $orders->items(), 'previous' => $orders->previousPageUrl(), 'next' => $orders->nextPageUrl()]);
+        return Inertia::render('Storefront/Orders', ['returnFilter' => $filter, 'orders' => $orders->items(), 'previous' => $orders->previousPageUrl(), 'next' => $orders->nextPageUrl()]);
     }
 }

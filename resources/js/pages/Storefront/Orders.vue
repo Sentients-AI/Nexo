@@ -18,9 +18,16 @@ interface Order {
     expires_at: string;
     stores: (StoreQuote & Progress)[];
 }
-defineProps<{ orders: Order[]; previous: string | null; next: string | null }>();
+type ReturnFilter = 'open' | 'resolved';
+defineProps<{ returnFilter?: ReturnFilter | null; orders: Order[]; previous: string | null; next: string | null }>();
 const { locale, t, formatMoney } = useI18n();
 const money = (amount: number) => formatMoney({ amount, currency: 'MYR' });
+const refunded = (order: Order) => order.stores.reduce((total, store) => total + (store.refund ?? 0), 0);
+const views = [
+    { value: null, label: () => t('returns.allOrders') },
+    { value: 'open', label: () => t('returns.openOrders') },
+    { value: 'resolved', label: () => t('returns.resolvedOrders') },
+] as const;
 const date = (iso: string) => new Date(iso).toLocaleString(locale.value, {
     dateStyle: 'medium', timeStyle: 'short',
 });
@@ -65,7 +72,20 @@ async function pay(order: Order, scenario: string) {
             <Link class="font-semibold text-accent underline" :href="sessionPath(locale, 'categories')">{{ t('storefront.basket.browse') }}</Link>
         </template>
         <p class="text-sm text-fg-muted">{{ t('demo.notice') }}</p>
-        <div v-if="!orders.length" class="rounded-3xl border border-border-subtle bg-surface px-6 py-16 text-center">
+        <nav :aria-label="t('returns.track')" class="flex flex-wrap gap-2">
+            <Link v-for="view in views" :key="view.value ?? 'all'"
+                :href="sessionPath(locale, 'orders') + (view.value ? '?returns=' + view.value : '')"
+                :aria-current="(returnFilter ?? null) === view.value ? 'true' : undefined"
+                class="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold"
+                :class="(returnFilter ?? null) === view.value ? 'border-accent bg-accent text-on-accent' : 'border-border-subtle bg-surface hover:border-accent'">
+                {{ view.label() }}
+            </Link>
+        </nav>
+        <div v-if="!orders.length && returnFilter" class="rounded-3xl border border-border-subtle bg-surface p-8 text-center">
+            <h2 class="text-xl font-semibold">{{ returnFilter === 'open' ? t('returns.noOpen') : t('returns.noResolved') }}</h2>
+            <Link :href="sessionPath(locale, 'orders')" class="mt-4 inline-block text-accent underline">{{ t('returns.allOrders') }}</Link>
+        </div>
+        <div v-else-if="!orders.length" class="rounded-3xl border border-border-subtle bg-surface px-6 py-16 text-center">
             <svg class="mx-auto mb-5 size-14 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
                 <path d="M3 6l9-4 9 4v12l-9 4-9-4Z M3 6l9 4 9-4M12 10v12M8 4l9 4" stroke-linejoin="round" />
             </svg>
@@ -80,12 +100,12 @@ async function pay(order: Order, scenario: string) {
                 </div>
                 <span class="rounded-full bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">{{ labels[order.status]?.() }}</span>
             </header>
-            <details class="my-5 border-y border-border-subtle py-4" :open="order.stores.some(store => store.deliveryToken) || ['pending', 'declined', 'unavailable', 'processing'].includes(order.status)">
+            <details class="my-5 border-y border-border-subtle py-4" :open="!!returnFilter || order.stores.some(store => store.deliveryToken) || ['pending', 'declined', 'unavailable', 'processing'].includes(order.status)">
                 <summary class="cursor-pointer font-semibold">{{ t(order.status === 'paid' ? 'demo.receipt' : 'demo.details') }}</summary>
                 <p class="mt-4 font-mono text-xs break-all text-fg-muted"><bdi>{{ order.id }}</bdi></p>
                 <section v-for="store in order.stores" :key="store.shop" class="mt-5 space-y-3">
                     <h3 class="flex justify-between gap-3 font-semibold"><bdi>{{ store.shop }}</bdi> <bdi>{{ money(store.goods) }}</bdi></h3>
-                    <StoreProgress :progress="store" />
+                    <StoreProgress :progress="store" :show-returns="!!returnFilter && !!store.returnLines?.some(line => line.history.length)" />
                     <div v-for="line in store.lines"  :key="line.sku" class="flex flex-wrap justify-between gap-2">
                         <div class="min-w-0 break-words">
                             <p dir="auto">{{ line.title }}</p>
@@ -99,6 +119,14 @@ async function pay(order: Order, scenario: string) {
                 <p class="mt-1 break-words text-fg-muted" dir="auto">{{ order.address }}</p>
             </details>
             <p class="flex justify-between gap-4 text-xl font-semibold">{{ t('storefront.basket.total') }} <bdi>{{ money(order.total) }}</bdi></p>
+            <dl v-if="refunded(order)" class="mt-3 space-y-2 text-sm">
+                <div class="flex justify-between gap-4 text-accent">
+                    <dt>{{ t('returns.totalRefunded') }}</dt><dd><bdi>{{ money(refunded(order)) }}</bdi></dd>
+                </div>
+                <div class="flex justify-between gap-4 font-semibold">
+                    <dt>{{ t('returns.afterRefunds') }}</dt><dd><bdi>{{ money(order.total - refunded(order)) }}</bdi></dd>
+                </div>
+            </dl>
             <section v-if="['pending', 'processing', 'declined', 'unavailable'].includes(order.status)" class="mt-6 space-y-4">
                 <p class="text-sm text-fg-muted">{{ t('demo.until') }} <time :datetime="order.expires_at">{{ date(order.expires_at) }}</time></p>
                 <div class="flex flex-wrap items-center gap-3">

@@ -17,5 +17,13 @@
     "error": "Check quantities and reasons or refresh for the latest status.",
     "orders": "Orders with returns",
     "reviewQueue": "Awaiting decision",
-    "receiptQueue": "Awaiting receipt"
+    "receiptQueue": "Awaiting receipt",
+    "track": "Filter order history",
+    "allOrders": "All orders",
+    "openOrders": "Open returns",
+    "resolvedOrders": "Resolved returns",
+    "noOpen": "No open returns",
+    "noResolved": "No resolved returns",
+    "totalRefunded": "Simulated refunds",
+    "afterRefunds": "Total after refunds"
 }

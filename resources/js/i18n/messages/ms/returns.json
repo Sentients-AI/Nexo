@@ -17,5 +17,13 @@
     "error": "Semak kuantiti dan sebab atau muat semula untuk status terkini.",
     "orders": "Pesanan dengan pemulangan",
     "reviewQueue": "Menunggu keputusan",
-    "receiptQueue": "Menunggu penerimaan"
+    "receiptQueue": "Menunggu penerimaan",
+    "track": "Tapis sejarah pesanan",
+    "allOrders": "Semua pesanan",
+    "openOrders": "Pemulangan aktif",
+    "resolvedOrders": "Pemulangan selesai",
+    "noOpen": "Tiada pemulangan aktif",
+    "noResolved": "Tiada pemulangan selesai",
+    "totalRefunded": "Simulasi bayaran balik",
+    "afterRefunds": "Jumlah selepas bayaran balik"
 }

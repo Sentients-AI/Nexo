@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `9de0c76` (demo returns).
-Start here. Check later commits with `git log --oneline 9de0c76..origin/main`.
+Last reviewed against `origin/main` at `8b33740` (vendor return queue).
+Start here. Check later commits with `git log --oneline 8b33740..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,8 +10,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/vendor-return-queue` groups orders awaiting a
-  return decision or receipt by store and permission. Check CI before integration.
+- **Branch work** — `codex/customer-return-tracking` filters purchase history by
+  open and resolved returns and shows simulated refunds across stores.
+  Verify CI on the branch tip before integration.
 - **Remaining fulfilment work** — shipping configuration and tracking timelines outside the isolated demo.
 
 ## Implemented on main
@@ -40,6 +41,8 @@ Checked items describe the working slice only. See below for remaining scope.
   fallback (`5470e33`). The demo host runs `demo:expire` every five minutes.
 - [x] Demo returns — seven-day requests, vendor decisions, partial receipts,
   resellable stock credits and simulated goods refunds deployed (`9de0c76`).
+- [x] Vendor return queues — orders awaiting a decision or receipt, scoped
+  by store and permission, oldest first (`8b33740`).
 
 ADR-0026 limits simulated checkout to the isolated demo and guarded tests.
 It does not process cards, post ledger entries or send external mail.

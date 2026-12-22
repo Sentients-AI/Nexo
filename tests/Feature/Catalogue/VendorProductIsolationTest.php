@@ -400,3 +400,37 @@ it('queues each store order once by oldest outstanding return and checks the que
     $this->get('/ms/vendor/orders?returns=requested')->assertInertia(fn (Assert $p) => $p->missing('returnCounts.approved'));
     $this->getJson('/vendor/orders?returns=unknown')->assertUnprocessable();
 });
+
+it('filters the signed-in buyer’s return history before pagination without duplicating mixed orders', function (): void {
+    config(['cart.simulator' => true]);
+    $buyer = User::factory()->create();
+    $other = User::factory()->create();
+    $vendor = $this->vendorId;
+    $mixed = (string) Str::uuid();
+    foreach (range(0, 11) as $index) {
+        $id = $index === 0 ? $mixed : (string) Str::uuid();
+        $key = ['order_id' => $id, 'vendor_id' => $vendor];
+        DB::table('demo_orders')->insert([
+            'id' => $id, 'user_id' => $index === 11 ? $other->id : $buyer->id,
+            'checkout_key' => (string) Str::uuid(), 'address' => 'Demo', 'status' => 'paid',
+            'total' => 2000, 'expires_at' => now(), 'created_at' => now()->subMinutes($index),
+        ]);
+        $line = ['title' => 'Book', 'sku' => 'Book', 'qty' => 2, 'price' => 1000];
+        $snapshot = ['shop' => 'Books', 'goods' => 2000, 'fee' => 0, 'lines' => [$line]];
+        DB::table('demo_vendor_orders')->insert($key + ['status' => 'delivered', 'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR)]);
+        DB::table('demo_deliveries')->insert($key + ['actor' => 'system', 'confirmed_at' => now()]);
+        $request = $key + ['line_no' => 0, 'qty' => 1, 'reason' => 'Damaged'];
+        DB::table('demo_returns')->insert($request + ['status' => $index === 10 ? 'approved' : 'requested']);
+        if ($index === 0 || $index === 11) {
+            DB::table('demo_returns')->insert($request + ['status' => 'rejected', 'rejection' => 'Missing details']);
+        }
+    }
+    $this->actingAs($buyer)->get('/ms/orders?returns=open')->assertInertia(fn (Assert $p) => $p
+        ->where('returnFilter', 'open')->has('orders', 10)->where('orders.0.id', $mixed)
+        ->where('next', fn ($url) => str_contains($url, '/ms/orders?returns=open&page=2')));
+    $this->get('/ms/orders?returns=open&page=2')->assertInertia(fn (Assert $p) => $p
+        ->has('orders', 1)->where('next', null));
+    $this->get('/ar/orders?returns=resolved')->assertInertia(fn (Assert $p) => $p
+        ->where('returnFilter', 'resolved')->has('orders', 1)->where('orders.0.id', $mixed));
+    $this->getJson('/orders?returns=invalid')->assertUnprocessable();
+});
