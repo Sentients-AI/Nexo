@@ -20,7 +20,7 @@ interface Order {
 }
 type ReturnFilter = 'open' | 'resolved';
 defineProps<{ returnFilter?: ReturnFilter | null; orders: Order[]; previous: string | null; next: string | null }>();
-const { locale, t, formatMoney } = useI18n();
+const { locale, t, formatMoney, formatDateTime: date } = useI18n();
 const money = (amount: number) => formatMoney({ amount, currency: 'MYR' });
 const refunded = (order: Order) => order.stores.reduce((total, store) => total + (store.refund ?? 0), 0);
 const views = [
@@ -28,9 +28,6 @@ const views = [
     { value: 'open', label: () => t('returns.openOrders') },
     { value: 'resolved', label: () => t('returns.resolvedOrders') },
 ] as const;
-const date = (iso: string) => new Date(iso).toLocaleString(locale.value, {
-    dateStyle: 'medium', timeStyle: 'short',
-});
 const busy = ref(false);
 const error = ref('');
 const labels: Record<string, () => string> = {

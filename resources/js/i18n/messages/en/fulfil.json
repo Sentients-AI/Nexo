@@ -11,5 +11,7 @@
     "start": "Start processing",
     "keep": "Keep order",
     "cancel": "Cancel store order",
-    "error": "Refresh to review the latest order before retrying."
+    "error": "Refresh to review the latest order before retrying.",
+    "timeline": "Shipment history · Malaysia time",
+    "autoAfter": "Automatic delivery confirmation if still unconfirmed after"
 }

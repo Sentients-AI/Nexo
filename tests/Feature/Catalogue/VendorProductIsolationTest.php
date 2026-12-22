@@ -278,7 +278,15 @@ it('preserves the first delivery confirmation and leaves sibling shipments uncha
     $url = '/vendor/orders';
     $shop = $this->actingAs($seller)->get($url)->assertOk()->viewData('page')['props']['orders'][0];
     $stores = $this->actingAs($customer)->get('/orders')->assertOk()->viewData('page')['props']['orders'][0]->stores;
-    $buyer = ['token' => collect($stores)->firstWhere('shop', "Shop $this->vendorId")['deliveryToken']];
+    $shipment = collect($stores)->firstWhere('shop', "Shop $this->vendorId");
+    $sibling = collect($stores)->firstWhere('shop', "Shop $this->otherVendorId");
+    expect($shop['events'])->toEqual($shipment['events'])
+        ->and($shop['events'][0]['time'])->toBe(now()->subDays(10)->addSecond()->toIso8601String())
+        ->and($shop['events'][0])->not->toHaveKey('user_id')
+        ->and($shop['autoConfirmAt'])->toBe(now()->addSecond()->toIso8601String())
+        ->and($shipment['autoConfirmAt'])->toBe($shop['autoConfirmAt'])
+        ->and($sibling['autoConfirmAt'])->toBe(now()->addDays(10)->toIso8601String());
+    $buyer = ['token' => $shipment['deliveryToken']];
     $delivery = ['token' => $shop['deliveryToken'], 'status' => 'delivered'];
     $this->actingAs($other)->postJson('/orders/delivery', $buyer)->assertNotFound();
     $this->postJson($url, $delivery)->assertNotFound();
@@ -306,7 +314,7 @@ it('preserves the first delivery confirmation and leaves sibling shipments uncha
         ->and(DB::table('demo_orders')->value('status'))->toBe('paid')
         ->and(DB::table('demo_movements')->count())->toBe(0)
         ->and(DB::table('demo_refunds')->count())->toBe(0);
-    $this->actingAs($seller)->get($url)->assertInertia(fn (Assert $p) => $p->where('orders.0.delivery.actor', $actor)->has('orders.0.delivery.time')->missing('orders.0.deliveryToken'));
+    $this->actingAs($seller)->get($url)->assertInertia(fn (Assert $p) => $p->where('orders.0.delivery.actor', $actor)->has('orders.0.delivery.time')->where('orders.0.autoConfirmAt', null)->missing('orders.0.deliveryToken'));
 })->with(['buyer', 'vendor', 'system']);
 
 it('limits demo returns to delivered units and credits only received goods once', function (): void {

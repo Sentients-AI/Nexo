@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `8b33740` (vendor return queue).
-Start here. Check later commits with `git log --oneline 8b33740..origin/main`.
+Last reviewed against `origin/main` at `d2111bb` (demo documentation).
+Start here. Check later commits with `git log --oneline d2111bb..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,9 +10,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/customer-return-tracking` filters purchase history by
-  open and resolved returns and shows simulated refunds across stores.
-  Verify CI on the branch tip before integration.
+- **Branch work** — `codex/shipment-timeline-v2` shows the time of each store’s
+  fulfilment events and when automatic delivery confirmation becomes due.
+  Verify branch CI before integration.
 - **Remaining fulfilment work** — shipping configuration and tracking timelines outside the isolated demo.
 
 ## Implemented on main
@@ -43,6 +43,8 @@ Checked items describe the working slice only. See below for remaining scope.
   resellable stock credits and simulated goods refunds deployed (`9de0c76`).
 - [x] Vendor return queues — orders awaiting a decision or receipt, scoped
   by store and permission, oldest first (`8b33740`).
+- [x] Customer return tracking — open and resolved return filters, expanded
+  receipts and simulated refund totals across stores (`f07c1f6`).
 
 ADR-0026 limits simulated checkout to the isolated demo and guarded tests.
 It does not process cards, post ledger entries or send external mail.

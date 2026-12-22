@@ -92,7 +92,7 @@ final class DemoController
                 ...$returns->present($order->id, $store->vendor_id, $store->status, $snapshot),
                 'status' => $store->status,
                 ...$delivery->presentation($order->id, $store->vendor_id, $store->status, 'buyer'),
-                ...$fulfilment->details($order->id, $store->vendor_id),
+                ...$fulfilment->details($order->id, $store->vendor_id, $store->status),
             ]);
         }
 
