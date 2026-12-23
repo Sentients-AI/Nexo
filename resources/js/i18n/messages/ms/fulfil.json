@@ -13,5 +13,7 @@
     "cancel": "Batalkan pesanan kedai",
     "error": "Muat semula untuk menyemak pesanan sebelum mencuba lagi.",
     "timeline": "Sejarah penghantaran · Waktu Malaysia",
-    "autoAfter": "Penghantaran akan disahkan secara automatik jika belum disahkan selepas"
+    "autoAfter": "Penghantaran akan disahkan secara automatik jika belum disahkan selepas",
+    "buyerScope": "Hanya barangan dari kedai ini akan dibatalkan. Bayaran balik ini ialah simulasi.",
+    "buyerReason": "Sebab pembatalan (boleh dilihat oleh kedai)"
 }

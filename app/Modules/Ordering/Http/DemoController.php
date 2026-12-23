@@ -8,6 +8,7 @@ use App\Modules\Ordering\Application\DemoCheckout;
 use App\Modules\Ordering\Application\DemoDelivery;
 use App\Modules\Ordering\Application\DemoFulfilment;
 use App\Modules\Ordering\Application\DemoReturns;
+use App\Modules\Ordering\Domain\Fulfilment;
 use App\Modules\Ordering\Domain\ReturnState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,15 @@ final class DemoController
         $service->pay($user, $order, $data['attempt'], $data['scenario']);
 
         return response()->json(['id' => $order]);
+    }
+
+    public function cancelStore(Request $request, DemoFulfilment $fulfilment): JsonResponse
+    {
+        $buyer = $this->customer($request);
+        $data = $request->validate(['token' => 'required|string|max:2048', 'reason' => 'required|string|max:500']);
+        $id = $fulfilment->cancelByBuyer($buyer, $data['token'], $data['reason']);
+
+        return response()->json(['id' => $id]);
     }
 
     public function delivery(Request $request, DemoDelivery $delivery): JsonResponse
@@ -91,6 +101,8 @@ final class DemoController
                 ...($snapshot = json_decode($store->snapshot, true, 512, JSON_THROW_ON_ERROR)),
                 ...$returns->present($order->id, $store->vendor_id, $store->status, $snapshot),
                 'status' => $store->status,
+                'cancelToken' => $order->status === 'paid' && $store->status === Fulfilment::Awaiting->value
+                    ? $fulfilment->buyerToken($order->id, $store->vendor_id) : null,
                 ...$delivery->presentation($order->id, $store->vendor_id, $store->status, 'buyer'),
                 ...$fulfilment->details($order->id, $store->vendor_id, $store->status),
             ]);

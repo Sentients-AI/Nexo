@@ -13,5 +13,7 @@
     "cancel": "Cancel store order",
     "error": "Refresh to review the latest order before retrying.",
     "timeline": "Shipment history · Malaysia time",
-    "autoAfter": "Automatic delivery confirmation if still unconfirmed after"
+    "autoAfter": "Automatic delivery confirmation if still unconfirmed after",
+    "buyerScope": "Only this store’s items will be cancelled. The refund is simulated.",
+    "buyerReason": "Reason for cancellation (visible to the store)"
 }

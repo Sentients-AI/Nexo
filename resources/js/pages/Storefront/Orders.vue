@@ -5,6 +5,7 @@ import { sessionPath, useI18n } from '@/i18n';
 import StoreProgress, { type Progress } from '@/shared/ui/StoreProgress.vue';
 import CustomerPage from '@/storefront/components/CustomerPage.vue';
 import StorefrontLayout from '@/storefront/layouts/StorefrontLayout.vue';
+import CancelStoreOrder from './CancelStoreOrder.vue';
 import { submitDemo, type StoreQuote } from './demo';
 
 defineOptions({ layout: StorefrontLayout });
@@ -16,7 +17,7 @@ interface Order {
     address: string;
     created_at: string;
     expires_at: string;
-    stores: (StoreQuote & Progress)[];
+    stores: (StoreQuote & Progress & { cancelToken?: string | null })[];
 }
 type ReturnFilter = 'open' | 'resolved';
 defineProps<{ returnFilter?: ReturnFilter | null; orders: Order[]; previous: string | null; next: string | null }>();
@@ -111,6 +112,8 @@ async function pay(order: Order, scenario: string) {
                         <bdi>{{ line.qty }} × {{ money(line.price) }}</bdi>
                     </div>
                     <p class="flex justify-between gap-3 text-sm text-fg-muted">{{ t('storefront.basket.shipping') }} <bdi>{{ money(store.fee ?? 0) }}</bdi></p>
+                    <CancelStoreOrder v-if="order.status === 'paid' && store.status === 'awaiting_fulfilment' && store.cancelToken"
+                        :key="store.cancelToken" :token="store.cancelToken" :shop="store.shop" :total="store.goods + (store.fee ?? 0)" />
                 </section>
                 <h3 class="mt-6 font-semibold">{{ t('storefront.basket.address') }}</h3>
                 <p class="mt-1 break-words text-fg-muted" dir="auto">{{ order.address }}</p>

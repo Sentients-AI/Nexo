@@ -30,6 +30,7 @@ LocalizedRoutes::group(function () {
     Route::post('/checkout', [DemoController::class, 'place'])->middleware('throttle:30,1')->name('checkout.place');
     Route::get('/orders', [DemoController::class, 'orders'])->name('orders');
     Route::post('/orders/returns', [DemoController::class, 'requestReturn'])->middleware('throttle:30,1')->name('orders.returns');
+    Route::post('/orders/cancel-store', [DemoController::class, 'cancelStore'])->middleware('throttle:30,1')->name('orders.cancel-store');
     Route::post('/orders/delivery', [DemoController::class, 'delivery'])->middleware('throttle:30,1')->name('orders.delivery');
     Route::post('/orders/{order}/payment', [DemoController::class, 'pay'])->whereUuid('order')->middleware('throttle:30,1')->name('orders.pay');
     Route::post('/cart', [CartController::class, 'change'])->name('cart.add');

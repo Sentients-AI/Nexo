@@ -442,3 +442,50 @@ it('filters the signed-in buyer’s return history before pagination without dup
         ->where('returnFilter', 'resolved')->has('orders', 1)->where('orders.0.id', $mixed));
     $this->getJson('/orders?returns=invalid')->assertUnprocessable();
 });
+
+it('serializes buyer cancellation with processing and refunds only the selected store once', function (): void {
+    config(['cart.simulator' => true]);
+    $customer = User::factory()->create();
+    $other = User::factory()->create();
+    $seller = User::factory()->create();
+    $second = User::factory()->create();
+    insertProductReader($seller, $this->vendorId, 'manager');
+    insertProductReader($second, $this->otherVendorId, 'manager');
+    $id = (string) Str::uuid();
+    DB::table('demo_orders')->insert(['id' => $id, 'user_id' => $customer->id, 'checkout_key' => (string) Str::uuid(), 'address' => 'Demo street', 'status' => 'paid', 'total' => 3600, 'expires_at' => now()]);
+    foreach ([$this->vendorId, $this->otherVendorId] as $vendor) {
+        $variant = DB::table('variants')->insertGetId(['vendor_id' => $vendor, 'product_id' => DB::table('products')->where('vendor_id', $vendor)->value('id'), 'public_id' => (string) Str::ulid(), 'sku' => 'SKU-'.$vendor, 'price_minor' => 1500, 'weight_grams' => 50]);
+        DB::table('stock_levels')->insert(['variant_id' => $variant, 'vendor_id' => $vendor, 'on_hand' => 2]);
+        DB::table('demo_holds')->insert(['order_id' => $id, 'variant_id' => $variant, 'qty' => 1, 'status' => 'consumed']);
+        $snapshot = ['shop' => "Shop $vendor", 'goods' => 1000, 'fee' => 800, 'lines' => []];
+        DB::table('demo_vendor_orders')->insert(['order_id' => $id, 'vendor_id' => $vendor, 'status' => 'awaiting_fulfilment', 'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR)]);
+    }
+    $url = '/ms/orders/cancel-store';
+    $vendorUrl = '/vendor/orders';
+    $start = fn (User $user) => ['status' => 'processing', 'token' => $this->actingAs($user)->get($vendorUrl)->assertOk()->viewData('page')['props']['orders'][0]['token']];
+    $firstStart = $start($seller);
+    $secondStart = $start($second);
+    $stores = $this->actingAs($customer)->get('/orders')->assertOk()->viewData('page')['props']['orders'][0]->stores;
+    $token = $stores->firstWhere('shop', "Shop $this->vendorId")['cancelToken'];
+    $sibling = $stores->firstWhere('shop', "Shop $this->otherVendorId")['cancelToken'];
+    $cancel = ['token' => $token, 'reason' => 'Wrong size', 'amount' => 1, 'vendor_id' => $this->otherVendorId];
+    $this->postJson($url, ['token' => $token, 'reason' => '  '])->assertUnprocessable();
+    $this->postJson($url, ['token' => $firstStart['token']] + $cancel)->assertNotFound();
+    $this->actingAs($other)->postJson($url, $cancel)->assertNotFound();
+    $this->actingAs($customer)->postJson($url, $cancel)->assertOk()->assertJsonPath('id', $id);
+    $this->postJson($url, $cancel)->assertConflict();
+    $this->actingAs($seller)->postJson($vendorUrl, $firstStart)->assertConflict();
+    $this->get($vendorUrl)->assertInertia(fn (Assert $p) => $p->where('orders.0.events.0.reason', 'Wrong size')->where('orders.0.refund', 1800));
+    $this->actingAs($second)->postJson($vendorUrl, $secondStart)->assertOk();
+    $this->actingAs($customer)->postJson('/ar/orders/cancel-store', ['token' => $sibling] + $cancel)->assertConflict();
+    $this->get('/orders')->assertInertia(fn (Assert $p) => $p->where('orders.0.status', 'paid')
+        ->where('orders.0.stores.0.cancelToken', null)->where('orders.0.stores.1.cancelToken', null));
+    $refund = DB::table('demo_refunds')->sole();
+    expect($refund->vendor_id)->toBe($this->vendorId)
+        ->and($refund->amount)->toBe(1800)
+        ->and(DB::table('demo_fulfilment_events')->where('status', 'cancelled')->sole()->user_id)->toBe($customer->id)
+        ->and(DB::table('demo_movements')->sole()->on_hand_delta)->toBe(1)
+        ->and(DB::table('stock_levels')->where('vendor_id', $this->vendorId)->value('on_hand'))->toBe(3)
+        ->and(DB::table('stock_levels')->where('vendor_id', $this->otherVendorId)->value('on_hand'))->toBe(2)
+        ->and(DB::table('demo_vendor_orders')->where('vendor_id', $this->otherVendorId)->value('status'))->toBe('processing');
+});

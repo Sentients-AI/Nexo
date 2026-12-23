@@ -117,3 +117,24 @@ it('shows shipment events in Malaysia time and replaces the automatic deadline o
     expect(page.find('time[datetime="' + deadline + '"]').exists()).toBe(false);
     expect(page.get('section[role=status] time').attributes('datetime')).toBe(delivery.time);
 });
+
+it('confirms only the selected store refund and lets the buyer back out', async () => {
+    await activateLocale('en');
+    const stores = [
+        { ...order.stores[0]!, status: 'awaiting_fulfilment', cancelToken: 'sample' },
+        { ...order.stores[0]!, shop: 'Paper', status: 'processing' },
+    ];
+    const page = mount(Orders, { props: { ...props, orders: [{ ...order, total: 4600, stores }] } });
+    expect(page.findAll('article button')).toHaveLength(1);
+    await page.get('article button').trigger('click');
+    const form = page.get('article form');
+    expect(form.text()).toContain('Books');
+    expect(form.text()).toContain('RM 23.00');
+    expect(form.text()).not.toContain('RM 46.00');
+    await form.get('textarea').setValue('   ');
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeDefined();
+    await form.get('textarea').setValue('Wrong item');
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeUndefined();
+    await form.get('button[type=button]').trigger('click');
+    expect(page.find('article form').exists()).toBe(false);
+});
