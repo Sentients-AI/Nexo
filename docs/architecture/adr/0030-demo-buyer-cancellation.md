@@ -1,7 +1,7 @@
 # ADR-0030: Buyer cancellation before demo fulfilment
 
 - **Number:** 0030
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-23)
 - **Date:** 2026-12-23
 - **Decision owner:** Project owner
 
