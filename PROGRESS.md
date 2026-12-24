@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `d2d175d` (shipment timeline).
-Start here. Check later commits with `git log --oneline d2d175d..origin/main`.
+Last reviewed against `origin/main` at `c75d0d5` (buyer cancellation and OpenSpout).
+Start here. Check later commits with `git log --oneline c75d0d5..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,9 +10,8 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/buyer-cancellation` lets verified buyers cancel a
-  paid store order before processing for a simulated refund including shipping.
-  Local frontend checks passed. OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
+- **Branch work** — `codex/vendor-shipping` proposes ADR-0031 for owner review.
+- **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
   The temporary Composer package override pins Filament Actions 5.12.5 and
   requires scripts enabled to apply the hash-checked exporter backport.
   Once Filament supports patched OpenSpout, remove the override, hook and
@@ -23,6 +22,8 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 
 Checked items describe the working slice only. See below for remaining scope.
 
+- [x] Buyer cancellation before processing, including simulated shipping refunds,
+  deployed with the OpenSpout fix (`c75d0d5`).
 - [x] Platform — module boundaries, guarded MySQL tests, concurrency harness,
   Redis checks in CI, and transactional audit logging.
 - [x] Frontend — design tokens, shared components and layouts, English, Malay
