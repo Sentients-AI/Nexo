@@ -5,6 +5,60 @@
     "description": "The commerce engine powering the aljebal-albeedos marketplace.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "filament/actions",
+                "version": "v5.12.5",
+                "source": {
+                    "type": "git",
+                    "url": "https://github.com/filamentphp/actions.git",
+                    "reference": "24a4fe029566047bd214ff87e27aa12951d382d8"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://api.github.com/repos/filamentphp/actions/zipball/24a4fe029566047bd214ff87e27aa12951d382d8",
+                    "reference": "24a4fe029566047bd214ff87e27aa12951d382d8",
+                    "shasum": ""
+                },
+                "require": {
+                    "anourvalar/eloquent-serialize": "^1.3.6",
+                    "filament/forms": "self.version",
+                    "filament/infolists": "self.version",
+                    "filament/notifications": "self.version",
+                    "filament/support": "self.version",
+                    "league/csv": "^9.27",
+                    "openspout/openspout": "^5.16.2",
+                    "php": "^8.2"
+                },
+                "type": "library",
+                "extra": {
+                    "laravel": {
+                        "providers": [
+                            "Filament\\Actions\\ActionsServiceProvider"
+                        ]
+                    }
+                },
+                "autoload": {
+                    "psr-4": {
+                        "Filament\\Actions\\": "src"
+                    }
+                },
+                "notification-url": "https://packagist.org/downloads/",
+                "license": [
+                    "MIT"
+                ],
+                "description": "Encapsulate user interactions and business logic in reusable actions for Livewire.",
+                "homepage": "https://github.com/filamentphp/filament",
+                "support": {
+                    "issues": "https://github.com/filamentphp/filament/issues",
+                    "source": "https://github.com/filamentphp/filament"
+                },
+                "time": "2026-12-06T12:50:43+00:00"
+            }
+        }
+    ],
     "require": {
         "php": "^8.5",
         "filament/filament": "~5.12.5",
@@ -72,6 +126,9 @@
             "@test:lint",
             "@analyse",
             "@test"
+        ],
+        "pre-autoload-dump": [
+            "@php tools/patch-filament-exporter.php"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

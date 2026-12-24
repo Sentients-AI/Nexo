@@ -12,8 +12,11 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
 - **Branch work** — `codex/buyer-cancellation` lets verified buyers cancel a
   paid store order before processing for a simulated refund including shipping.
-  Local frontend checks passed. PHP CI is blocked by the OpenSpout advisory
-  PKSA-fzw3-cjhk-3239 under the current Filament constraint.
+  Local frontend checks passed. OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
+  The temporary Composer package override pins Filament Actions 5.12.5 and
+  requires scripts enabled to apply the hash-checked exporter backport.
+  Once Filament supports patched OpenSpout, remove the override, hook and
+  `tools/patch-filament-exporter.php` together. Keep the row regression test.
 - **Remaining fulfilment work** — shipping configuration and tracking timelines outside the isolated demo.
 
 ## Implemented on main
