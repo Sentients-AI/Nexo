@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor applications · Nexo admin preview</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 var(--nx-font-sans);background:var(--nx-color-bg-subtle);color:var(--nx-color-fg-default)}
+header,section,aside{background:var(--nx-color-bg-surface);border:1px solid var(--nx-color-border-default)}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding:16px 5vw}
+strong{font-size:24px;letter-spacing:-1px;color:var(--nx-color-accent)}
+mark,b{padding:5px 12px;border-radius:20px;font-size:13px}
+mark{background:var(--nx-color-bg-butter);color:inherit}
+main{margin:2vh auto;width:min(90%,1200px)}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+small,dt,output{color:var(--nx-color-fg-muted)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+section,aside{border-radius:16px;min-width:0;overflow:hidden}
+.bar,aside{padding:22px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;flex:1}
+input,select,button{font:inherit;color:inherit;background:inherit}
+input,select{padding:10px;border:1px solid var(--nx-color-border-control);border-radius:8px;font-size:15px;font-weight:400;min-width:0;width:100%}
+button{cursor:pointer;text-align:left;border:none;border-top:1px solid var(--nx-color-border-subtle);padding:18px 22px;display:grid;grid-template-columns:1fr auto;width:100%;align-items:center}
+button:hover{background:var(--nx-color-bg-subtle)}
+button[aria-pressed=true]{box-shadow:inset 4px 0 var(--nx-color-accent);background:var(--nx-color-info-bg)}
+button:focus-visible{outline:3px solid var(--nx-color-focus-ring);outline-offset:-4px}
+small{display:block;font-size:13px}
+b{background:var(--nx-color-warning-bg);color:var(--nx-color-warning-fg)}
+b.new{background:var(--nx-color-success-bg);color:var(--nx-color-success-fg)}
+dt{font-size:13px;margin-top:16px}
+dd{margin:0;font-weight:600}
+aside p{background:var(--nx-color-bg-subtle);padding:16px;border-radius:10px}
+#empty{padding:22px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.bar{display:grid}button{padding:14px;gap:10px}b{font-size:12px}}
+nav{display:flex;gap:8px;border-bottom:1px solid var(--nx-color-border-default);overflow:auto}
+nav a{padding:12px 14px;font-weight:600;color:var(--nx-color-fg-muted);white-space:nowrap;text-decoration:none}
+nav a[aria-current]{color:var(--nx-color-accent);border-bottom:3px solid currentColor}
+nav a:hover{background:var(--nx-color-bg-muted)}
+aside{border-top:4px solid var(--nx-color-accent);position:sticky;top:12px}
+aside a,#clear{color:var(--nx-color-accent);text-decoration:underline;font-weight:600}
+#clear{display:inline-block;width:auto;padding:8px;border:0;align-self:end}
+#rows button span span{font-weight:600}
+#rows button{gap:12px}
+#rows small{margin-top:4px}
+#rows button b{white-space:nowrap}
+#detail dl{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;gap:10px}
+#detail dt{margin:0}
+#detail dd{text-align:right;font-weight:600;overflow-wrap:anywhere}
+#detail h3{font-size:15px;margin-top:24px}
+#detail h2{margin-top:5px}
+#detail p{font-size:14px}
+#summary{font-size:14px;color:var(--nx-color-fg-muted);margin:0 0 20px}
+#summary span+span:before{content:' · ';padding:0 6px}
+@media(max-width:820px){nav a{padding:10px 7px;font-size:14px}aside{position:static}#clear{justify-self:start}.bar{grid-template-columns:minmax(0,1fr)}}
+#detail:has(form){position:static}
+#detail form{border-top:1px solid var(--nx-color-border-default);margin-top:16px}
+textarea{font:inherit;color:inherit;padding:10px;border-radius:8px;border:1px solid var(--nx-color-border-control);resize:vertical;width:100%}
+#detail output,li{overflow-wrap:anywhere}
+#detail output{display:block;margin:4px 0 14px}
+#detail form button{display:block;text-align:center;background:var(--nx-color-accent);color:var(--nx-color-on-accent);border-radius:8px;padding:12px;font-weight:600}
+#detail form .block{background:var(--nx-color-danger-fg)}
+#detail form button:disabled{background:var(--nx-color-bg-muted);color:var(--nx-color-fg-muted);cursor:not-allowed}
+#detail form small{margin-top:12px}
+#detail ol{padding-inline-start:22px;font-size:14px}
+#detail li{margin-block:8px}
+#notice:not(:empty){padding:12px;background:var(--nx-color-info-bg);color:var(--nx-color-info-fg);margin-bottom:14px}
+b.blocked{color:var(--nx-color-danger-fg);background:var(--nx-color-danger-bg)}
+@media(max-width:520px){nav{flex-wrap:wrap;gap:0}nav a{flex:1;text-align:center}}
+</style>
+<header><span><strong>Nexo</strong> &nbsp; / &nbsp; Administration</span><mark>Preview · Sample data only</mark></header>
+<main>
+<nav aria-label="Administration">
+    <a href="#applications">Applications</a>
+    <a href="#catalogue">Catalogue</a>
+    <a href="#orders">Orders</a>
+    <a href="#returns">Returns</a>
+</nav>
+<div class="bar" style="padding-inline:0"><h1 id="title">Vendor applications</h1><output id="count"></output></div>
+<div id="summary"></div>
+<div id="notice" role="status"></div>
+<div class="grid">
+<section aria-labelledby="title">
+<div class="bar">
+<label><span id="searchLabel">Search stores or references</span><input type="search" id="query" placeholder="Store name or ID"></label>
+<label>Status<select id="filter"></select></label>
+<button id="clear" type="button">Reset</button>
+</div>
+<div id="rows"></div>
+<p id="empty" hidden>No matches. Try another name or status.</p>
+</section>
+<aside id="detail" aria-live="polite" aria-label="Selected record" tabindex="-1"></aside>
+</div>
+</main>
+<template id="moderation">
+    <form>
+        <h3></h3>
+        <label>Reason for vendor<textarea required maxlength="250" rows="3"></textarea></label>
+        <small>Vendor message</small>
+        <output></output>
+        <button type="submit"></button>
+        <small>Preview only. No message is sent. Reload to reset sample changes.</small>
+    </form>
+    <div><h3>Moderation history</h3><ol></ol></div>
+</template>
+<script>
+const applications = [
+    ['NX-1042','Kertas Studio','Selangor','Stationery','Needs details','The storefront name differs from the registration record. Check the trading name.'],
+    ['NX-1043','Bayu Home','Sabah','Homeware','New','Registration and pickup address supplied. Check the business details.'],
+    ['NX-1044','Awan Supply','Johor','Outdoors','New','Check the product categories against the submitted catalogue.'],
+    ['NX-1045','Rimba Textiles','Perak','Textiles','Needs details','The pickup address is missing a postcode.'],
+    ['NX-1046','Pagi Objects','Penang','Homeware','New','Registration received. Check the registered address.']
+];
+const orders = [
+    ['SO-8206','Meranti Living','2 × Linen cushion','RM 124.00','Delivered','Delivered on 19 Dec. One cushion was reported damaged.','RT-208'],
+    ['SO-8205','Layang Books','1 × Field notebook','RM 38.00','Processing','The store is preparing the parcel. No tracking number yet.'],
+    ['SO-8204','Suri Ceramics','4 × Teacup','RM 156.00','Delivered','Delivered on 18 Dec. Two cups have been returned to the store.','RT-207'],
+    ['SO-8203','Layang Books','3 × Sketchbook','RM 84.00','Shipped','The parcel left the store on 20 Dec. Delivery confirmation is pending.'],
+    ['SO-8202','Meranti Living','1 × Table runner','RM 65.00','Delivered','Delivered on 16 Dec. The buyer confirmed receipt.','RT-206']
+];
+const returns = [
+    ['RT-208','Meranti Living','1 × Linen cushion','RM 62.00','Requested','The buyer reported a torn seam. The vendor has not reviewed the request.','SO-8206'],
+    ['RT-207','Suri Ceramics','2 × Teacup','RM 78.00','Received','The vendor received both cups. One was resellable. The simulated refund covers both units.','SO-8204'],
+    ['RT-206','Meranti Living','1 × Table runner','RM 65.00','Approved','The vendor approved the request and is waiting for the item.','SO-8202']
+];
+const catalogue = [
+    ['BK-701','Field notebook','Layang Books','Stationery','Visible','A5 notebook with 96 lined pages.'],
+    ['HM-318','Linen cushion','Meranti Living','Homeware','Blocked','The cover is advertised as pure linen, but the label lists a blend.'],
+    ['TC-204','Glazed teacup','Suri Ceramics','Homeware','Visible','Hand-glazed ceramic cup, 180 ml.'],
+    ['HM-322','Table runner','Meranti Living','Homeware','Visible','Cotton table runner, 160 × 35 cm.'],
+    ['BK-715','Sketchbook','Layang Books','Stationery','Blocked','The listing shows a pack of three but the price is for one book.']
+];
+const changes = new Map(catalogue.map(([sku,,,,status,note]) =>
+    [sku, status === 'Blocked' ? [{status, reason: note}] : []]));
+const drafts = new Map();
+
+function moderation(row) {
+    const [sku,,,,status] = row;
+    const blocked = status === 'Blocked';
+    const next = blocked ? 'Visible' : 'Blocked';
+    const action = blocked ? 'Unblock' : 'Block';
+    const history = changes.get(sku);
+    const panel = byId('moderation').content.cloneNode(true);
+    const form = panel.querySelector('form');
+    const reason = form.querySelector('textarea');
+    const submit = form.querySelector('button');
+    const preview = form.querySelector('output');
+    panel.querySelector('h3').textContent = action + ' listing';
+    submit.textContent = 'Simulate ' + action.toLowerCase();
+    if (!blocked) submit.className = 'block';
+    function update() {
+        const message = reason.value.trim();
+        drafts.set(sku, reason.value);
+        preview.textContent = message ? (blocked ? 'Listing restored. ' : 'Listing hidden. ') + message : 'Enter a reason to preview the vendor message.';
+        submit.disabled = !message;
+    }
+    reason.value = drafts.get(sku) || '';
+    reason.oninput = update;
+    update();
+    const log = panel.querySelector('ol');
+    for (const change of history) {
+        const item = document.createElement('li');
+        item.textContent = (change.status === 'Visible' ? 'Unblocked' : 'Blocked') + ' · ' + change.reason;
+        log.append(item);
+    }
+    if (!history.length) log.parentElement.hidden = true;
+    form.onsubmit = event => {
+        event.preventDefault();
+        if (!reason.value.trim() || row[4] !== status) return;
+        history.unshift({status: next, reason: reason.value.trim()});
+        drafts.delete(sku);
+        row[4] = next;
+        // Keep the changed SKU in view when it leaves a filtered list.
+        filter.value = view.filter = '';
+        render();
+        byId('notice').textContent = sku + (blocked ? ' is visible again.' : ' is hidden from the sample storefront.');
+        detail.focus();
+    };
+    detail.append(panel);
+}
+const queues = {
+    catalogue: { title: 'Catalogue moderation', rows: catalogue, labels: ['Store','Category','Listing details'] },
+    applications: { title: 'Vendor applications', rows: applications, labels: ['State','Category','Review notes'] },
+    orders: { title: 'Store orders', rows: orders, labels: ['Items','Order total','Fulfilment notes'] },
+    returns: { title: 'Returns', rows: returns, labels: ['Items','Goods value','Return notes'] }
+};
+const byId = id => document.getElementById(id);
+const query = byId('query'), filter = byId('filter'), rows = byId('rows'), detail = byId('detail');
+const state = new Map();
+let key, queue, view;
+
+function select(row, button) {
+    for (const item of rows.children) item.setAttribute('aria-pressed', String(item === button));
+    const [id, name, first, second, status, note, related] = row;
+    byId('notice').textContent = '';
+    view.selected = id;
+    detail.innerHTML = '<small></small><h2></h2><dl></dl><h3></h3><p></p>';
+    detail.querySelector('small').textContent = id;
+    detail.querySelector('h2').textContent = name;
+    const [a,b,heading] = queue.labels;
+    for (const [label,value] of [['Status',status],[a,first],[b,second]]) {
+        const term = document.createElement('dt'), description = document.createElement('dd');
+        term.textContent = label;
+        description.textContent = value;
+        detail.querySelector('dl').append(term, description);
+    }
+    detail.querySelector('h3').textContent = heading;
+    detail.querySelector('p').textContent = note;
+    if (key === 'catalogue') {
+        const last = changes.get(id)[0];
+        if (last) {
+            detail.querySelector('h3').textContent = 'Last decision';
+            detail.querySelector('p').textContent = last.reason;
+        }
+        moderation(row);
+    }
+    if (related) {
+        const link = document.createElement('a');
+        link.href = '#' + (key === 'orders' ? 'returns' : 'orders') + '/' + related;
+        link.textContent = (key === 'orders' ? 'View return ' : 'View order ') + related;
+        detail.append(link);
+    }
+}
+
+function render() {
+    byId('summary').replaceChildren();
+    for (const status of new Set(queue.rows.map(row => row[4]))) {
+
+        const part = document.createElement('span');
+        part.textContent = status+' '+queue.rows.filter(row => row[4] === status).length;
+        byId('summary').append(part);
+    }
+    byId('notice').textContent = '';
+    rows.replaceChildren();
+    const results = queue.rows.filter(([id,name,store,category,status]) =>
+        (!filter.value || filter.value === status) &&
+        (key === 'catalogue' ? [id,name,store,category] : [id,name]).join(' ').toLowerCase().includes(query.value.trim().toLowerCase()));
+    byId('count').textContent = results.length+' of '+queue.rows.length+' shown';
+    byId('empty').hidden = results.length > 0;
+    detail.hidden = !results.length;
+    for (const row of results) {
+        const [id,name,first,second,status] = row;
+        const button = document.createElement('button');
+        button.innerHTML = '<span><span></span><small></small></span><b></b>';
+        button.querySelector('span span').textContent = name;
+        button.querySelector('small').textContent = [id,first,second].join(' · ');
+        const badge = button.querySelector('b');
+        badge.textContent = status;
+        if (status === 'Blocked') badge.className = 'blocked';
+        if (['Visible','New','Delivered','Received'].includes(status)) badge.className = 'new';
+        button.onclick = () => {
+            select(row, button);
+            if (window.matchMedia?.('(max-width:820px)').matches) detail.focus();
+        };
+        rows.append(button);
+    }
+    const index = Math.max(0, results.findIndex(row => row[0] === view.selected));
+    if (results.length) select(results[index], rows.children[index]);
+}
+
+function navigate() {
+    const [target, reference] = location.hash.slice(1).split('/');
+    key = Object.hasOwn(queues, target) ? target : 'applications';
+    queue = queues[key];
+    // A linked record can be outside the destination queue's current filters.
+    const linked = key !== 'applications' && queue.rows.some(row => row[0] === reference);
+    if (!state.has(key)) state.set(key, { query: '', filter: '' });
+    view = linked ? { selected: reference, query: '', filter: '' } : state.get(key);
+    for (const link of document.querySelectorAll('nav a')) {
+        if (link.hash === '#'+key) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+    document.title = queue.title+' · Nexo admin preview';
+    byId('title').textContent = queue.title;
+    byId('searchLabel').textContent = key === 'catalogue' ? 'Search catalogue' : 'Search stores or references';
+    query.placeholder = key === 'catalogue' ? 'SKU, item, store or category' : 'Store name or ID';
+    query.value = view.query;
+    filter.replaceChildren(new Option('All statuses',''));
+    for (const status of new Set(queue.rows.map(row => row[4]))) filter.add(new Option(status,status));
+    filter.value = view.filter;
+    render();
+    if (linked) detail.focus();
+}
+
+query.oninput = filter.onchange = () => {
+    view.query = query.value;
+    view.filter = filter.value;
+    render();
+};
+byId('clear').onclick = () => {
+    query.value = filter.value = '';
+    filter.onchange();
+    query.focus();
+};
+window.addEventListener('hashchange', navigate);
+navigate();
+</script>
+</html>

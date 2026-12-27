@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `6abda18` (vendor shipping and dependency updates).
-Start here. Check later commits with `git log --oneline 6abda18..origin/main`.
+Last reviewed against `origin/main` at `7b035d4`.
+Start here. Check later commits with `git log --oneline 7b035d4..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,9 +10,10 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/vendor-stock` implements ADR-0032 with scoped counts,
-  adjustments and movement history. Local inventory, route, concurrency and
-  frontend checks passed. Apply the additive adjustment migration at rollout.
+- **Branch work** — `codex/admin-catalogue-preview` adds a [standalone preview](docs/design/admin-preview.html)
+  with applications, catalogue moderation, orders and returns on fictional data. No staff
+  integration. Run `node --test docs/design/admin-preview.test.mjs` for the seven
+  passing interaction checks.
 - **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
   The temporary Composer package override pins Filament Actions 5.12.5 and
   requires scripts enabled to apply the hash-checked exporter backport.
@@ -24,6 +25,7 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 
 Checked items describe the working slice only. See below for remaining scope.
 
+- [x] Vendor stock — adjustments, movement history and the additive migration deployed (`e350728`).
 - [x] Vendor shipping — demo coverage, flat fees and free delivery thresholds
   deployed with Power Joins and Carbon security updates (`6abda18`).
 - [x] Buyer cancellation before processing, including simulated shipping refunds,
