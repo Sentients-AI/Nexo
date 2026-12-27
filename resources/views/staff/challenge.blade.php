@@ -1,8 +1,14 @@
 <x-staff-layout>
     <h1 class="text-2xl font-semibold">{{ $secret ? 'Set up your authenticator' : 'Verify your sign-in' }}</h1>
     @if ($secret)
-        <p class="mt-4">Add a time-based account for Nexo in your authenticator app. Enter this setup key and keep it private.</p>
-        <code class="mt-3 block break-all rounded-md bg-subtle p-3 font-mono">{{ $secret }}</code>
+        <p class="mt-4">In Google Authenticator, tap + and choose Scan a QR code.</p>
+        <img class="mx-auto my-4" width="240" height="240" alt="Nexo staff authenticator setup QR code"
+             src="{{ (new \PragmaRX\Google2FAQRCode\Google2FA)->getQRCodeInline('Nexo', 'Staff', $secret) }}">
+        <details>
+            <summary class="cursor-pointer underline">Can’t scan the code?</summary>
+            <p class="mt-3">Add a time-based account for Nexo using this setup key. Keep it private.</p>
+            <code class="mt-3 block break-all rounded-md bg-subtle p-3 font-mono">{{ $secret }}</code>
+        </details>
     @endif
     <p class="mt-4 text-fg-muted">Enter the six-digit code from your app within five minutes.</p>
     <form method="post" action="{{ url('/admin/challenge') }}" class="mt-6 grid gap-5">

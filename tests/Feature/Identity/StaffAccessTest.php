@@ -28,7 +28,11 @@ function staffEnrollment(User $user): string
     $challenge = test()->get('/admin/challenge')->assertOk()->assertSee('Set up your authenticator');
     expect($challenge->headers->get('Cache-Control'))->toContain('no-store');
 
-    return $challenge->viewData('secret');
+    $secret = $challenge->viewData('secret');
+    $challenge->assertSee($secret)
+        ->assertSee((new PragmaRX\Google2FAQRCode\Google2FA)->getQRCodeInline('Nexo', 'Staff', $secret));
+
+    return $secret;
 }
 
 it('requires confirmed enrollment before dashboard access and signs out', function (string $role) {
@@ -77,7 +81,7 @@ it('requires a fresh code on subsequent logins and never reissues the setup key'
     $this->post('/admin/challenge', compact('code'))->assertRedirect('/admin');
     $this->post('/admin/logout');
     $this->post('/admin/login', staffPassword($user))->assertRedirect('/admin/challenge');
-    $this->get('/admin/challenge')->assertDontSee($secret)->assertSee('Verify your sign-in');
+    $this->get('/admin/challenge')->assertDontSee($secret)->assertSee('Verify your sign-in')->assertDontSee('data:image/svg+xml');
     $this->post('/admin/challenge', compact('code'))->assertSessionHasErrors('code');
     $this->assertGuest('staff');
     $this->travel(60)->seconds();
