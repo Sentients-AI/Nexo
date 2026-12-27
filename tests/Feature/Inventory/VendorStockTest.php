@@ -86,5 +86,5 @@ it('applies signed corrections and damage and reconciles a resellable return', f
     $holds->reserve($order, $this->v->id, 2);
     $holds->finish($order, true);
     $holds->returnUnits($order, $this->v->vendor_id, 0, 2, 1, 1);
-    $this->get('/ar/vendor/stock?variant='.$this->v->public_id)->assertInertia(fn ($p) => $p->where('item.on_hand', 5)->where('opening.on_hand', 10)->has('history',6));
+    $this->get('/ar/vendor/stock?variant='.$this->v->public_id)->assertInertia(fn ($p) => $p->where('item.on_hand', 5)->where('opening.on_hand', 10)->has('history', 6));
 });
