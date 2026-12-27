@@ -193,6 +193,9 @@ it('rolls back and re-runs cleanly', function (): void {
     $fulfilment = require database_path('migrations/2026_12_21_000001_demo_fulfilment.php');
     $delivery = require database_path('migrations/2026_12_21_000002_demo_deliveries.php');
     $returns = require database_path('migrations/2026_12_22_000000_demo_returns.php');
+    $adjustments = require database_path('migrations/2026_12_27_000000_demo_stock_adjustments.php');
+    $adjustments->down();
+    expect(Schema::hasTable('demo_stock_adjustments'))->toBeFalse();
     $returns->down();
     $delivery->down();
     $fulfilment->down();
@@ -223,6 +226,8 @@ it('rolls back and re-runs cleanly', function (): void {
     $fulfilment->up();
     $delivery->up();
     $returns->up();
+    $adjustments->up();
+    expect(Schema::hasTable('demo_stock_adjustments'))->toBeTrue();
     expect(Schema::hasTable('vendors'))->toBeTrue()
         ->and(Schema::hasTable('products'))->toBeTrue()
         ->and(Schema::hasTable('product_images'))->toBeTrue()
