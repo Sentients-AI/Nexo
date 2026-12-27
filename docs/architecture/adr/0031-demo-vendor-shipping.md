@@ -1,7 +1,7 @@
 # ADR-0031: Vendor shipping settings in the isolated demo
 
 - **Number:** 0031
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-27)
 - **Date:** 2026-12-24
 - **Decision owner:** Project owner
 
