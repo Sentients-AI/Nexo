@@ -5,6 +5,10 @@ const css = `
 /* --nx-commented-out: #000; */
 :root {
     --nx-palette-ink: #1c1b19;
+    --nx-color-primary: #0f172a;
+    --nx-color-success: #166534;
+    --nx-color-warning: #92400e;
+    --nx-color-error: #991b1b;
     --nx-color-fg-default: var(--nx-palette-ink);
     --nx-color-fg-alias: var(--nx-color-fg-default);
     --nx-text-base: 1rem;
@@ -31,6 +35,10 @@ describe('readRootTokens', () => {
 
         expect([...tokens.keys()]).toEqual([
             '--nx-palette-ink',
+            '--nx-color-primary',
+            '--nx-color-success',
+            '--nx-color-warning',
+            '--nx-color-error',
             '--nx-color-fg-default',
             '--nx-color-fg-alias',
             '--nx-text-base',

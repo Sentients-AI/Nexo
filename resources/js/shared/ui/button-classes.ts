@@ -5,7 +5,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BASE =
     'inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none ' +
-    'transition-colors disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
+    'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--nx-color-focus-ring] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
 
 const VARIANTS: Record<ButtonVariant, string> = {
     primary: 'bg-accent text-on-accent hover:bg-accent-hover',
