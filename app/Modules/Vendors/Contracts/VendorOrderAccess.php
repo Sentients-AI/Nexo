@@ -24,7 +24,7 @@ final readonly class VendorOrderAccess
         return $access['name'];
     }
 
-    /** @return array{name:string,products:bool,fulfil:bool,cancel:bool,decide:bool,receive:bool} */
+    /** @return array{name:string,stock:bool,products:bool,fulfil:bool,cancel:bool,decide:bool,receive:bool} */
     public function authorize(VendorContext $context, bool $shipping = false): array
     {
         abort_if(DB::transactionLevel() === 0 || ! Permission::ViewOrders->allows($context->role), 403);
@@ -47,6 +47,7 @@ final readonly class VendorOrderAccess
 
         return [
             'name' => $vendor->name,
+            'stock' => $vendor->status === VendorStatus::Approved && Permission::AdjustStock->allows($context->role),
             'products' => $vendor->status === VendorStatus::Approved && Permission::ReadProducts->allows($context->role),
             'decide' => Permission::DecideReturns->allows($context->role),
             'receive' => Permission::ReceiveReturns->allows($context->role),

@@ -132,7 +132,7 @@ final class VendorOrdersController
             }
 
             return [
-                'shop' => $store['name'], 'canViewProducts' => $store['products'],
+                'shop' => $store['name'], 'canAdjustStock' => $store['stock'], 'canViewProducts' => $store['products'],
                 'dashboard' => $dashboard, 'counts' => $counts, 'returnCounts' => $returnCounts, 'orders' => $orders, 'filters' => $filters,
                 'previous' => $rows->previousPageUrl(), 'next' => $rows->nextPageUrl(),
             ];

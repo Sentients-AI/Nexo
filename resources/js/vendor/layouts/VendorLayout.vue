@@ -12,13 +12,14 @@ interface MenuItem {
     href?: string;
 }
 
-const props = withDefaults(defineProps<{ current?: MenuItem['key']; products?: boolean }>(), { current: 'dashboard' });
+const props = withDefaults(defineProps<{ current?: MenuItem['key']; products?: boolean; stock?: boolean }>(), { current: 'dashboard' });
 
 const { t, locale } = useI18n();
 const page = usePage();
 function destination(key: MenuItem['key']) {
     if (key === 'products' && (props.products || props.current === 'products')) return sessionPath(locale.value, 'vendor/products');
     if (!page?.props?.vendorOrdersEnabled && props.current !== 'orders' && !props.products) return;
+    if (key === 'stock' && props.stock) return sessionPath(locale.value, 'vendor/stock');
     if (key === 'settings' && props.products && page?.props?.vendorOrdersEnabled) return sessionPath(locale.value, 'vendor/shipping');
     if (key === 'dashboard') return sessionPath(locale.value, 'vendor');
     if (key === 'orders') return sessionPath(locale.value, 'vendor/orders');

@@ -13,6 +13,7 @@ use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\AddressBookController;
 use App\Modules\Identity\Http\ProfileController;
 use App\Modules\Identity\Http\SessionController;
+use App\Modules\Inventory\Http\StockController;
 use App\Modules\Ordering\Http\CartController;
 use App\Modules\Ordering\Http\DemoController;
 use App\Modules\Ordering\Http\VendorOrdersController;
@@ -72,6 +73,8 @@ LocalizedRoutes::group(function () {
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
         ->name('storefront.product');
     Route::middleware('vendor.context')->prefix('vendor')->name('vendor.')->group(function (): void {
+        Route::get('/stock', [StockController::class, 'show'])->name('stock.show');
+        Route::post('/stock', [StockController::class, 'adjust'])->middleware('throttle:30,1')->name('stock.adjust');
         Route::get('/shipping', [ShippingController::class, 'show'])->name('shipping.show');
         Route::post('/shipping', [ShippingController::class, 'update'])->middleware('throttle:30,1')->name('shipping.update');
         Route::get('/', VendorOrdersController::class)->name('dashboard');

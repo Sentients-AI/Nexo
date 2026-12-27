@@ -24,6 +24,7 @@ interface Order extends Progress {
 const props = defineProps<{
     dashboard: boolean;
     shop: string;
+    canAdjustStock?: boolean;
     canViewProducts: boolean;
     orders: Order[];
     counts: Partial<Record<Status, number>>;
@@ -55,7 +56,7 @@ function filter() {
 
 <template>
     <Head :title="t(dashboard ? 'vendor.nav.dashboard' : 'vendor.nav.orders')" />
-    <VendorLayout :current="dashboard ? 'dashboard' : 'orders'" :products="canViewProducts">
+    <VendorLayout :current="dashboard ? 'dashboard' : 'orders'" :stock="canAdjustStock" :products="canViewProducts">
         <div class="mx-auto max-w-6xl space-y-7">
             <header class="flex flex-wrap items-end justify-between gap-4">
                 <div class="min-w-0">

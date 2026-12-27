@@ -10,7 +10,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/vendor-stock` proposes ADR-0032 for owner review.
+- **Branch work** — `codex/vendor-stock` implements ADR-0032 with scoped counts,
+  adjustments and movement history. Local inventory, route, concurrency and
+  frontend checks passed. Apply the additive adjustment migration at rollout.
 - **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
   The temporary Composer package override pins Filament Actions 5.12.5 and
   requires scripts enabled to apply the hash-checked exporter backport.
