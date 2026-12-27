@@ -6,6 +6,7 @@ const css = `
 :root {
     --nx-palette-ink: #1c1b19;
     --nx-color-primary: #0f172a;
+    --nx-color-accent-outline: #64748b;
     --nx-color-success: #166534;
     --nx-color-warning: #92400e;
     --nx-color-error: #991b1b;
@@ -36,6 +37,7 @@ describe('readRootTokens', () => {
         expect([...tokens.keys()]).toEqual([
             '--nx-palette-ink',
             '--nx-color-primary',
+            '--nx-color-accent-outline',
             '--nx-color-success',
             '--nx-color-warning',
             '--nx-color-error',

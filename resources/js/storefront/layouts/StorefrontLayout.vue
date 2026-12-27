@@ -23,39 +23,38 @@ const isCategoryIndex = computed(() => page.url.split(/[?#]/, 1)[0] === categori
         <SkipLink />
 
         <header class="border-b border-border-subtle bg-surface">
-            <div class="mx-auto flex min-h-20 max-w-content flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-gutter sm:py-3">
-                <div class="flex w-full items-center gap-5 sm:w-auto sm:gap-8">
-                    <Link :href="homePath(locale)" class="me-auto inline-flex min-h-11 items-center"><NexoWordmark /></Link>
-                    <Link
-                        :href="categoriesHref"
-                        :aria-current="isCategoryIndex ? 'page' : undefined"
-                        class="inline-flex min-h-11 items-center text-sm font-medium hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline"
-                    >
-                        {{ t('storefront.categories.title') }}
-                    </Link>
-                    <a v-if="page.component === 'Storefront/Home' && page.props.stores?.length" href="#stores" class="inline-flex min-h-11 items-center text-sm font-medium hover:underline">
-                        {{ t('storefront.home.stores') }}
-                    </a>
-                </div>
+            <div class="mx-auto flex min-h-20 max-w-content items-center justify-between gap-6 px-4 sm:px-gutter py-3">
+                <nav class="flex items-center gap-8">
+                    <Link :href="homePath(locale)" class="inline-flex items-center"><NexoWordmark /></Link>
+                    <div class="hidden sm:flex items-center gap-6">
+                        <Link
+                            :href="categoriesHref"
+                            :aria-current="isCategoryIndex ? 'page' : undefined"
+                            class="inline-flex items-center text-sm font-medium hover:text-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent"
+                        >
+                            {{ t('storefront.categories.title') }}
+                        </Link>
+                        <a v-if="page.component === 'Storefront/Home' && page.props.stores?.length" href="#stores" class="inline-flex items-center text-sm font-medium hover:text-accent">
+                            {{ t('storefront.home.stores') }}
+                        </a>
+                    </div>
+                </nav>
 
-                <div class="ms-auto flex w-full flex-wrap items-center justify-between gap-1 sm:w-auto sm:gap-2">
+                <div class="flex items-center gap-4">
                     <Link
                         v-if="page.props.signedIn"
                         :href="sessionPath(locale, 'logout')"
                         method="post"
                         as="button"
-                        class="min-h-11 px-2 text-sm font-medium"
+                        class="text-sm font-medium text-fg-muted hover:text-fg"
                     >{{ t('storefront.session.signOut') }}</Link>
                     <Link
                         v-else-if="page.component !== 'Storefront/SignIn'"
                         :href="sessionPath(locale, 'login')"
-                        class="inline-flex min-h-11 items-center rounded-full bg-accent px-4 sm:px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+                        class="inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--nx-color-focus-ring] focus-visible:ring-offset-1"
                     >{{ t('storefront.session.signIn') }}</Link>
-                    <Link v-if="page.props.signedIn" class="px-2 text-sm font-medium underline" :href="sessionPath(locale, 'profile')">
+                    <Link v-if="page.props.signedIn" class="text-sm font-medium text-fg hover:text-accent" :href="sessionPath(locale, 'profile')">
                         {{ t('account.profile') }}
-                    </Link>
-                    <Link v-if="page.props.needsVerification" class="px-2 text-sm font-medium underline" :href="sessionPath(locale, 'verify-email')">
-                        {{ t('account.verify') }}
                     </Link>
                     <LocaleSwitcher compact />
                     <CartIndicator :count="page.props.cart?.count ?? 0" />
