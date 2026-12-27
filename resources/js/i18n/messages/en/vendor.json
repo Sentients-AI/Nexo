@@ -1,4 +1,19 @@
 {
+    "shipping": {
+        "title": "Shipping settings",
+        "help": "Demo orders only. Select the zones you serve. Enter 0 for free delivery.",
+        "peninsular": "Peninsular Malaysia",
+        "east_malaysia": "East Malaysia",
+        "fee": "Flat fee",
+        "threshold": "Free delivery from",
+        "optional": "Use the store subtotal before discounts. Leave blank for no threshold.",
+        "warning": "Both zones are off. Saving stops new orders and clears the free delivery threshold.",
+        "save": "Save shipping settings",
+        "saved": "Shipping settings saved.",
+        "stale": "Settings changed. Reload before editing again.",
+        "invalid": "Check the fees and enter a positive threshold or leave it blank.",
+        "failed": "Could not save. Reload and try again."
+    },
     "layout": {
         "title": "Seller centre",
         "menu": "Store menu",

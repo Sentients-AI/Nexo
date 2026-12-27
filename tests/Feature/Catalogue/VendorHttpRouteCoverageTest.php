@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Catalogue\Http\Controllers\Vendor\ProductController;
 use App\Modules\Ordering\Http\VendorOrdersController;
+use App\Modules\Shipping\Http\ShippingController;
 use App\Modules\Vendors\Http\Middleware\RequireVendorContext;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Router;
@@ -15,6 +16,8 @@ it('requires vendor context before binding every vendor HTTP route', function ()
     );
     $expected = [];
     foreach (['en', 'ar', 'ms'] as $locale) {
+        $expected[$locale.'.vendor.shipping.show'] = [ShippingController::class, 'show', ['GET', 'HEAD']];
+        $expected[$locale.'.vendor.shipping.update'] = [ShippingController::class, 'update', ['POST']];
         $expected[$locale.'.vendor.dashboard'] = [VendorOrdersController::class, '__invoke', ['GET', 'HEAD']];
         $expected[$locale.'.vendor.orders.transition'] = [VendorOrdersController::class, 'transition', ['POST']];
         $expected[$locale.'.vendor.orders.returns'] = [VendorOrdersController::class, 'handleReturn', ['POST']];

@@ -16,6 +16,7 @@ use App\Modules\Identity\Http\SessionController;
 use App\Modules\Ordering\Http\CartController;
 use App\Modules\Ordering\Http\DemoController;
 use App\Modules\Ordering\Http\VendorOrdersController;
+use App\Modules\Shipping\Http\ShippingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/product-images/{publicId}/{photo}', ProductImageController::class)
@@ -71,6 +72,8 @@ LocalizedRoutes::group(function () {
         ->where('publicId', '[0-7][0-9A-HJKMNP-TV-Z]{25}')
         ->name('storefront.product');
     Route::middleware('vendor.context')->prefix('vendor')->name('vendor.')->group(function (): void {
+        Route::get('/shipping', [ShippingController::class, 'show'])->name('shipping.show');
+        Route::post('/shipping', [ShippingController::class, 'update'])->middleware('throttle:30,1')->name('shipping.update');
         Route::get('/', VendorOrdersController::class)->name('dashboard');
         Route::post('/orders/returns', [VendorOrdersController::class, 'handleReturn'])->middleware('throttle:30,1')->name('orders.returns');
         Route::post('/orders', [VendorOrdersController::class, 'transition'])->middleware('throttle:30,1')->name('orders.transition');

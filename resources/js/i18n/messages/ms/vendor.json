@@ -1,4 +1,19 @@
 {
+    "shipping": {
+        "title": "Tetapan penghantaran",
+        "help": "Pesanan demo sahaja. Pilih zon penghantaran. Masukkan 0 untuk penghantaran percuma.",
+        "peninsular": "Semenanjung Malaysia",
+        "east_malaysia": "Malaysia Timur",
+        "fee": "Kadar tetap",
+        "threshold": "Penghantaran percuma mulai",
+        "optional": "Gunakan jumlah kedai sebelum diskaun. Biarkan kosong jika tiada ambang.",
+        "warning": "Kedua-dua zon dimatikan. Jika disimpan, pesanan baharu akan dihentikan dan ambang penghantaran percuma dipadamkan.",
+        "save": "Simpan tetapan penghantaran",
+        "saved": "Tetapan penghantaran disimpan.",
+        "stale": "Tetapan telah berubah. Muat semula sebelum mengedit.",
+        "invalid": "Semak kadar dan masukkan ambang positif atau biarkan kosong.",
+        "failed": "Gagal menyimpan. Muat semula dan cuba lagi."
+    },
     "layout": {
         "title": "Pusat penjual",
         "menu": "Menu kedai",

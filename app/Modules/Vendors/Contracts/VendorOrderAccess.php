@@ -17,8 +17,15 @@ final readonly class VendorOrderAccess
 {
     public function __construct(private Users $users) {}
 
+    public function authorizeShipping(VendorContext $context): string
+    {
+        $access = $this->authorize($context, true);
+
+        return $access['name'];
+    }
+
     /** @return array{name:string,products:bool,fulfil:bool,cancel:bool,decide:bool,receive:bool} */
-    public function authorize(VendorContext $context): array
+    public function authorize(VendorContext $context, bool $shipping = false): array
     {
         abort_if(DB::transactionLevel() === 0 || ! Permission::ViewOrders->allows($context->role), 403);
         try {
@@ -27,8 +34,11 @@ final readonly class VendorOrderAccess
             abort(403);
         }
 
-        $vendor = Vendor::query()->sharedLock()->find($context->vendorId);
+        $vendor = ($shipping ? Vendor::query()->lockForUpdate() : Vendor::query()->sharedLock())->find($context->vendorId);
         abort_if($vendor === null || $vendor->status === VendorStatus::Pending, 403);
+        if ($shipping) {
+            abort_unless($vendor->status === VendorStatus::Approved && Permission::ManageShipping->allows($context->role), 403);
+        }
         $membership = VendorMember::query()->where('vendor_id', $context->vendorId)
             ->whereKey($context->memberId)->where('user_id', $context->userId)
             ->where('role', $context->role->value)->where('status', MemberStatus::Active->value)

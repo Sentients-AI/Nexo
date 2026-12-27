@@ -99,6 +99,10 @@ it('places once, validates shipping and settles holds exactly once', function (s
     expect($quote['total'])->toBe(3800);
     $data = ['key' => $page['props']['checkoutKey'], 'token' => $quote['token'], 'address' => $address];
     $this->postJson('/checkout', ['token' => str_repeat('a', 64)] + $data)->assertStatus(409);
+    $rates = DB::table('demo_rates')->where('vendor_id', $v->vendor_id);
+    $rates->update(['fee' => 801]);
+    $this->postJson('/checkout', $data)->assertConflict();
+    $rates->update(['fee' => 800]);
     $id = $this->postJson('/checkout', $data)->assertOk()->json('id');
     $this->postJson('/checkout', $data)->assertJson(['id' => $id]);
     expect(DB::table('stock_levels')->value('reserved'))->toBe(2);

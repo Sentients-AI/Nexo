@@ -19,6 +19,7 @@ const page = usePage();
 function destination(key: MenuItem['key']) {
     if (key === 'products' && (props.products || props.current === 'products')) return sessionPath(locale.value, 'vendor/products');
     if (!page?.props?.vendorOrdersEnabled && props.current !== 'orders' && !props.products) return;
+    if (key === 'settings' && props.products && page?.props?.vendorOrdersEnabled) return sessionPath(locale.value, 'vendor/shipping');
     if (key === 'dashboard') return sessionPath(locale.value, 'vendor');
     if (key === 'orders') return sessionPath(locale.value, 'vendor/orders');
 }
@@ -35,7 +36,7 @@ const MENU: readonly MenuItem[] = [
 ];
 
 const items = computed(() =>
-    MENU.map((item) => ({ ...item, href: destination(item.key), label: t(`vendor.nav.${item.key}`), isCurrent: item.key === props.current })),
+    MENU.map((item) => ({ ...item, href: destination(item.key), label: item.key === 'settings' && destination(item.key) ? t('vendor.shipping.title') : t(`vendor.nav.${item.key}`), isCurrent: item.key === props.current })),
 );
 </script>
 

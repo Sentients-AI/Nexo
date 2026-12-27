@@ -6,6 +6,7 @@ namespace App\Modules\Vendors\Domain;
 
 enum Permission: string
 {
+    case ManageShipping = 'vendor.shipping.manage';
     case DecideReturns = 'vendor.returns.decide';
     case ReceiveReturns = 'vendor.returns.receive';
     case CancelOrders = 'vendor.orders.cancel';
@@ -20,7 +21,7 @@ enum Permission: string
             self::ViewOrders => in_array($role, [MemberRole::Owner, MemberRole::Manager, MemberRole::Finance, MemberRole::Fulfilment, MemberRole::Support], true),
             self::DecideReturns => in_array($role, [MemberRole::Owner, MemberRole::Manager, MemberRole::Support], true),
             self::ReceiveReturns,self::FulfilOrders => in_array($role, [MemberRole::Owner, MemberRole::Manager, MemberRole::Fulfilment], true),
-            self::CancelOrders, self::ReadProducts, self::ManageProducts => $role === MemberRole::Owner || $role === MemberRole::Manager,
+            self::ManageShipping, self::CancelOrders, self::ReadProducts, self::ManageProducts => $role === MemberRole::Owner || $role === MemberRole::Manager,
         };
     }
 }

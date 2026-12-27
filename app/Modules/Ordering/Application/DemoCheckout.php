@@ -11,6 +11,7 @@ use App\Modules\Ordering\Domain\CartState;
 use App\Modules\Ordering\Domain\DemoState;
 use App\Modules\Payments\Contracts\DemoProvider;
 use App\Modules\Shipping\Contracts\DemoShipping;
+use App\Shared\DemoSimulator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ final readonly class DemoCheckout
 
     public static function enabled(): bool
     {
-        return config('cart.simulator') === true && ((app()->environment('demo') && DB::getDefaultConnection() === 'mariadb') || (app()->runningUnitTests() && DB::getDefaultConnection() === 'mysql'));
+        return DemoSimulator::enabled();
     }
 
     /** @return array<string,mixed> */
