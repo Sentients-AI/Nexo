@@ -30,11 +30,11 @@ const isCategoryIndex = computed(() => page.url.split(/[?#]/, 1)[0] === categori
                         <Link
                             :href="categoriesHref"
                             :aria-current="isCategoryIndex ? 'page' : undefined"
-                            class="inline-flex items-center text-sm font-medium hover:text-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent"
+                            class="inline-flex items-center text-sm font-medium hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--nx-color-focus-ring] focus-visible:ring-offset-1 aria-[current=page]:font-semibold aria-[current=page]:text-accent"
                         >
                             {{ t('storefront.categories.title') }}
                         </Link>
-                        <a v-if="page.component === 'Storefront/Home' && page.props.stores?.length" href="#stores" class="inline-flex items-center text-sm font-medium hover:text-accent">
+                        <a v-if="page.component === 'Storefront/Home' && page.props.stores?.length" href="#stores" class="inline-flex items-center text-sm font-medium hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--nx-color-focus-ring] focus-visible:ring-offset-1">
                             {{ t('storefront.home.stores') }}
                         </a>
                     </div>
@@ -53,7 +53,7 @@ const isCategoryIndex = computed(() => page.url.split(/[?#]/, 1)[0] === categori
                         :href="sessionPath(locale, 'login')"
                         class="inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--nx-color-focus-ring] focus-visible:ring-offset-1"
                     >{{ t('storefront.session.signIn') }}</Link>
-                    <Link v-if="page.props.signedIn" class="text-sm font-medium text-fg hover:text-accent" :href="sessionPath(locale, 'profile')">
+                    <Link v-if="page.props.signedIn" class="text-sm font-medium text-fg hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--nx-color-focus-ring] focus-visible:ring-offset-1" :href="sessionPath(locale, 'profile')">
                         {{ t('account.profile') }}
                     </Link>
                     <LocaleSwitcher compact />
