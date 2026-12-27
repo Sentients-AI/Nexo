@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor applications · Nexo admin preview</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 var(--nx-font-sans);background:var(--nx-color-bg-subtle);color:var(--nx-color-fg-default)}
+header,section,aside{background:var(--nx-color-bg-surface);border:1px solid var(--nx-color-border-default)}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding:16px 5vw}
+strong{font-size:24px;letter-spacing:-1px;color:var(--nx-color-accent)}
+mark,b{padding:5px 12px;border-radius:20px;font-size:13px}
+mark{background:var(--nx-color-bg-butter);color:inherit}
+main{margin:4vh auto;width:min(90%,1200px)}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+small,dt,output{color:var(--nx-color-fg-muted)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+section,aside{border-radius:16px;min-width:0;overflow:hidden}
+.bar,aside{padding:22px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;flex:1}
+input,select,button{font:inherit;color:inherit;background:inherit}
+input,select{padding:10px;border:1px solid var(--nx-color-border-control);border-radius:8px;font-size:15px;font-weight:400;min-width:0;width:100%}
+button{cursor:pointer;text-align:left;border:none;border-top:1px solid var(--nx-color-border-subtle);padding:18px 22px;display:grid;grid-template-columns:1fr auto;width:100%;align-items:center}
+button:hover{background:var(--nx-color-bg-subtle)}
+button[aria-pressed=true]{box-shadow:inset 4px 0 var(--nx-color-accent);background:var(--nx-color-info-bg)}
+button:focus-visible{outline:3px solid var(--nx-color-focus-ring);outline-offset:-4px}
+small{display:block;font-size:13px}
+b{background:var(--nx-color-warning-bg);color:var(--nx-color-warning-fg)}
+b.new{background:var(--nx-color-success-bg);color:var(--nx-color-success-fg)}
+dt{font-size:13px;margin-top:16px}
+dd{margin:0;font-weight:600}
+aside p{background:var(--nx-color-bg-subtle);padding:16px;border-radius:10px}
+#empty{padding:22px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.bar{display:grid}button{padding:14px;gap:10px}b{font-size:12px}}
+</style>
+<header><span><strong>Nexo</strong> &nbsp; / &nbsp; Administration</span><mark>Preview · Sample data only</mark></header>
+<main>
+<div class="bar" style="padding-inline:0"><h1>Vendor applications</h1><output id="count"></output></div>
+<div class="grid">
+<section aria-label="Application queue">
+<div class="bar">
+<label>Search stores or references<input type="search" id="query" placeholder="Store name or ID"></label>
+<label>Review status<select id="filter"><option>All statuses</option><option>New</option><option>Needs details</option></select></label>
+</div>
+<div id="rows"></div>
+<p id="empty" hidden>No matching applications. Try another name or status.</p>
+</section>
+<aside id="detail" aria-live="polite" aria-label="Application details"></aside>
+</div>
+</main>
+<script>
+const applications = [
+    ['NX-1042','Kertas Studio','Selangor','Stationery','Needs details','The storefront name differs from the registration record. Check the trading name.'],
+    ['NX-1043','Bayu Home','Sabah','Homeware','New','Registration and pickup address supplied. Check the business details.'],
+    ['NX-1044','Awan Supply','Johor','Outdoors','New','Check the product categories against the submitted catalogue.'],
+    ['NX-1045','Rimba Textiles','Perak','Textiles','Needs details','The pickup address is missing a postcode.'],
+    ['NX-1046','Pagi Objects','Penang','Homeware','New','Registration received. Check the registered address.']
+];
+const byId = id => document.getElementById(id);
+const query = byId('query'), filter = byId('filter'), rows = byId('rows'), detail = byId('detail');
+function select(row, button) {
+    for (const item of rows.children) item.setAttribute('aria-pressed', String(item === button));
+    const [id, name, state, category, status, note] = row;
+    detail.innerHTML = '<small></small><h2></h2><dl></dl><h3>Review notes</h3><p></p>';
+    detail.querySelector('small').textContent = id;
+    detail.querySelector('h2').textContent = name;
+    for (const [key,value] of [['Status',status],['State',state],['Category',category]]) {
+        const term = document.createElement('dt'), description = document.createElement('dd');
+        term.textContent = key;
+        description.textContent = value;
+        detail.querySelector('dl').append(term, description);
+    }
+    detail.querySelector('p').textContent = note;
+}
+function render() {
+    rows.replaceChildren();
+    const results = applications.filter(([id,name,,,status]) =>
+        (!filter.selectedIndex || filter.value === status) &&
+        (id+' '+name).toLowerCase().includes(query.value.trim().toLowerCase()));
+    byId('count').textContent = results.length+' of '+applications.length+' applications';
+    byId('empty').hidden = results.length > 0;
+    detail.hidden = !results.length;
+    for (const row of results) {
+        const [id,name,state,,status] = row;
+        const button = document.createElement('button');
+        button.innerHTML = '<span><span></span><small></small></span><b></b>';
+        button.querySelector('span span').textContent = name;
+        button.querySelector('small').textContent = id+' · '+state;
+        const badge = button.querySelector('b');
+        badge.textContent = status;
+        if (status === 'New') badge.className = 'new';
+        button.onclick = () => select(row, button);
+        rows.append(button);
+    }
+    if (results.length) select(results[0], rows.firstElementChild);
+}
+query.oninput = filter.onchange = render;
+render();
+</script>
+</html>
