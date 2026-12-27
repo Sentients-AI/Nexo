@@ -11,8 +11,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
 - **Branch work** — `codex/admin-catalogue-preview` adds a [standalone preview](docs/design/admin-preview.html)
-  with applications, catalogue moderation, orders and returns on fictional data. No staff
-  integration. Run `node --test docs/design/admin-preview.test.mjs` for the seven
+  with applications, catalogue moderation, orders, returns and read-only refund
+  review using fictional data. No staff
+  integration. Run `node --test docs/design/admin-preview.test.mjs` for the ten
   passing interaction checks.
 - **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
   The temporary Composer package override pins Filament Actions 5.12.5 and

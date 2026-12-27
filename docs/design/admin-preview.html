@@ -69,6 +69,13 @@ textarea{font:inherit;color:inherit;padding:10px;border-radius:8px;border:1px so
 #notice:not(:empty){padding:12px;background:var(--nx-color-info-bg);color:var(--nx-color-info-fg);margin-bottom:14px}
 b.blocked{color:var(--nx-color-danger-fg);background:var(--nx-color-danger-bg)}
 @media(max-width:520px){nav{flex-wrap:wrap;gap:0}nav a{flex:1;text-align:center}}
+#detail a{display:block;margin-top:12px}
+#detail .timeline{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.timeline li{background:var(--nx-color-bg-muted);padding:4px 9px;border-radius:6px}
+.timeline [aria-current]{background:var(--nx-color-info-bg);color:var(--nx-color-info-fg);font-weight:600}
+#detail dl[aria-label]{font-variant-numeric:tabular-nums}
+#detail dl[aria-label] dd:last-child{color:var(--nx-color-accent)}
+@media(max-width:620px){nav{flex-wrap:wrap}}
 </style>
 <header><span><strong>Nexo</strong> &nbsp; / &nbsp; Administration</span><mark>Preview · Sample data only</mark></header>
 <main>
@@ -77,6 +84,7 @@ b.blocked{color:var(--nx-color-danger-fg);background:var(--nx-color-danger-bg)}
     <a href="#catalogue">Catalogue</a>
     <a href="#orders">Orders</a>
     <a href="#returns">Returns</a>
+    <a href="#refunds">Refunds</a>
 </nav>
 <div class="bar" style="padding-inline:0"><h1 id="title">Vendor applications</h1><output id="count"></output></div>
 <div id="summary"></div>
@@ -114,6 +122,9 @@ const applications = [
     ['NX-1046','Pagi Objects','Penang','Homeware','New','Registration received. Check the registered address.']
 ];
 const orders = [
+    ['SO-8201','Meranti Living','2 × Cotton throw','RM 96.00','Delivered','A prior RM 12.00 refund succeeded. A second request is awaiting confirmation.'],
+    ['SO-8200','Suri Ceramics','1 × Serving bowl','RM 54.00','Delivered','An open payment dispute prevents a refund.'],
+    ['SO-8199','Layang Books','1 × Pocket journal','RM 35.00','Cancelled','The order was cancelled before shipment. The refund failed.'],
     ['SO-8206','Meranti Living','2 × Linen cushion','RM 124.00','Delivered','Delivered on 19 Dec. One cushion was reported damaged.','RT-208'],
     ['SO-8205','Layang Books','1 × Field notebook','RM 38.00','Processing','The store is preparing the parcel. No tracking number yet.'],
     ['SO-8204','Suri Ceramics','4 × Teacup','RM 156.00','Delivered','Delivered on 18 Dec. Two cups have been returned to the store.','RT-207'],
@@ -125,6 +136,64 @@ const returns = [
     ['RT-207','Suri Ceramics','2 × Teacup','RM 78.00','Received','The vendor received both cups. One was resellable. The simulated refund covers both units.','SO-8204'],
     ['RT-206','Meranti Living','1 × Table runner','RM 65.00','Approved','The vendor approved the request and is waiting for the item.','SO-8202']
 ];
+const refundCases = [
+    { id: 'RF-304', order: 'SO-8201', paid: 9600, amount: 4800, prior: 1200, status: 'Submitted',
+        note: 'Provider confirmation timed out. Keep the amount pending until the original request is confirmed.' },
+    { id: 'RF-303', order: 'SO-8200', paid: 5400, amount: 5400, prior: 0, status: 'Requested', disputed: true,
+        note: 'The payment has an open dispute. No refund can proceed until it closes.' },
+    { id: 'RF-302', order: 'SO-8204', paid: 15600, amount: 7800, prior: 0, status: 'Succeeded',
+        note: 'The simulated refund covers the two returned teacups.' },
+    { id: 'RF-301', order: 'SO-8199', paid: 3500, amount: 3500, prior: 0, status: 'Failed',
+        note: 'The provider rejected the request. No money was returned.' }
+];
+const money = sen => 'RM ' + (sen / 100).toFixed(2);
+const refunds = refundCases.map(item => {
+    const order = orders.find(row => row[0] === item.order);
+    return [item.id, order[1], item.order, money(item.amount), item.status, item.note, item.order];
+});
+
+function relatedLink(queueName, label, reference) {
+    const link = document.createElement('a');
+    link.href = '#' + queueName + '/' + reference;
+    link.textContent = 'View ' + label + ' ' + reference;
+    detail.append(link);
+}
+
+function refundDetails(item) {
+    const confirmed = item.prior + (item.status === 'Succeeded' ? item.amount : 0);
+    const pending = ['Approved', 'Submitted'].includes(item.status) ? item.amount : 0;
+    const available = item.disputed ? 0 : item.paid - confirmed - pending;
+    const breakdown = document.createElement('dl');
+    breakdown.setAttribute('aria-label', 'Store order balance');
+    for (const [name, amount] of [
+        ['Paid', item.paid], ['Refunded to date', confirmed],
+        ['Pending', pending], ['Available to refund', available]
+    ]) {
+        const term = document.createElement('dt'), value = document.createElement('dd');
+        term.textContent = name;
+        value.textContent = money(amount);
+        breakdown.append(term, value);
+    }
+    const heading = document.createElement('h3');
+    heading.textContent = 'Store order balance';
+    detail.append(heading, breakdown);
+    const timeline = document.createElement('ol');
+    timeline.className = 'timeline';
+    timeline.setAttribute('aria-label', 'Refund progress');
+    for (const stage of ['Requested','Approved','Submitted',item.status === 'Failed' ? 'Failed' : 'Succeeded']) {
+        const step = document.createElement('li');
+        step.textContent = stage;
+        timeline.append(step);
+        if (stage === item.status) {
+            step.setAttribute('aria-current', 'step');
+            break;
+        }
+    }
+    detail.append(timeline);
+    const linkedReturn = orders.find(row => row[0] === item.order)[6];
+    if (linkedReturn) relatedLink('returns', 'return', linkedReturn);
+}
+
 const catalogue = [
     ['BK-701','Field notebook','Layang Books','Stationery','Visible','A5 notebook with 96 lined pages.'],
     ['HM-318','Linen cushion','Meranti Living','Homeware','Blocked','The cover is advertised as pure linen, but the label lists a blend.'],
@@ -181,6 +250,7 @@ function moderation(row) {
     detail.append(panel);
 }
 const queues = {
+    refunds: { title: 'Refund review', rows: refunds, labels: ['Store order','Request amount','Payment notes'] },
     catalogue: { title: 'Catalogue moderation', rows: catalogue, labels: ['Store','Category','Listing details'] },
     applications: { title: 'Vendor applications', rows: applications, labels: ['State','Category','Review notes'] },
     orders: { title: 'Store orders', rows: orders, labels: ['Items','Order total','Fulfilment notes'] },
@@ -216,11 +286,14 @@ function select(row, button) {
         }
         moderation(row);
     }
-    if (related) {
-        const link = document.createElement('a');
-        link.href = '#' + (key === 'orders' ? 'returns' : 'orders') + '/' + related;
-        link.textContent = (key === 'orders' ? 'View return ' : 'View order ') + related;
-        detail.append(link);
+    if (key === 'refunds') {
+        refundDetails(refundCases.find(item => item.id === id));
+        relatedLink('orders', 'order', related);
+    } else if (key === 'orders' || key === 'returns') {
+        const isOrder = key === 'orders';
+        if (related) relatedLink(isOrder ? 'returns' : 'orders', isOrder ? 'return' : 'order', related);
+        const match = refundCases.find(item => item.order === (isOrder ? id : related));
+        if (match) relatedLink('refunds', 'refund', match.id);
     }
 }
 
@@ -236,7 +309,7 @@ function render() {
     rows.replaceChildren();
     const results = queue.rows.filter(([id,name,store,category,status]) =>
         (!filter.value || filter.value === status) &&
-        (key === 'catalogue' ? [id,name,store,category] : [id,name]).join(' ').toLowerCase().includes(query.value.trim().toLowerCase()));
+        (key === 'catalogue' ? [id,name,store,category] : key === 'refunds' ? [id,name,store] : [id,name]).join(' ').toLowerCase().includes(query.value.trim().toLowerCase()));
     byId('count').textContent = results.length+' of '+queue.rows.length+' shown';
     byId('empty').hidden = results.length > 0;
     detail.hidden = !results.length;
@@ -248,8 +321,8 @@ function render() {
         button.querySelector('small').textContent = [id,first,second].join(' · ');
         const badge = button.querySelector('b');
         badge.textContent = status;
-        if (status === 'Blocked') badge.className = 'blocked';
-        if (['Visible','New','Delivered','Received'].includes(status)) badge.className = 'new';
+        if (status === 'Blocked' || status === 'Failed') badge.className = 'blocked';
+        if (['Succeeded','Visible','New','Delivered','Received'].includes(status)) badge.className = 'new';
         button.onclick = () => {
             select(row, button);
             if (window.matchMedia?.('(max-width:820px)').matches) detail.focus();
@@ -276,6 +349,7 @@ function navigate() {
     byId('title').textContent = queue.title;
     byId('searchLabel').textContent = key === 'catalogue' ? 'Search catalogue' : 'Search stores or references';
     query.placeholder = key === 'catalogue' ? 'SKU, item, store or category' : 'Store name or ID';
+    if (key === 'refunds') query.placeholder = 'Store, order or refund ID';
     query.value = view.query;
     filter.replaceChildren(new Option('All statuses',''));
     for (const status of new Set(queue.rows.map(row => row[4]))) filter.add(new Option(status,status));
