@@ -13,7 +13,7 @@ header{padding:16px 5vw}
 strong{font-size:24px;letter-spacing:-1px;color:var(--nx-color-accent)}
 mark,b{padding:5px 12px;border-radius:20px;font-size:13px}
 mark{background:var(--nx-color-bg-butter);color:inherit}
-main{margin:4vh auto;width:min(90%,1200px)}
+main{margin:2vh auto;width:min(90%,1200px)}
 h1,h2,p{margin:0 0 12px}
 h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
 small,dt,output{color:var(--nx-color-fg-muted)}
@@ -35,20 +35,47 @@ dd{margin:0;font-weight:600}
 aside p{background:var(--nx-color-bg-subtle);padding:16px;border-radius:10px}
 #empty{padding:22px}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.bar{display:grid}button{padding:14px;gap:10px}b{font-size:12px}}
+nav{display:flex;gap:8px;border-bottom:1px solid var(--nx-color-border-default);overflow:auto}
+nav a{padding:12px 14px;font-weight:600;color:var(--nx-color-fg-muted);white-space:nowrap;text-decoration:none}
+nav a[aria-current]{color:var(--nx-color-accent);border-bottom:3px solid currentColor}
+nav a:hover{background:var(--nx-color-bg-muted)}
+aside{border-top:4px solid var(--nx-color-accent);position:sticky;top:12px}
+aside a,#clear{color:var(--nx-color-accent);text-decoration:underline;font-weight:600}
+#clear{display:inline-block;width:auto;padding:8px;border:0;align-self:end}
+#rows button span span{font-weight:600}
+#rows button{gap:12px}
+#rows small{margin-top:4px}
+#rows button b{white-space:nowrap}
+#detail dl{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;gap:10px}
+#detail dt{margin:0}
+#detail dd{text-align:right;font-weight:600;overflow-wrap:anywhere}
+#detail h3{font-size:15px;margin-top:24px}
+#detail h2{margin-top:5px}
+#detail p{font-size:14px}
+#summary{font-size:14px;color:var(--nx-color-fg-muted);margin:0 0 20px}
+#summary span+span:before{content:' · ';padding:0 6px}
+@media(max-width:820px){nav a{padding:10px 7px;font-size:14px}aside{position:static}#clear{justify-self:start}.bar{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header><span><strong>Nexo</strong> &nbsp; / &nbsp; Administration</span><mark>Preview · Sample data only</mark></header>
 <main>
-<div class="bar" style="padding-inline:0"><h1>Vendor applications</h1><output id="count"></output></div>
+<nav aria-label="Administration">
+    <a href="#applications">Applications</a>
+    <a href="#orders">Orders</a>
+    <a href="#returns">Returns</a>
+</nav>
+<div class="bar" style="padding-inline:0"><h1 id="title">Vendor applications</h1><output id="count"></output></div>
+<div id="summary"></div>
 <div class="grid">
-<section aria-label="Application queue">
+<section aria-labelledby="title">
 <div class="bar">
 <label>Search stores or references<input type="search" id="query" placeholder="Store name or ID"></label>
-<label>Review status<select id="filter"><option>All statuses</option><option>New</option><option>Needs details</option></select></label>
+<label>Status<select id="filter"></select></label>
+<button id="clear" type="button">Reset</button>
 </div>
 <div id="rows"></div>
-<p id="empty" hidden>No matching applications. Try another name or status.</p>
+<p id="empty" hidden>No matches. Try another name or status.</p>
 </section>
-<aside id="detail" aria-live="polite" aria-label="Application details"></aside>
+<aside id="detail" aria-live="polite" aria-label="Selected record" tabindex="-1"></aside>
 </div>
 </main>
 <script>
@@ -59,45 +86,118 @@ const applications = [
     ['NX-1045','Rimba Textiles','Perak','Textiles','Needs details','The pickup address is missing a postcode.'],
     ['NX-1046','Pagi Objects','Penang','Homeware','New','Registration received. Check the registered address.']
 ];
+const orders = [
+    ['SO-8206','Meranti Living','2 × Linen cushion','RM 124.00','Delivered','Delivered on 19 Dec. One cushion was reported damaged.','RT-208'],
+    ['SO-8205','Layang Books','1 × Field notebook','RM 38.00','Processing','The store is preparing the parcel. No tracking number yet.'],
+    ['SO-8204','Suri Ceramics','4 × Teacup','RM 156.00','Delivered','Delivered on 18 Dec. Two cups have been returned to the store.','RT-207'],
+    ['SO-8203','Layang Books','3 × Sketchbook','RM 84.00','Shipped','The parcel left the store on 20 Dec. Delivery confirmation is pending.'],
+    ['SO-8202','Meranti Living','1 × Table runner','RM 65.00','Delivered','Delivered on 16 Dec. The buyer confirmed receipt.','RT-206']
+];
+const returns = [
+    ['RT-208','Meranti Living','1 × Linen cushion','RM 62.00','Requested','The buyer reported a torn seam. The vendor has not reviewed the request.','SO-8206'],
+    ['RT-207','Suri Ceramics','2 × Teacup','RM 78.00','Received','The vendor received both cups. One was resellable. The simulated refund covers both units.','SO-8204'],
+    ['RT-206','Meranti Living','1 × Table runner','RM 65.00','Approved','The vendor approved the request and is waiting for the item.','SO-8202']
+];
+const queues = {
+    applications: { title: 'Vendor applications', rows: applications, labels: ['State','Category','Review notes'] },
+    orders: { title: 'Store orders', rows: orders, labels: ['Items','Order total','Fulfilment notes'] },
+    returns: { title: 'Returns', rows: returns, labels: ['Items','Goods value','Return notes'] }
+};
 const byId = id => document.getElementById(id);
 const query = byId('query'), filter = byId('filter'), rows = byId('rows'), detail = byId('detail');
+const state = new Map();
+let key, queue, view;
+
 function select(row, button) {
     for (const item of rows.children) item.setAttribute('aria-pressed', String(item === button));
-    const [id, name, state, category, status, note] = row;
-    detail.innerHTML = '<small></small><h2></h2><dl></dl><h3>Review notes</h3><p></p>';
+    const [id, name, first, second, status, note, related] = row;
+    view.selected = id;
+    detail.innerHTML = '<small></small><h2></h2><dl></dl><h3></h3><p></p>';
     detail.querySelector('small').textContent = id;
     detail.querySelector('h2').textContent = name;
-    for (const [key,value] of [['Status',status],['State',state],['Category',category]]) {
+    const [a,b,heading] = queue.labels;
+    for (const [label,value] of [['Status',status],[a,first],[b,second]]) {
         const term = document.createElement('dt'), description = document.createElement('dd');
-        term.textContent = key;
+        term.textContent = label;
         description.textContent = value;
         detail.querySelector('dl').append(term, description);
     }
+    detail.querySelector('h3').textContent = heading;
     detail.querySelector('p').textContent = note;
+    if (related) {
+        const link = document.createElement('a');
+        link.href = '#' + (key === 'orders' ? 'returns' : 'orders') + '/' + related;
+        link.textContent = (key === 'orders' ? 'View return ' : 'View order ') + related;
+        detail.append(link);
+    }
 }
+
 function render() {
     rows.replaceChildren();
-    const results = applications.filter(([id,name,,,status]) =>
-        (!filter.selectedIndex || filter.value === status) &&
+    const results = queue.rows.filter(([id,name,,,status]) =>
+        (!filter.value || filter.value === status) &&
         (id+' '+name).toLowerCase().includes(query.value.trim().toLowerCase()));
-    byId('count').textContent = results.length+' of '+applications.length+' applications';
+    byId('count').textContent = results.length+' of '+queue.rows.length+' shown';
     byId('empty').hidden = results.length > 0;
     detail.hidden = !results.length;
     for (const row of results) {
-        const [id,name,state,,status] = row;
+        const [id,name,first,second,status] = row;
         const button = document.createElement('button');
         button.innerHTML = '<span><span></span><small></small></span><b></b>';
         button.querySelector('span span').textContent = name;
-        button.querySelector('small').textContent = id+' · '+state;
+        button.querySelector('small').textContent = [id,first,second].join(' · ');
         const badge = button.querySelector('b');
         badge.textContent = status;
-        if (status === 'New') badge.className = 'new';
-        button.onclick = () => select(row, button);
+        if (['New','Delivered','Received'].includes(status)) badge.className = 'new';
+        button.onclick = () => {
+            select(row, button);
+            if (window.matchMedia?.('(max-width:820px)').matches) detail.focus();
+        };
         rows.append(button);
     }
-    if (results.length) select(results[0], rows.firstElementChild);
+    const index = Math.max(0, results.findIndex(row => row[0] === view.selected));
+    if (results.length) select(results[index], rows.children[index]);
 }
-query.oninput = filter.onchange = render;
-render();
+
+function navigate() {
+    const [target, reference] = location.hash.slice(1).split('/');
+    key = Object.hasOwn(queues, target) ? target : 'applications';
+    queue = queues[key];
+    // A linked record can be outside the destination queue's current filters.
+    const linked = key !== 'applications' && queue.rows.some(row => row[0] === reference);
+    if (!state.has(key)) state.set(key, { query: '', filter: '' });
+    view = linked ? { selected: reference, query: '', filter: '' } : state.get(key);
+    for (const link of document.querySelectorAll('nav a')) {
+        if (link.hash === '#'+key) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+    document.title = queue.title+' · Nexo admin preview';
+    byId('title').textContent = queue.title;
+    query.value = view.query;
+    filter.replaceChildren(new Option('All statuses',''));
+    byId('summary').replaceChildren();
+    for (const status of new Set(queue.rows.map(row => row[4]))) {
+        filter.add(new Option(status,status));
+        const part = document.createElement('span');
+        part.textContent = status+' '+queue.rows.filter(row => row[4] === status).length;
+        byId('summary').append(part);
+    }
+    filter.value = view.filter;
+    render();
+    if (linked) detail.focus();
+}
+
+query.oninput = filter.onchange = () => {
+    view.query = query.value;
+    view.filter = filter.value;
+    render();
+};
+byId('clear').onclick = () => {
+    query.value = filter.value = '';
+    filter.onchange();
+    query.focus();
+};
+window.addEventListener('hashchange', navigate);
+navigate();
 </script>
 </html>

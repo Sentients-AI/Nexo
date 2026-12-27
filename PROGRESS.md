@@ -10,7 +10,10 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/admin-ui-preview` adds a [standalone application queue](docs/design/admin-preview.html) with sample data. No staff integration.
+- **Branch work** — `codex/admin-ui-preview` adds a [standalone preview](docs/design/admin-preview.html)
+  with applications, linked orders and returns using fictional data. No staff
+  integration. Run `node --test docs/design/admin-preview.test.mjs` for the four
+  passing interaction checks.
 - **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
   The temporary Composer package override pins Filament Actions 5.12.5 and
   requires scripts enabled to apply the hash-checked exporter backport.
