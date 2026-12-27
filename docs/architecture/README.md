@@ -55,5 +55,6 @@ The template is [`adr/ADR-TEMPLATE.md`](adr/ADR-TEMPLATE.md) (ADR-0006). Propose
 | [0029](adr/0029-demo-returns.md) | Line returns and simulated refunds in the isolated demo | Accepted (owner, 2026-12-21) |
 | [0030](adr/0030-demo-buyer-cancellation.md) | Buyer cancellation before demo fulfilment | Accepted (owner, 2026-12-23) |
 | [0031](adr/0031-demo-vendor-shipping.md) | Vendor shipping settings in the isolated demo | Accepted (owner, 2026-12-27) |
+| [0032](adr/0032-demo-vendor-stock.md) | Vendor stock adjustments and history in the isolated demo | Proposed |
 
 Engineering standards that do **not** shape a domain, data-isolation, money, runtime-dependency or deployment boundary live in [`../engineering/`](../engineering/), not in an ADR.
