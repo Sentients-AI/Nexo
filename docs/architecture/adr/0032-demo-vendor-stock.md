@@ -1,7 +1,7 @@
 # ADR-0032: Vendor stock adjustments and history in the isolated demo
 
 - **Number:** 0032
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-27)
 - **Date:** 2026-12-27
 - **Decision owner:** Project owner
 
