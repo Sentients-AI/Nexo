@@ -34,12 +34,13 @@ final readonly class StockController
             'page' => 'sometimes|integer|min:1|max:100000',
             'sku' => 'nullable|string|max:100',
             'availability' => 'nullable|in:available,reserved,empty',
+            'movement' => 'nullable|string|in:receive,damage,correction,count,reserve,consume,release,restock,returned',
             'listPage' => 'sometimes|integer|min:1|max:100000',
         ]);
 
         return Inertia::render('Vendor/Stock', $this->stock->page(
             $context, $data['variant'] ?? null, (int) ($data['page'] ?? 1),
-            $data['sku'] ?? '', $data['availability'] ?? ''
+            $data['sku'] ?? '', $data['availability'] ?? '', $data['movement'] ?? ''
         ) + ['listPage' => (int) ($data['listPage'] ?? 1)]);
     }
 

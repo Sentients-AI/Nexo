@@ -86,6 +86,14 @@ it('applies signed corrections and damage and reconciles a resellable return', f
     $holds->reserve($order, $this->v->id, 2);
     $holds->finish($order, true);
     $holds->returnUnits($order, $this->v->vendor_id, 0, 2, 1, 1);
+    $journal = '/vendor/stock?variant='.$this->v->public_id.'&movement=';
+    foreach (['damage' => 1, 'correction' => 2, 'returned' => 1, 'reserve' => 1, 'consume' => 1, 'release' => 0] as $kind => $size) {
+        $this->get($journal.$kind)->assertInertia(fn ($p) => $p
+            ->where('movement', $kind)->has('history', $size)
+            ->where('opening.on_hand', 10)->where('opening.reserved', 0)
+            ->where('item.on_hand', 5));
+    }
+    $this->getJson($journal.'unknown')->assertUnprocessable();
     $this->get('/ar/vendor/stock?variant='.$this->v->public_id)->assertInertia(fn ($p) => $p->where('item.on_hand', 5)->where('opening.on_hand', 10)->has('history', 6));
 });
 

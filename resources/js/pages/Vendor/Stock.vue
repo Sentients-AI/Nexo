@@ -9,24 +9,26 @@ interface Item extends Balance { variant: string; sku: string; version: number }
 interface Movement { created_at: string; kind: string; delta: number; held: number; reason: string | null }
 const props = defineProps<{
     shop: string; products: boolean; requestId: string; page: number; more: boolean;
-    sku?: string; availability?: string; listPage?: number;
+    sku?: string; availability?: string; listPage?: number; movement?: string;
     items?: Item[]; item?: Item; history?: Movement[]; opening?: Balance;
 }>();
 const { locale, t } = useI18n();
 const url = computed(() => sessionPath(locale.value, 'vendor/stock'));
 const kinds = ['receive', 'damage', 'correction', 'count'] as const;
+const movements = [...kinds, 'reserve', 'consume', 'release', 'restock', 'returned'] as const;
 const kind = ref<typeof kinds[number]>('receive');
 const quantity = ref('');
 const reason = ref('');
 const busy = ref(false);
 const error = ref<'' | 'floor' | 'stale' | 'failed' | 'invalid'>('');
 const current = ref<Balance>();
-function link(page: number, variant?: string) {
+function link(page: number, variant?: string, movement = props.movement) {
     const params = new URLSearchParams({ page: String(page) });
     if (props.sku) params.set('sku', props.sku);
     if (props.availability) params.set('availability', props.availability);
     if (variant) {
         params.set('variant', variant);
+        if (movement) params.set('movement', movement);
         params.set('listPage', String(props.item ? props.listPage ?? 1 : props.page));
     }
     return url.value + '?' + params.toString();
@@ -53,7 +55,7 @@ async function submit() {
         });
         const data = await response.json();
         if (response.ok && Number.isInteger(data.result)) {
-            window.location.replace(link(1, props.item.variant));
+            window.location.replace(link(1, props.item.variant, '') + '#history');
             return;
         }
         if (data.error === 'stale' || data.error === 'floor') {
@@ -133,9 +135,24 @@ async function submit() {
                         <a class="underline" :href="link(1, item.variant)">{{ t('vendor.inventory.reload') }}</a>
                     </div>
                 </form>
-                <h2 class="text-xl font-semibold">{{ t('vendor.inventory.history') }}</h2>
+                <h2 id="history" class="text-xl font-semibold">{{ t('vendor.inventory.history') }}</h2>
+                <form :action="url + '#history'" method="get" class="flex flex-wrap items-end gap-3">
+                    <input type="hidden" name="variant" :value="item.variant" />
+                    <input type="hidden" name="listPage" :value="listPage ?? 1" />
+                    <input v-if="sku" type="hidden" name="sku" :value="sku" />
+                    <input v-if="availability" type="hidden" name="availability" :value="availability" />
+                    <label class="grid gap-1">
+                        {{ t('vendor.inventory.movementType') }}
+                        <select name="movement" :value="movement ?? ''" class="rounded-md border p-2">
+                            <option value="">{{ t('vendor.inventory.allMovements') }}</option>
+                            <option v-for="action in movements" :key="action" :value="action">{{ t(`vendor.inventory.${action}`) }}</option>
+                        </select>
+                    </label>
+                    <button class="rounded-md bg-fg px-5 py-2 font-medium text-surface">{{ t('vendor.inventory.apply') }}</button>
+                    <Link v-if="movement" :href="link(1, item.variant, '') + '#history'" class="p-2 underline">{{ t('vendor.inventory.reset') }}</Link>
+                </form>
                 <p v-if="opening" class="text-sm">{{ t('vendor.inventory.opening') }} · {{ t('vendor.inventory.on_hand') }} {{ opening.on_hand }} · {{ t('vendor.inventory.reserved') }} {{ opening.reserved }}</p>
-                <p v-if="!history?.length">{{ t('vendor.inventory.none') }}</p>
+                <p v-if="!history?.length">{{ t(movement ? 'vendor.inventory.noMovements' : 'vendor.inventory.none') }}</p>
                 <ol class="divide-y divide-border-subtle">
                     <li v-for="(entry, i) in history" :key="i" class="grid gap-1 py-3">
                         <strong>{{ t(`vendor.inventory.${entry.kind.startsWith('return-') ? 'returned' : entry.kind}`) }}</strong>
@@ -146,8 +163,8 @@ async function submit() {
                 </ol>
             </template>
             <div class="flex gap-5">
-                <Link v-if="page > 1" class="underline" :href="link(page - 1, item?.variant)">{{ t('vendor.products.previous') }}</Link>
-                <Link v-if="more" class="underline" :href="link(page + 1, item?.variant)">{{ t('vendor.products.next') }}</Link>
+                <Link v-if="page > 1" class="underline" :href="link(page - 1, item?.variant) + (item ? '#history' : '')">{{ t('vendor.products.previous') }}</Link>
+                <Link v-if="more" class="underline" :href="link(page + 1, item?.variant) + (item ? '#history' : '')">{{ t('vendor.products.next') }}</Link>
             </div>
         </section>
     </VendorLayout>

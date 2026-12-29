@@ -38,3 +38,19 @@ it.each(['en', 'ms', 'ar'] as const)('preserves literal SKU filters through the 
     const detail = mount(Stock, { props: { ...props, page: 1, listPage: 2, item: row } });
     expect(detail.get('section a').attributes('href')).toBe(prefix + '/vendor/stock?page=2&sku=A%26B&availability=reserved');
 });
+
+it.each(['en', 'ms', 'ar'] as const)('keeps the movement filter on history pages only in %s', async locale => {
+    await activateLocale(locale);
+    const page = mount(Stock, { props: {
+        shop: 'Books', products: false, requestId: 'test', page: 2, more: true,
+        sku: 'A&B', availability: 'reserved', listPage: 3, movement: 'returned',
+        item: { sku: 'A&B', variant: 'abc', on_hand: 4, reserved: 4, version: 2 },
+        history: [],
+    } });
+    expect(page.get<HTMLSelectElement>('select[name=movement]').element.value).toBe('returned');
+    expect(page.get('input[name=listPage]').attributes('value')).toBe('3');
+    const links = page.findAll('section a').map(a => a.attributes('href'));
+    expect(links.filter(href => href?.includes('movement=returned'))).toHaveLength(2);
+    expect(links[0]).toMatch(/stock\?page=3&sku=A%26B&availability=reserved$/);
+    expect(page.text()).not.toContain('vendor.inventory');
+});

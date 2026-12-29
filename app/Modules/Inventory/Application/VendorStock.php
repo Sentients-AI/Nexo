@@ -26,11 +26,11 @@ final readonly class VendorStock
     }
 
     /** @return array<string,mixed> */
-    public function page(VendorContext $context, ?string $variant, int $page, string $sku, string $availability): array
+    public function page(VendorContext $context, ?string $variant, int $page, string $sku, string $availability, string $movement): array
     {
         abort_unless(DemoSimulator::enabled(), 404);
 
-        return DB::transaction(function () use ($context, $variant, $page, $sku, $availability): array {
+        return DB::transaction(function () use ($context, $variant, $page, $sku, $availability, $movement): array {
             $access = $this->access->authorize($context);
             abort_unless($access['stock'], 403);
             $vendor = $context->vendorId;
@@ -60,10 +60,16 @@ final readonly class VendorStock
             $journal = DB::query()->fromSub($manual->unionAll($orders), 'journal');
             $totals = (clone $journal)->selectRaw('SUM(delta) as goods, SUM(held) as held')->first();
             $opening = ['on_hand' => $item->on_hand - (int) $totals->goods, 'reserved' => $item->reserved - (int) $totals->held];
+            // Opening balances always reconcile against the entire journal.
+            if ($movement === 'returned') {
+                $journal->where('kind', 'like', 'return-%');
+            } elseif ($movement !== '') {
+                $journal->where('kind', $movement);
+            }
             $history = $journal->orderByDesc('created_at')->orderByDesc('manual')->orderByDesc('id')->simplePaginate(20, ['created_at', 'kind', 'delta', 'held', 'reason'], 'page', $page);
             unset($item->variant_id);
 
-            return $props + ['item' => $item, 'opening' => $opening, 'history' => $history->items(), 'more' => $history->hasMorePages()];
+            return $props + ['movement' => $movement, 'item' => $item, 'opening' => $opening, 'history' => $history->items(), 'more' => $history->hasMorePages()];
         });
     }
 
