@@ -25,3 +25,16 @@ it.each(['en', 'ms', 'ar'] as const)('shows available quantities and history in 
     await page.get('select').setValue('count');
     expect(page.get('input[type=number]').attributes('min')).toBe('0');
 });
+
+it.each(['en', 'ms', 'ar'] as const)('preserves literal SKU filters through the stock detail page in %s', async locale => {
+    await activateLocale(locale);
+    const row = { sku: 'A&B', variant: 'abc', on_hand: 3, reserved: 3, version: 1 };
+    const props = { shop: 'Books', products: false, requestId: 'test', sku: row.sku, availability: 'reserved', more: true };
+    const list = mount(Stock, { props: { ...props, page: 2, items: [row] } });
+    const prefix = locale === 'en' ? '' : '/' + locale;
+    expect(list.get('article a').attributes('href')).toBe(prefix + '/vendor/stock?page=1&sku=A%26B&availability=reserved&variant=abc&listPage=2');
+    expect(list.get<HTMLSelectElement>('select').element.value).toBe('reserved');
+    expect(list.text()).not.toContain('vendor.inventory');
+    const detail = mount(Stock, { props: { ...props, page: 1, listPage: 2, item: row } });
+    expect(detail.get('section a').attributes('href')).toBe(prefix + '/vendor/stock?page=2&sku=A%26B&availability=reserved');
+});

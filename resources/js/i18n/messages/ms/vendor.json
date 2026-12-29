@@ -1,5 +1,14 @@
 {
     "inventory": {
+        "results": "Kembali ke senarai stok",
+        "search": "Cari mengikut SKU",
+        "availability": "Ketersediaan",
+        "inStock": "Tersedia untuk dijual",
+        "fullyReserved": "Ditempah sepenuhnya",
+        "soldOut": "Habis dijual",
+        "apply": "Gunakan penapis",
+        "reset": "Tetapkan semula",
+        "noMatches": "Tiada SKU yang sepadan dengan penapis ini.",
         "back": "Semua SKU",
         "empty": "Belum ada varian dalam stok.",
         "on_hand": "Stok fizikal",

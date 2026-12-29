@@ -26,17 +26,27 @@ final readonly class VendorStock
     }
 
     /** @return array<string,mixed> */
-    public function page(VendorContext $context, ?string $variant, int $page): array
+    public function page(VendorContext $context, ?string $variant, int $page, string $sku, string $availability): array
     {
         abort_unless(DemoSimulator::enabled(), 404);
 
-        return DB::transaction(function () use ($context, $variant, $page): array {
+        return DB::transaction(function () use ($context, $variant, $page, $sku, $availability): array {
             $access = $this->access->authorize($context);
             abort_unless($access['stock'], 403);
             $vendor = $context->vendorId;
-            $props = ['shop' => $access['name'], 'products' => $access['products'], 'page' => $page, 'requestId' => (string) Str::uuid()];
+            $props = ['sku' => $sku, 'availability' => $availability, 'shop' => $access['name'], 'products' => $access['products'], 'page' => $page, 'requestId' => (string) Str::uuid()];
             if ($variant === null) {
-                $items = $this->levels($vendor)->orderBy('v.sku')->orderBy('v.id')->simplePaginate(25, ['*'], 'page', $page);
+                $levels = $this->levels($vendor);
+                if ($sku !== '') {
+                    $levels->whereRaw('LOCATE(?, v.sku) > 0', [$sku]);
+                }
+                match ($availability) {
+                    'available' => $levels->whereColumn('s.on_hand', '>', 's.reserved'),
+                    'reserved' => $levels->where('s.on_hand', '>', 0)->whereColumn('s.on_hand', 's.reserved'),
+                    'empty' => $levels->where('s.on_hand', 0),
+                    default => null,
+                };
+                $items = $levels->orderBy('v.sku')->orderBy('v.id')->simplePaginate(25, ['*'], 'page', $page);
 
                 return $props + ['items' => $items->items(), 'more' => $items->hasMorePages()];
             }

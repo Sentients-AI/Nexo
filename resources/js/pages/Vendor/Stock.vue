@@ -9,6 +9,7 @@ interface Item extends Balance { variant: string; sku: string; version: number }
 interface Movement { created_at: string; kind: string; delta: number; held: number; reason: string | null }
 const props = defineProps<{
     shop: string; products: boolean; requestId: string; page: number; more: boolean;
+    sku?: string; availability?: string; listPage?: number;
     items?: Item[]; item?: Item; history?: Movement[]; opening?: Balance;
 }>();
 const { locale, t } = useI18n();
@@ -20,7 +21,16 @@ const reason = ref('');
 const busy = ref(false);
 const error = ref<'' | 'floor' | 'stale' | 'failed' | 'invalid'>('');
 const current = ref<Balance>();
-const link = (page: number, variant?: string) => url.value + '?page=' + page + (variant ? '&variant=' + encodeURIComponent(variant) : '');
+function link(page: number, variant?: string) {
+    const params = new URLSearchParams({ page: String(page) });
+    if (props.sku) params.set('sku', props.sku);
+    if (props.availability) params.set('availability', props.availability);
+    if (variant) {
+        params.set('variant', variant);
+        params.set('listPage', String(props.item ? props.listPage ?? 1 : props.page));
+    }
+    return url.value + '?' + params.toString();
+}
 const signed = (n: number) => n > 0 ? '+' + n : String(n);
 
 async function submit() {
@@ -67,13 +77,33 @@ async function submit() {
                 <h1 class="text-3xl font-semibold">{{ t('vendor.nav.stock') }}</h1>
                 <p class="mt-1 text-sm">{{ t('demo.notice') }}</p>
             </header>
-            <Link v-if="item" class="underline" :href="url">{{ t('vendor.inventory.back') }}</Link>
-            <p v-if="items?.length === 0">{{ t('vendor.inventory.empty') }}</p>
+            <Link v-if="item" class="underline" :href="link(listPage ?? 1)">{{ t('vendor.inventory.results') }}</Link>
+            <form v-else :action="url" method="get" role="search" class="flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-surface p-4">
+                <label class="grid min-w-0 grow gap-1">
+                    {{ t('vendor.inventory.search') }}
+                    <input type="search" name="sku" :value="sku" maxlength="100" class="min-w-0 rounded-md border p-2" />
+                </label>
+                <label class="grid gap-1">
+                    {{ t('vendor.inventory.availability') }}
+                    <select name="availability" :value="availability ?? ''" class="rounded-md border p-2">
+                        <option value="">{{ t('vendor.inventory.back') }}</option>
+                        <option value="available">{{ t('vendor.inventory.inStock') }}</option>
+                        <option value="reserved">{{ t('vendor.inventory.fullyReserved') }}</option>
+                        <option value="empty">{{ t('vendor.inventory.soldOut') }}</option>
+                    </select>
+                </label>
+                <button class="rounded-md bg-fg px-5 py-2 font-medium text-surface">{{ t('vendor.inventory.apply') }}</button>
+                <Link v-if="sku || availability" :href="url" class="p-2 underline">{{ t('vendor.inventory.reset') }}</Link>
+            </form>
+            <p v-if="items?.length === 0" role="status">{{ t(sku || availability ? 'vendor.inventory.noMatches' : 'vendor.inventory.empty') }}</p>
             <article v-for="row in item ? [item] : items" :key="row.variant" class="rounded-xl border border-border-subtle bg-surface p-4">
                 <h2 class="mb-3 font-semibold">
                     <bdi v-if="item">{{ row.sku }}</bdi>
                     <Link v-else class="underline" :href="link(1, row.variant)"><bdi>{{ row.sku }}</bdi></Link>
                 </h2>
+                <p v-if="row.on_hand === row.reserved" class="mb-2 text-sm font-medium">
+                    {{ t(row.on_hand ? 'vendor.inventory.fullyReserved' : 'vendor.inventory.soldOut') }}
+                </p>
                 <dl class="grid grid-cols-3 gap-2">
                     <div v-for="key in (['on_hand', 'reserved', 'available'] as const)" :key="key">
                         <dt class="text-sm text-fg-muted">{{ t(`vendor.inventory.${key}`) }}</dt>

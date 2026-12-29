@@ -1,5 +1,14 @@
 {
     "inventory": {
+        "results": "Back to stock list",
+        "search": "Search by SKU",
+        "availability": "Availability",
+        "inStock": "Available to sell",
+        "fullyReserved": "Fully reserved",
+        "soldOut": "Sold out",
+        "apply": "Apply filters",
+        "reset": "Reset",
+        "noMatches": "No SKUs match these filters.",
         "back": "All SKUs",
         "empty": "No stocked variants yet.",
         "on_hand": "On hand",

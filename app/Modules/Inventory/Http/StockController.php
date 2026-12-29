@@ -29,9 +29,18 @@ final readonly class StockController
     public function show(Request $request): Response
     {
         $context = $this->context($request);
-        $data = $request->validate(['variant' => 'sometimes|ulid', 'page' => 'sometimes|integer|min:1|max:100000']);
+        $data = $request->validate([
+            'variant' => 'sometimes|ulid',
+            'page' => 'sometimes|integer|min:1|max:100000',
+            'sku' => 'nullable|string|max:100',
+            'availability' => 'nullable|in:available,reserved,empty',
+            'listPage' => 'sometimes|integer|min:1|max:100000',
+        ]);
 
-        return Inertia::render('Vendor/Stock', $this->stock->page($context, $data['variant'] ?? null, (int) ($data['page'] ?? 1)));
+        return Inertia::render('Vendor/Stock', $this->stock->page(
+            $context, $data['variant'] ?? null, (int) ($data['page'] ?? 1),
+            $data['sku'] ?? '', $data['availability'] ?? ''
+        ) + ['listPage' => (int) ($data['listPage'] ?? 1)]);
     }
 
     public function adjust(Request $request): JsonResponse

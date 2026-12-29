@@ -88,3 +88,16 @@ it('applies signed corrections and damage and reconciles a resellable return', f
     $holds->returnUnits($order, $this->v->vendor_id, 0, 2, 1, 1);
     $this->get('/ar/vendor/stock?variant='.$this->v->public_id)->assertInertia(fn ($p) => $p->where('item.on_hand', 5)->where('opening.on_hand', 10)->has('history', 6));
 });
+
+it('filters available, fully reserved and sold-out SKUs without treating wildcards as search operators', function (): void {
+    $url = '/vendor/stock?sku=OTE-&availability=';
+    $this->get($url.'available')->assertInertia(fn ($p) => $p->where('items.0.sku', 'NOTE-0'));
+    $this->get('/vendor/stock?sku=%25')->assertInertia(fn ($p) => $p->has('items', 0));
+    DB::table('stock_levels')->where('variant_id', $this->v->id)->update(['reserved' => 10]);
+    $this->get($url.'available')->assertInertia(fn ($p) => $p->has('items', 0));
+    $this->get($url.'reserved')->assertInertia(fn ($p) => $p->has('items', 1));
+    DB::table('stock_levels')->where('variant_id', $this->v->id)->update(['reserved' => 0, 'on_hand' => 0]);
+    $this->get($url.'reserved')->assertInertia(fn ($p) => $p->has('items', 0));
+    $this->get($url.'empty')->assertInertia(fn ($p) => $p->has('items', 1));
+    $this->getJson($url.'other')->assertUnprocessable();
+});
