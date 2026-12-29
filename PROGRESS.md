@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `e851d53`.
-Start here. Check later commits with `git log --oneline e851d53..origin/main`.
+Last reviewed against `origin/main` at `1bc2d45`.
+Start here. Check later commits with `git log --oneline 1bc2d45..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,8 +10,7 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/vendor-movement-filters` filters per-variant history by movement type.
-  Local inventory tests, frontend build, typecheck, Vitest and npm production audit passed.
+- **Branch work** — `codex/vendor-low-stock` proposes ADR-0033 for owner review.
 - **Branch work** — `codex/admin-catalogue-preview` remains a separate fictional preview.
 - **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
   The temporary Composer package override pins Filament Actions 5.12.5 and
@@ -24,6 +23,7 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 
 Checked items describe the working slice only. See below for remaining scope.
 
+- [x] Vendor movement history filters deployed in all three locales (`1bc2d45`).
 - [x] SKU search and stock availability filters deployed with dependency updates (`e851d53`).
 - [x] Vendor stock — scoped adjustments and movement history deployed with ADR-0032 (`e350728`).
 - [x] Vendor shipping — demo coverage, flat fees and free delivery thresholds
