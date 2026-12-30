@@ -1,7 +1,7 @@
 # Nexo progress
 
-Last reviewed against `origin/main` at `1bc2d45`.
-Start here. Check later commits with `git log --oneline 1bc2d45..origin/main`.
+Last reviewed against `origin/main` at `05f7bac`.
+Start here. Check later commits with `git log --oneline 05f7bac..origin/main`.
 Use [v1 scope and release criteria](docs/product/product-requirements.md) for
 requirements and [accepted decisions](docs/architecture/README.md) for constraints.
 
@@ -10,11 +10,9 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/vendor-low-stock` implements ADR-0033 with dashboard counts,
-  per-SKU thresholds and a low-stock filter. Apply the additive migration at rollout.
-  Local inventory, rollback, route and frontend checks passed.
+- **Branch work** — `codex/verified-reviews` proposes ADR-0034 for owner review.
 - **Branch work** — `codex/admin-catalogue-preview` remains a separate fictional preview.
-- **Dependency maintenance** — OpenSpout 5.20.2 addresses the latest reader advisories on this branch.
+- **Dependency maintenance** — OpenSpout 5.20.2 addresses the latest reader advisories on main.
   The temporary Composer package override pins Filament Actions 5.12.5 and
   requires scripts enabled to apply the hash-checked exporter backport.
   Once Filament supports patched OpenSpout, remove the override, hook and
@@ -25,6 +23,7 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 
 Checked items describe the working slice only. See below for remaining scope.
 
+- [x] Per-SKU low-stock thresholds and dashboard alerts deployed (`05f7bac`).
 - [x] Vendor movement history filters deployed in all three locales (`1bc2d45`).
 - [x] SKU search and stock availability filters deployed with dependency updates (`e851d53`).
 - [x] Vendor stock — scoped adjustments and movement history deployed with ADR-0032 (`e350728`).
