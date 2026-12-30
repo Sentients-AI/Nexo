@@ -1,4 +1,15 @@
 {
+    "alerts": {
+        "low": "Stok rendah",
+        "dashboard": "SKU pada atau di bawah ambang",
+        "threshold": "Ambang stok rendah",
+        "help": "Amaran apabila baki tersedia sama atau kurang daripada nilai ini. Masukkan 0 untuk stok habis atau kosongkan untuk mematikan amaran.",
+        "save": "Simpan ambang",
+        "saved": "Ambang disimpan.",
+        "conflict": "Ambang berubah. Muat semula sebelum mengedit. Tetapan semasa",
+        "off": "Dimatikan",
+        "failed": "Gagal menyimpan. Masukkan nombor bulat antara 0 dan 4294967295 atau kosongkan."
+    },
     "inventory": {
         "results": "Kembali ke senarai stok",
         "search": "Cari mengikut SKU",

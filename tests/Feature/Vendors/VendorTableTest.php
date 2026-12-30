@@ -194,6 +194,9 @@ it('rolls back and re-runs cleanly', function (): void {
     $delivery = require database_path('migrations/2026_12_21_000002_demo_deliveries.php');
     $returns = require database_path('migrations/2026_12_22_000000_demo_returns.php');
     $adjustments = require database_path('migrations/2026_12_27_000000_demo_stock_adjustments.php');
+    $threshold = require database_path('migrations/2026_12_30_000000_add_low_stock_threshold.php');
+    $threshold->down();
+    expect(Schema::hasColumn('stock_levels', 'low_stock_threshold'))->toBeFalse();
     $adjustments->down();
     expect(Schema::hasTable('demo_stock_adjustments'))->toBeFalse();
     $returns->down();
@@ -227,6 +230,8 @@ it('rolls back and re-runs cleanly', function (): void {
     $delivery->up();
     $returns->up();
     $adjustments->up();
+    $threshold->up();
+    expect(Schema::hasColumn('stock_levels', 'low_stock_threshold'))->toBeTrue();
     expect(Schema::hasTable('demo_stock_adjustments'))->toBeTrue();
     expect(Schema::hasTable('vendors'))->toBeTrue()
         ->and(Schema::hasTable('products'))->toBeTrue()

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordering\Http;
 
+use App\Modules\Inventory\Contracts\LowStock;
 use App\Modules\Ordering\Application\DemoCheckout;
 use App\Modules\Ordering\Application\DemoDelivery;
 use App\Modules\Ordering\Application\DemoFulfilment;
@@ -54,7 +55,7 @@ final class VendorOrdersController
         return response()->json(['updated' => true]);
     }
 
-    public function __invoke(Request $request, VendorOrderAccess $access): Response
+    public function __invoke(Request $request, VendorOrderAccess $access, LowStock $lowStock): Response
     {
         abort_unless(DemoCheckout::enabled(), 404);
         $context = $request->attributes->get(VendorContext::class);
@@ -69,7 +70,7 @@ final class VendorOrdersController
         ]);
         unset($filters['page']);
 
-        $props = DB::transaction(function () use ($context, $access, $dashboard, $filters): array {
+        $props = DB::transaction(function () use ($context, $access, $dashboard, $filters, $lowStock): array {
             $store = $access->authorize($context);
             $query = DB::table('demo_vendor_orders as v')->where('v.vendor_id', $context->vendorId);
             $counts = (clone $query)->groupBy('v.status')->selectRaw('v.status, COUNT(*) AS quantity')->pluck('quantity', 'status');
@@ -132,6 +133,7 @@ final class VendorOrdersController
             }
 
             return [
+                ...($dashboard && $store['stock'] ? ['lowStockCount' => $lowStock->count($context)] : []),
                 'shop' => $store['name'], 'canAdjustStock' => $store['stock'], 'canViewProducts' => $store['products'],
                 'dashboard' => $dashboard, 'counts' => $counts, 'returnCounts' => $returnCounts, 'orders' => $orders, 'filters' => $filters,
                 'previous' => $rows->previousPageUrl(), 'next' => $rows->nextPageUrl(),

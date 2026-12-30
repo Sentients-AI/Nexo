@@ -33,7 +33,7 @@ final readonly class StockController
             'variant' => 'sometimes|ulid',
             'page' => 'sometimes|integer|min:1|max:100000',
             'sku' => 'nullable|string|max:100',
-            'availability' => 'nullable|in:available,reserved,empty',
+            'availability' => 'nullable|in:available,reserved,empty,low',
             'movement' => 'nullable|string|in:receive,damage,correction,count,reserve,consume,release,restock,returned',
             'listPage' => 'sometimes|integer|min:1|max:100000',
         ]);
@@ -42,6 +42,16 @@ final readonly class StockController
             $context, $data['variant'] ?? null, (int) ($data['page'] ?? 1),
             $data['sku'] ?? '', $data['availability'] ?? '', $data['movement'] ?? ''
         ) + ['listPage' => (int) ($data['listPage'] ?? 1)]);
+    }
+
+    public function threshold(Request $request): JsonResponse
+    {
+        $context = $this->context($request);
+        $limit = 'present|nullable|integer:strict|between:0,4294967295';
+        $data = $request->validate(['variant' => 'required|ulid', 'expected' => $limit, 'threshold' => $limit]);
+        $result = $this->stock->threshold($context, $data['variant'], $data['expected'], $data['threshold']);
+
+        return response()->json($result, $result['conflict'] ? 409 : 200);
     }
 
     public function adjust(Request $request): JsonResponse

@@ -24,6 +24,7 @@ interface Order extends Progress {
 const props = defineProps<{
     dashboard: boolean;
     shop: string;
+    lowStockCount?: number;
     canAdjustStock?: boolean;
     canViewProducts: boolean;
     orders: Order[];
@@ -65,6 +66,12 @@ function filter() {
                 </div>
                 <span class="text-sm text-fg-muted">{{ t('seller.time') }}</span>
             </header>
+            <Link v-if="dashboard && canAdjustStock && lowStockCount != null"
+                :href="sessionPath(locale, 'vendor/stock') + '?availability=low'"
+                class="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-4 hover:border-accent">
+                <span class="font-medium">{{ t('vendor.alerts.dashboard') }}</span>
+                <strong class="text-2xl tabular-nums">{{ formatNumber(lowStockCount) }}</strong>
+            </Link>
             <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                 <Link v-for="status in statuses" :key="status" :href="sessionPath(locale, 'vendor/orders') + '?status=' + status"
                     class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5 sm:flex-col sm:items-start"

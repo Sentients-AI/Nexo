@@ -98,3 +98,12 @@ it('opens orders in the selected queue and keeps date filters available', async 
     expect(page.find('form select').exists()).toBe(false);
     expect(page.findAll('input[type=date]')).toHaveLength(2);
 });
+
+it.each(['en', 'ms', 'ar'] as const)('links the scoped low-stock count to the localized stock filter in %s', async locale => {
+    await activateLocale(locale);
+    const page = mount(Orders, { props: { ...props, canAdjustStock: true, lowStockCount: 2 } });
+    const path = (locale === 'en' ? '' : '/' + locale) + '/vendor/stock?availability=low';
+    expect(page.get('a[href="' + path + '"]').text()).toContain('2');
+    await page.setProps({ canAdjustStock: false });
+    expect(page.find('a[href="' + path + '"]').exists()).toBe(false);
+});

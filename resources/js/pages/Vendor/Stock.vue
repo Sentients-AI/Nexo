@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { sessionPath, useI18n } from '@/i18n';
+import StockThreshold from '@/vendor/components/StockThreshold.vue';
 import VendorLayout from '@/vendor/layouts/VendorLayout.vue';
 
 interface Balance { on_hand: number; reserved: number }
-interface Item extends Balance { variant: string; sku: string; version: number }
+interface Item extends Balance { threshold?: number | null; low?: number; variant: string; sku: string; version: number }
 interface Movement { created_at: string; kind: string; delta: number; held: number; reason: string | null }
 const props = defineProps<{
     shop: string; products: boolean; requestId: string; page: number; more: boolean;
@@ -89,6 +90,7 @@ async function submit() {
                     {{ t('vendor.inventory.availability') }}
                     <select name="availability" :value="availability ?? ''" class="rounded-md border p-2">
                         <option value="">{{ t('vendor.inventory.back') }}</option>
+                        <option value="low">{{ t('vendor.alerts.low') }}</option>
                         <option value="available">{{ t('vendor.inventory.inStock') }}</option>
                         <option value="reserved">{{ t('vendor.inventory.fullyReserved') }}</option>
                         <option value="empty">{{ t('vendor.inventory.soldOut') }}</option>
@@ -112,8 +114,13 @@ async function submit() {
                         <dd class="text-xl font-semibold tabular-nums">{{ key === 'available' ? row.on_hand - row.reserved : row[key] }}</dd>
                     </div>
                 </dl>
+                <p v-if="row.threshold != null" class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                    <strong v-if="row.low" class="rounded-md bg-fg px-2 py-1 text-surface">{{ t('vendor.alerts.low') }}</strong>
+                    {{ t('vendor.alerts.threshold') }} · {{ row.threshold }}
+                </p>
             </article>
             <template v-if="item">
+                <StockThreshold :key="item.variant" :variant="item.variant" :threshold="item.threshold ?? null" />
                 <form class="grid gap-4 rounded-xl border border-border-subtle p-4" @submit.prevent="submit">
                     <fieldset :disabled="busy" class="grid gap-4 md:grid-cols-2">
                         <label class="grid gap-1">{{ t('vendor.inventory.type') }}

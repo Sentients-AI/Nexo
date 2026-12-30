@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { expect, it, vi } from 'vitest';
 import { activateLocale } from '@/i18n';
 import Stock from './Stock.vue';
@@ -53,4 +53,41 @@ it.each(['en', 'ms', 'ar'] as const)('keeps the movement filter on history pages
     expect(links.filter(href => href?.includes('movement=returned'))).toHaveLength(2);
     expect(links[0]).toMatch(/stock\?page=3&sku=A%26B&availability=reserved$/);
     expect(page.text()).not.toContain('vendor.inventory');
+});
+
+it.each(['en', 'ms', 'ar'] as const)('distinguishes zero from disabled and shows low stock alongside reserved stock in %s', async locale => {
+    await activateLocale(locale);
+    const item = { sku: 'TEST', variant: 'abc', on_hand: 4, reserved: 4, version: 2, threshold: 0, low: 1 };
+    const page = mount(Stock, { props: {
+        shop: 'Books', products: true, requestId: 'test', page: 1, more: false, item,
+    } });
+    expect(page.get<HTMLInputElement>('input[name=threshold]').element.value).toBe('0');
+    expect(page.get('article strong').text()).not.toContain('vendor.alerts');
+    expect(page.get('article').findAll('p')).toHaveLength(2);
+    await page.setProps({ item: { ...item, variant: 'def', threshold: null, low: 0 } });
+    expect(page.get<HTMLInputElement>('input[name=threshold]').element.value).toBe('');
+    expect(page.find('article strong').exists()).toBe(false);
+});
+
+it('sends null to disable a zero threshold and keeps a conflicting edit from overwriting another user', async () => {
+    await activateLocale('en');
+    const request = vi.fn().mockResolvedValue({ status: 409, ok: false, json: async () => ({ conflict: true, threshold: 7 }) });
+    vi.stubGlobal('fetch', request);
+    try {
+        const page = mount(Stock, { props: {
+            shop: 'Books', products: true, requestId: 'test', page: 1, more: false,
+            item: { sku: 'TEST', variant: 'abc', on_hand: 1, reserved: 0, version: 2, threshold: 0, low: 0 },
+        } });
+        const input = page.get('input[name=threshold]');
+        await input.setValue('');
+        await page.get('form:has(input[name=threshold])').trigger('submit');
+        await flushPromises();
+        expect(request).toHaveBeenCalledWith('/vendor/stock/threshold', expect.objectContaining({
+            body: JSON.stringify({ variant: 'abc', expected: 0, threshold: null }),
+        }));
+        expect(input.attributes('disabled')).toBeDefined();
+        expect(page.get('[role=status]').text()).toContain('7');
+    } finally {
+        vi.unstubAllGlobals();
+    }
 });

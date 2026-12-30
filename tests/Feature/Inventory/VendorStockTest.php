@@ -71,6 +71,8 @@ it('rolls back a stock change on audit failure', function (): void {
     });
     $this->withoutExceptionHandling();
     expect(fn () => $this->postJson('/vendor/stock', $this->payload))->toThrow(RuntimeException::class, 'audit failure');
+    expect(fn () => $this->postJson('/vendor/stock/threshold', ['variant' => $this->v->public_id, 'expected' => null, 'threshold' => 10]))->toThrow(RuntimeException::class, 'audit failure');
+    $this->assertDatabaseHas('stock_levels', ['low_stock_threshold' => null]);
     $this->assertDatabaseCount('demo_stock_adjustments', 0);
     $this->assertDatabaseHas('stock_levels', ['on_hand' => 10, 'version' => 0]);
 });
@@ -108,4 +110,66 @@ it('filters available, fully reserved and sold-out SKUs without treating wildcar
     $this->get($url.'reserved')->assertInertia(fn ($p) => $p->has('items', 0));
     $this->get($url.'empty')->assertInertia(fn ($p) => $p->has('items', 1));
     $this->getJson($url.'other')->assertUnprocessable();
+});
+
+it('tracks available stock through reservations and releases for authorized members', function (string $role): void {
+    DB::table('vendor_members')->update(['role' => $role]);
+    $body = ['variant' => $this->v->public_id, 'expected' => null, 'threshold' => 6];
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 0));
+    $this->postJson('/vendor/stock/threshold', $body)->assertOk();
+    $order = (string) Str::uuid();
+    DB::table('demo_orders')->insert(['id' => $order, 'user_id' => $this->actor->id, 'checkout_key' => (string) Str::uuid(), 'status' => 'pending_payment', 'address' => '{}', 'total' => 100, 'expires_at' => now()->addMinutes(15)]);
+    $holds = app(DemoHolds::class);
+    $holds->reserve($order, $this->v->id, 4);
+    $this->get('/ar/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 1));
+    $this->get('/ms/vendor/stock?availability=low&sku=NOTE')->assertInertia(fn ($p) => $p->where('items.0.low', 1)->where('items.0.threshold', 6));
+    $this->get('/vendor/stock?availability=low&sku=OTHER')->assertInertia(fn ($p) => $p->has('items', 0));
+    $holds->finish($order, false);
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 0));
+})->with(['owner', 'manager', 'fulfilment']);
+
+it('distinguishes disabled and zero and protects concurrent edits without changing counts', function (): void {
+    $url = '/vendor/stock/threshold';
+    $body = ['variant' => $this->v->public_id, 'expected' => null, 'threshold' => 0];
+    foreach ([-1, 1.5, 4294967296, true] as $bad) {
+        $this->postJson($url, ['threshold' => $bad] + $body)->assertUnprocessable();
+    }
+    $this->postJson($url, $body)->assertOk();
+    $this->postJson($url, ['expected' => 0] + $body)->assertOk();
+    $this->postJson($url, ['threshold' => 1] + $body)->assertConflict()->assertJsonPath('threshold', 0);
+    expect(DB::table('audit_log')->where('action', 'stock.threshold_changed')->count())->toBe(1);
+    $this->assertDatabaseCount('demo_stock_adjustments', 0);
+    $this->postJson('/vendor/stock', ['kind' => 'count', 'quantity' => 0] + $this->payload)->assertOk();
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 1));
+    $this->postJson($url, ['threshold' => null, 'expected' => 0] + $body)->assertOk();
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 0));
+});
+
+it('withholds alerts from restricted roles and rejects foreign variants', function (): void {
+    $body = ['variant' => $this->v->public_id, 'expected' => null, 'threshold' => 10];
+    DB::table('vendor_members')->update(['role' => 'finance']);
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->missing('lowStockCount'));
+    $this->postJson('/vendor/stock/threshold', $body)->assertForbidden();
+    $other = DB::table('vendors')->insertGetId(['slug' => 'other', 'name' => 'Other', 'status' => 'approved']);
+    DB::table('vendor_members')->update(['role' => 'owner', 'vendor_id' => $other]);
+    $this->postJson('/vendor/stock/threshold', $body)->assertNotFound();
+    $this->assertDatabaseHas('stock_levels', ['low_stock_threshold' => null]);
+});
+
+it('counts matching variants before pagination and clears the alert after replenishment', function (): void {
+    $v = $this->v;
+    foreach (range(1, 25) as $i) {
+        $variant = DB::table('variants')->insertGetId([
+            'public_id' => (string) Str::ulid(), 'product_id' => $v->product_id, 'vendor_id' => $v->vendor_id,
+            'sku' => 'NOTE-'.$i, 'price_minor' => 1500, 'weight_grams' => 100, 'option_signature' => (string) $i,
+        ]);
+        DB::table('stock_levels')->insert(['variant_id' => $variant, 'vendor_id' => $v->vendor_id, 'on_hand' => 1, 'low_stock_threshold' => 1]);
+    }
+    $this->postJson('/vendor/stock/threshold', ['variant' => $v->public_id, 'expected' => null, 'threshold' => 10])->assertOk();
+    $url = '/vendor/stock?availability=low&sku=NOTE';
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 26));
+    $this->get($url.'&page=2')->assertInertia(fn ($p) => $p->has('items', 1)->where('more', false));
+    $this->postJson('/vendor/stock', $this->payload)->assertOk();
+    $this->get('/vendor')->assertInertia(fn ($p) => $p->where('lowStockCount', 25));
+    $this->get($url)->assertInertia(fn ($p) => $p->has('items', 25)->where('more', false));
 });

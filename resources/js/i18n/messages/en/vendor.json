@@ -1,4 +1,15 @@
 {
+    "alerts": {
+        "low": "Low stock",
+        "dashboard": "SKUs at or below threshold",
+        "threshold": "Low-stock threshold",
+        "help": "Alert when available units reach this number or less. Enter 0 for no available units, or leave blank to turn alerts off.",
+        "save": "Save threshold",
+        "saved": "Threshold saved.",
+        "conflict": "The threshold changed. Reload before editing. Current setting",
+        "off": "Off",
+        "failed": "Could not save. Enter a whole number from 0 to 4294967295 or leave blank."
+    },
     "inventory": {
         "results": "Back to stock list",
         "search": "Search by SKU",

@@ -10,9 +10,11 @@ requirements and [accepted decisions](docs/architecture/README.md) for constrain
 - **On hold by owner request** — staff permissions, policies, routes and UI.
   Leave these untouched until the owner resumes them.
 - **Branch work** — `codex/vite-8.3.7` passed CI and awaits integration.
-- **Branch work** — `codex/vendor-low-stock` proposes ADR-0033 for owner review.
+- **Branch work** — `codex/vendor-low-stock` implements ADR-0033 with dashboard counts,
+  per-SKU thresholds and a low-stock filter. Apply the additive migration at rollout.
+  Local inventory, rollback, route and frontend checks passed.
 - **Branch work** — `codex/admin-catalogue-preview` remains a separate fictional preview.
-- **Dependency maintenance** — OpenSpout 5.16.2 resolves PKSA-fzw3-cjhk-3239.
+- **Dependency maintenance** — OpenSpout 5.20.2 addresses the latest reader advisories on this branch.
   The temporary Composer package override pins Filament Actions 5.12.5 and
   requires scripts enabled to apply the hash-checked exporter backport.
   Once Filament supports patched OpenSpout, remove the override, hook and

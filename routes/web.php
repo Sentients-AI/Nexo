@@ -74,6 +74,7 @@ LocalizedRoutes::group(function () {
         ->name('storefront.product');
     Route::middleware('vendor.context')->prefix('vendor')->name('vendor.')->group(function (): void {
         Route::get('/stock', [StockController::class, 'show'])->name('stock.show');
+        Route::post('/stock/threshold', [StockController::class, 'threshold'])->middleware('throttle:30,1')->name('stock.threshold');
         Route::post('/stock', [StockController::class, 'adjust'])->middleware('throttle:30,1')->name('stock.adjust');
         Route::get('/shipping', [ShippingController::class, 'show'])->name('shipping.show');
         Route::post('/shipping', [ShippingController::class, 'update'])->middleware('throttle:30,1')->name('shipping.update');
