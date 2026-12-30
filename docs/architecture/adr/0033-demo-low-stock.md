@@ -1,7 +1,7 @@
 # ADR-0033: Low-stock alerts in the demo vendor dashboard
 
 - **Number:** 0033
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-30)
 - **Date:** 2026-12-29
 - **Decision owner:** Project owner
 
